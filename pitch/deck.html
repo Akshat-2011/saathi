@@ -247,10 +247,10 @@
     <div class="col card red">
       <h3>Safety</h3>
       <ul>
-        <li>Never performs actions in other apps. Enforced in code.</li>
+        <li>Never performs actions in other apps, and a test in the code enforces this.</li>
         <li>Disabled on banking, UPI and password screens. The demo shows a mock UPI app that Saathi refuses to help on.</li>
         <li>Never declares a message, link or caller "safe".</li>
-        <li>Never advises on medicines or doses. Reminders are an aid, not a guarantee.</li>
+        <li>Never advises on medicines or doses; reminders are an aid and may not always fire.</li>
         <li>Medicine reminders: family enters the name and time as prescribed; the user answers ले ली or बाद में.</li>
       </ul>
     </div>
@@ -303,7 +303,7 @@
   <h2>What we rely on, what it costs, what can go wrong.</h2>
   <table>
     <tr><th style="width:150px">Provider</th><th style="width:170px">Use</th><th style="width:300px">Cost (read 30 Nov 2026)</th><th>Availability risk</th><th style="width:230px">Fallback</th></tr>
-    <tr><td>Chrome Web Speech (hi-IN)</td><td>Keyless speech to text</td><td>Free</td><td>Chrome only (partial; Firefox off by default). Audio goes to a server-based service, no offline. No service commitment found.</td><td>Sarvam STT; large buttons</td></tr>
+    <tr><td>Chrome Web Speech (hi-IN)</td><td>Keyless speech to text</td><td>Free</td><td>Chrome only (Firefox support is partial and off by default). Audio goes to a server-based service, so it does not work offline, and we found no service commitment.</td><td>Sarvam STT; large buttons</td></tr>
     <tr><td>Sarvam AI STT</td><td>Hindi speech to text</td><td>Rs 0.49 / minute; Rs 100 free credit</td><td>Startup API. Rate limits not published on the pricing page.</td><td>Web Speech; buttons</td></tr>
     <tr><td>Sarvam AI TTS (Bulbul)</td><td>Spoken Hindi</td><td>V3 Rs 3.00; V4 Flash Rs 2.00 per 1,000 characters</td><td>Same startup and rate-limit risk. Model names change (V3, V4 Flash).</td><td>Browser speech synthesis; on-screen text</td></tr>
     <tr><td>Claude Haiku 5.5</td><td>Intent fallback, picks a known task id</td><td>$0.10 in / $0.50 out per MTok (prompts up to 100K tokens)</td><td>Internet and API availability; price changes.</td><td>Rules matcher</td></tr>
@@ -361,7 +361,7 @@
   <div class="kicker">Go-to-market (plan)</div>
   <h2>Start inside families. Earn trust. Then scale through partners.</h2>
   <div class="step">
-    <div class="box" style="border-color:var(--red);"><b class="red">1. Family pilot</b>Sideload on our own relatives' phones. Observe first. Two-week trial. No partners claimed.</div>
+    <div class="box" style="border-color:var(--red);"><b class="red">1. Family pilot</b>Sideload on our own relatives' phones, observe what they get stuck on, then run a two-week trial. We have no partners yet.</div>
     <div class="arrow">&rarr;</div>
     <div class="box" style="border-color:var(--violet);"><b class="violet">2. Local channels</b>Talk to NGOs and elder-care organisations, resident welfare associations (RWAs), and pharmacies, where the family helper and the elder already meet.</div>
     <div class="arrow">&rarr;</div>
