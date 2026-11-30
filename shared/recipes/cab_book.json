@@ -1,8 +1,8 @@
 {
-  "id": "cab_book", "version": "1.2.0", "app": "cab",
+  "id": "cab_book", "version": "1.2.1", "app": "cab",
   "title": {"hi": "ऑटो बुक करना", "en": "Book an auto", "hl": "Auto book karna"},
   "slots": ["place"],
-  "confirm": {"hi": "आप {place_name} जाने के लिए ऑटो बुक करना चाहते हैं? हाँ बोलिए।", "en": "You want to book an auto to {place_name}. Say yes.", "hl": "{place_name} ke liye auto book karna hai? Haan boliye."},
+  "confirm": {"hi": "आप {place_name} जाने के लिए ऑटो बुक करना चाहते हैं?", "en": "You want to book an auto to {place_name}?", "hl": "{place_name} ke liye auto book karna hai?"},
   "steps": [
     {"id": "open_cab", "screen": "home", "target": "app.cab",
      "say": {"hi": "सवारी वाले निशान को छुइए।", "en": "Tap the Savari icon.", "hl": "Savari wale nishan ko chhuiye."},

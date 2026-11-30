@@ -43,6 +43,9 @@ function voiceFor(lang) {
   return null;
 }
 
+/** Silence after the last recognised word that ends a turn. Older speakers pause to think. */
+const QUIET_MS = 1800;
+
 const readMs = (s, rate) => Math.max(900, s.length * 75) / Math.max(0.5, rate || 1);
 
 function pause(ms, token) {
@@ -114,42 +117,65 @@ export function cancelSpeech() {
 
 export const isSpeaking = () => !!speakToken;
 
-function listenWeb(lang, { onInterim, onStart }) {
+function listenWeb(lang, { onInterim, onStart, waitMs = 6000 }) {
   return new Promise((resolve) => {
     const rec = new SR();
     rec.lang = lang === "en" ? "en-IN" : "hi-IN";
     rec.interimResults = true;
-    rec.continuous = false;
+    // Saathi, not Chrome, decides when the turn is over: in non-continuous mode Chrome ends at
+    // the first short pause, which cuts off older speakers mid-sentence ("राहुल को ... फोन करना है").
+    rec.continuous = true;
     rec.maxAlternatives = 1;
     let finalText = "";
     let interim = "";
     let error = null;
     let settled = false;
+    let stopping = false;
     let mine = null;
     const done = () => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      clearTimeout(quiet);
       clearTimeout(fallback);
       if (activeListen === mine) activeListen = null;
       resolve({ text: (finalText || interim).trim(), error });
     };
     rec.onstart = () => onStart?.();
     rec.onresult = (e) => {
+      // Continuous mode reports the whole session so far; rebuild rather than append.
+      finalText = "";
       interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
+      for (let i = 0; i < e.results.length; i++) {
         const r = e.results[i];
         if (r.isFinal) finalText += r[0].transcript;
         else interim += r[0].transcript;
       }
       onInterim?.(finalText + interim);
+      // End the turn after QUIET_MS with no new words.
+      clearTimeout(quiet);
+      if (!stopping) quiet = setTimeout(stopNow, QUIET_MS);
     };
     rec.onerror = (e) => { error = e.error || "error"; };
     rec.onend = done;
     let fallback = 0;
+    let quiet = 0;
     // If onend never comes after stop(), settle anyway.
-    const stopNow = () => { try { rec.stop(); } catch { done(); } fallback = setTimeout(done, 1500); };
-    const timer = setTimeout(stopNow, 9000);
+    const stopNow = () => {
+      if (stopping) return;
+      stopping = true;
+      clearTimeout(quiet);
+      try { rec.stop(); } catch { done(); }
+      fallback = setTimeout(done, 1500);
+    };
+    // No words at all: give up after waitMs (6 s, longer for a question). Once words come: hard cap at 12 s.
+    let timer = setTimeout(stopNow, waitMs);
+    let heardAny = false;
+    const onWords = rec.onresult;
+    rec.onresult = (e) => {
+      if (!heardAny) { heardAny = true; clearTimeout(timer); timer = setTimeout(stopNow, 12000); }
+      onWords(e);
+    };
     mine = {
       stop: stopNow,
       abort: () => { error = "aborted"; try { rec.abort(); } catch { /* already ended */ } done(); },
@@ -159,7 +185,7 @@ function listenWeb(lang, { onInterim, onStart }) {
   });
 }
 
-async function listenSarvam(lang, { onInterim, onStart }) {
+async function listenSarvam(lang, { onInterim, onStart, waitMs = 5000 }) {
   // A handle exists from the start, so an abort during the permission prompt is not lost.
   const pre = { aborted: false };
   const early = { stop: () => { pre.aborted = true; }, abort: () => { pre.aborted = true; } };
@@ -189,14 +215,14 @@ async function listenSarvam(lang, { onInterim, onStart }) {
     const started = performance.now();
     let lastLoud = started;
     const stop = () => { if (rec.state !== "inactive") rec.stop(); };
-    // Stop after 1.3 s of quiet once speech started, after 5 s of nothing, or at 8 s.
+    // Stop after QUIET_MS of quiet once speech started, after waitMs of nothing, or 3 s past that.
     const iv = setInterval(() => {
       an.getByteTimeDomainData(buf);
       let peak = 0;
       for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
       const now = performance.now();
       if (peak > 18) { heard = true; lastLoud = now; }
-      if ((heard && now - lastLoud > 1300) || now - started > 8000 || (!heard && now - started > 5000)) stop();
+      if ((heard && now - lastLoud > QUIET_MS) || now - started > waitMs + 3000 || (!heard && now - started > waitMs)) stop();
     }, 100);
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     rec.onstop = async () => {

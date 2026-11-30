@@ -115,7 +115,7 @@ def detect_intent(text, family, intents) -> dict:
     return {"intent": it["id"], "slots": slots, "confidence": min(1, score / 6), "missing": missing}
 
 
-_YES = ["हाँ", "हां", "हा", "haan", "han", "ha", "haa", "ji", "जी", "yes", "yeah", "yep", "ok", "okay", "ठीक", "theek", "thik", "सही", "sahi"]
+_YES = ["हाँ", "हां", "हा", "हान", "हन", "हांजी", "हाँजी", "हम्म", "ओके", "यस", "haan", "han", "ha", "haa", "haanji", "hanji", "hmm", "ji", "जी", "yes", "yeah", "yep", "ok", "okay", "ठीक", "theek", "thik", "सही", "sahi", "बिल्कुल", "bilkul", "अच्छा", "acha", "accha"]
 _NO = ["नहीं", "नही", "nahi", "nahin", "na", "ना", "no", "nope", "mat", "मत"]
 _YES_SET = {_norm(w) for w in _YES}
 _NO_SET = {_norm(w) for w in _NO}

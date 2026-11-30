@@ -61,4 +61,10 @@ def test_normalize_folds():
 
 def test_yes_no():
     assert is_yes("haan ji") and not is_yes("haan nahi")
+    for y in ["हन", "हांजी", "हम्म", "जी हाँ", "हाँ कर दो", "बिल्कुल", "haanji", "acha theek hai"]:
+        assert is_yes(y), y
+    for x in ["प्रिया को फ़ोन कर दो", "मंदिर चलो", "torch jala do"]:
+        assert not is_yes(x), x
+    for n in ["नहीं मत करो", "na karo", "mat karo"]:
+        assert is_no(n) and not is_yes(n), n
     assert is_no("नहीं") and not is_no("हाँ")

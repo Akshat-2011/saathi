@@ -1,8 +1,8 @@
 {
-  "id": "volume_up", "version": "1.2.0", "app": "quick_settings",
+  "id": "volume_up", "version": "1.2.1", "app": "quick_settings",
   "title": {"hi": "आवाज़ बढ़ाना", "en": "Turn up the volume", "hl": "Awaaz badhana"},
   "slots": [],
-  "confirm": {"hi": "आप फ़ोन की आवाज़ बढ़ाना चाहते हैं? हाँ बोलिए।", "en": "You want to turn up the volume. Say yes.", "hl": "Aap phone ki awaaz badhana chahte hain? Haan boliye."},
+  "confirm": {"hi": "आप फ़ोन की आवाज़ बढ़ाना चाहते हैं?", "en": "You want to turn up the volume?", "hl": "Aap phone ki awaaz badhana chahte hain?"},
   "already": {"when": {"state_min": {"volume": 4}}, "say": {"hi": "आवाज़ पहले से काफ़ी तेज़ है।", "en": "The volume is already high.", "hl": "Awaaz pehle se kaafi tez hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",

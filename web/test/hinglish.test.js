@@ -83,3 +83,13 @@ test("every recipe string has a Roman hl version with no Devanagari", () => {
     if (r.id !== "alarm_off") assert.match(r.version, /^1\.[1-9]\d*\.\d+$/, `${r.id} version bumped`);
   }
 });
+
+test("confirm questions end on the question, so the mic opens the moment it is asked", () => {
+  // A trailing "हाँ बोलिए।" kept the mic shut while the person was already answering "हाँ".
+  for (const r of recipes) {
+    for (const l of ["hi", "en", "hl"]) {
+      const c = r.confirm[l];
+      assert.match(c.trim(), /\?$/, `${r.id} confirm.${l} must end with the question: ${c}`);
+    }
+  }
+});

@@ -1,8 +1,8 @@
 {
-  "id": "whatsapp_photo", "version": "1.2.0", "app": "whatsapp",
+  "id": "whatsapp_photo", "version": "1.2.1", "app": "whatsapp",
   "title": {"hi": "व्हाट्सएप पर फ़ोटो भेजना", "en": "Send a photo on WhatsApp", "hl": "WhatsApp par photo bhejna"},
   "slots": ["contact"],
-  "confirm": {"hi": "आप {contact_spoken} को व्हाट्सएप पर फ़ोटो भेजना चाहते हैं? हाँ बोलिए।", "en": "You want to send a photo to {contact_spoken} on WhatsApp. Say yes.", "hl": "{contact_spoken} ko WhatsApp par photo bhejni hai? Haan boliye."},
+  "confirm": {"hi": "आप {contact_spoken} को व्हाट्सएप पर फ़ोटो भेजना चाहते हैं?", "en": "You want to send a photo to {contact_spoken} on WhatsApp?", "hl": "{contact_spoken} ko WhatsApp par photo bhejni hai?"},
   "steps": [
     {"id": "open_whatsapp", "screen": "home", "target": "app.whatsapp",
      "say": {"hi": "हरे रंग के व्हाट्सएप निशान को छुइए।", "en": "Tap the green WhatsApp icon.", "hl": "Hare rang ke WhatsApp nishan ko chhuiye."},

@@ -68,14 +68,16 @@ test("normalize: case, punctuation, spaces, variants, fillers", () => {
 });
 
 test("isYes / isNo", () => {
-  for (const y of ["हाँ", "हां", "haan", "ha", "ji", "जी", "yes", "ok", "ठीक है", "theek hai", "हाँ जी", "Haan ji!"]) {
+  for (const y of ["हाँ", "हां", "haan", "ha", "ji", "जी", "yes", "ok", "ठीक है", "theek hai", "हाँ जी", "Haan ji!", "ओके", "यस", "हान", "ओके जी", "हन", "हांजी", "हाँ हाँ", "हम्म", "जी हाँ", "हाँ कर दो", "बिल्कुल", "haanji", "हाँ, करो", "acha theek hai"]) {
     assert.equal(isYes(y), true, y);
     assert.equal(isNo(y), false, y);
   }
-  for (const n of ["नहीं", "nahi", "na", "no", "mat", "मत करो", "नहीं नहीं", "Nahi ji"]) {
+  for (const n of ["नहीं", "nahi", "na", "no", "mat", "मत करो", "नहीं नहीं", "Nahi ji", "नहीं मत करो", "na karo"]) {
     assert.equal(isNo(n), true, n);
     assert.equal(isYes(n), false, n);
   }
+  // A new request during a question is not a yes to the old one.
+  for (const x of ["प्रिया को फ़ोन कर दो", "मंदिर चलो", "torch jala do"]) assert.equal(isYes(x), false, x);
   for (const x of ["", "torch jalao", "asdf"]) {
     assert.equal(isYes(x), false);
     assert.equal(isNo(x), false);

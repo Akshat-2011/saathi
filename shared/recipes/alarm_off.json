@@ -1,8 +1,8 @@
 {
-  "id": "alarm_off", "version": "1.0.0", "app": "clock",
+  "id": "alarm_off", "version": "1.0.1", "app": "clock",
   "title": {"hi": "सुबह का अलार्म बंद करना", "en": "Turn off the morning alarm", "hl": "Subah ka alarm band karna"},
   "slots": [],
-  "confirm": {"hi": "आप कल सुबह 5 बजे का अलार्म बंद करना चाहते हैं? हाँ बोलिए।", "en": "You want to turn off tomorrow's 5 AM alarm. Say yes.", "hl": "Aap kal subah 5 baje ka alarm band karna chahte hain? Haan boliye."},
+  "confirm": {"hi": "आप कल सुबह 5 बजे का अलार्म बंद करना चाहते हैं?", "en": "You want to turn off tomorrow's 5 AM alarm?", "hl": "Aap kal subah 5 baje ka alarm band karna chahte hain?"},
   "already": {"when": {"state": {"alarm": false}}, "say": {"hi": "सुबह का अलार्म पहले से बंद है। कल नहीं बजेगा।", "en": "The morning alarm is already off. It will not ring tomorrow.", "hl": "Subah ka alarm pehle se band hai. Kal nahin bajega."}},
   "steps": [
     {"id": "open_clock", "screen": "home", "target": "app.clock",

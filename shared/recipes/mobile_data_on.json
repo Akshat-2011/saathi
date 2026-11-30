@@ -1,8 +1,8 @@
 {
-  "id": "mobile_data_on", "version": "1.2.0", "app": "quick_settings",
+  "id": "mobile_data_on", "version": "1.2.1", "app": "quick_settings",
   "title": {"hi": "मोबाइल डेटा चालू करना", "en": "Turn on mobile data", "hl": "Mobile data chalu karna"},
   "slots": [],
-  "confirm": {"hi": "आप इंटरनेट चालू करना चाहते हैं? हाँ बोलिए।", "en": "You want to turn on the internet. Say yes.", "hl": "Aap internet chalu karna chahte hain? Haan boliye."},
+  "confirm": {"hi": "आप इंटरनेट चालू करना चाहते हैं?", "en": "You want to turn on the internet?", "hl": "Aap internet chalu karna chahte hain?"},
   "already": {"when": {"state": {"mobile_data": true}}, "say": {"hi": "मोबाइल डेटा पहले से चालू है।", "en": "Mobile data is already on.", "hl": "Mobile data pehle se chalu hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",

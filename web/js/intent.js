@@ -91,7 +91,7 @@ export function detectIntent(text, family, intents) {
   return { intent: it.id, slots, confidence: Math.min(1, score / 6), missing };
 }
 
-const YES = ["हाँ", "हां", "हा", "haan", "han", "ha", "haa", "ji", "जी", "yes", "yeah", "yep", "ok", "okay", "ठीक", "theek", "thik", "सही", "sahi"];
+const YES = ["हाँ", "हां", "हा", "हान", "हन", "हांजी", "हाँजी", "हम्म", "ओके", "यस", "haan", "han", "ha", "haa", "haanji", "hanji", "hmm", "ji", "जी", "yes", "yeah", "yep", "ok", "okay", "ठीक", "theek", "thik", "सही", "sahi", "बिल्कुल", "bilkul", "अच्छा", "acha", "accha"];
 const NO = ["नहीं", "नही", "nahi", "nahin", "na", "ना", "no", "nope", "mat", "मत"];
 const yesSet = new Set(YES.map((w) => norm(w)));
 const noSet = new Set(NO.map((w) => norm(w)));

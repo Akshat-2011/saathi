@@ -188,7 +188,9 @@ function onOutsidePointer(e) {
 /** The bubble, the mic in the card, or the volume-hold shortcut: open and listen. */
 async function micPress() {
   openCard();
-  if (speech.isListening()) { speech.stopListening(); return; }
+  // While a question waits for its answer the mic is already open: a tap must not close it
+  // (that used to end the turn with nothing heard, and the हाँ that followed was lost).
+  if (speech.isListening()) { if (!asking()) speech.stopListening(); return; }
   if (!speech.canListen()) {
     if (S.mode === "idle") showTray("typed");
     await say(tl("noSpeech"));
@@ -255,12 +257,16 @@ function stopEars() {
   setMic(false);
 }
 
+/** How long to wait for the first word: an answer to a question gets longer, older users read first. */
+const QUESTION_WAIT_MS = 10000;
+
 async function listenOnce() {
   if (!speech.canListen()) { showTray("typed"); return null; }
   speech.cancelSpeech();
   const seq = ++S.listenSeq;
   setMic(true);
-  const { text, error } = await speech.listen(S.lang, { onInterim: (s) => { if (!asking()) setCaption(s || t("listening")); } });
+  const waitMs = asking() ? QUESTION_WAIT_MS : undefined;
+  const { text, error } = await speech.listen(S.lang, { waitMs, onInterim: (s) => { if (!asking()) setCaption(s || t("listening")); } });
   setMic(false);
   if (seq !== S.listenSeq || error === "aborted") return null;
   if (["not-allowed", "service-not-allowed", "audio-capture", "start-failed"].includes(error)) {
@@ -281,13 +287,25 @@ async function listenOnce() {
   return text ?? "";
 }
 
-/** After a question, listen once by itself (voice judges should not need to tap). */
-async function autoListen() {
+/** After a question, open the mic by itself (nobody should need to tap to answer). If the
+ *  turn ends with silence, ask once more and listen again before resting on the buttons. */
+async function autoListen(tries = 2) {
   if (S.selftest || S.micBlocked || !speech.canListen()) return;
   const mode = S.mode;
+  // Let the speaker's last syllable die away so the mic does not hear Saathi's own voice.
+  await new Promise((r) => setTimeout(r, 250));
+  if (S.mode !== mode || speech.isSpeaking() || speech.isListening()) return;
   const text = await listenOnce();
   if (text === null || S.mode !== mode) return;
-  if (!text) { setCaption(mode === "reminder" ? t("medSay", medSlots(S.reminder)) : t("askYesNo")); return; }
+  if (!text) {
+    if (tries > 1 && mode === "confirm") {
+      const ok = await say(tl("askYesNo"), { log: false });
+      if (ok && S.mode === mode) return autoListen(tries - 1);
+      return;
+    }
+    setCaption(mode === "reminder" ? t("medSay", medSlots(S.reminder)) : t("askYesNo"));
+    return;
+  }
   onHeard(text, "voice");
 }
 
@@ -327,7 +345,7 @@ async function onHeard(raw, via = "voice") {
   if (quick.intent === "help") return runHelp();
   if (S.mode === "reminder") return reminderVoice(text);
   if (!text) {
-    if (S.mode === "confirm") return say(tl("askYesNo"));
+    if (S.mode === "confirm") { const ok = await say(tl("askYesNo")); if (ok && S.mode === "confirm") autoListen(1); return; }
     if (S.mode === "pick") return askPick(true);
     // A ring is live: never cover it with the task tray, just say the step again.
     if ((S.mode === "guiding" || S.mode === "prestep") && S.lastLine) return say(S.lastLine, { log: false });
