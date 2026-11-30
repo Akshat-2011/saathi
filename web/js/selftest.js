@@ -33,7 +33,16 @@ export async function run(ctl) {
   const log = [];
   const step = (s) => { log.push(s); document.body.dataset.selftestStep = s; };
   const userTap = (id) => { check(ctl.phone.activate(id), `no tap handler for ${id}`); };
-  const guidedTo = (id) => until(() => S.lastAction?.type === "guide" && S.lastAction.target === id && ctl.overlay.target === id, `guide → ${id}`);
+  const noOverlap = (what) => {
+    const card = ctl.cardRect();
+    const ring = ctl.overlay.rect();
+    check(card && ring, `${what}: card open and ring shown`);
+    check(!ctl.intersects(card, ring), `${what}: card ${JSON.stringify(card)} overlaps the stamped target ${JSON.stringify(ring)}`);
+  };
+  const guidedTo = async (id) => {
+    await until(() => S.lastAction?.type === "guide" && S.lastAction.target === id && ctl.overlay.target === id && ctl.ui.open, `guide → ${id}`);
+    noOverlap(id);
+  };
 
   try {
     // 1. Every registry id is really on its screen.
@@ -51,7 +60,17 @@ export async function run(ctl) {
     }
     ctl.resetDemo();
 
-    // 2. Torch: speech → confirm → two guided taps → done.
+    // 2. The bubble opens the card; a tap outside folds it back.
+    step("bubble");
+    await ctl.ui.hide();
+    check(document.getElementById("card").hidden && !document.getElementById("bubble").classList.contains("is-hidden"), "idle shows only the bubble");
+    document.getElementById("bubble").click();
+    await until(() => ctl.ui.open && !document.getElementById("card").hidden, "bubble opens the card");
+    ctl.phone.root.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await until(() => !ctl.ui.open && document.getElementById("card").hidden, "tap outside folds the card");
+    ctl.resetDemo();
+
+    // 3. Torch: speech → confirm → two guided taps → done.
     step("torch");
     await ctl.onHeard("torch jala do", "typed");
     await until(() => S.mode === "confirm", "torch confirm");
@@ -102,7 +121,8 @@ export async function run(ctl) {
     await ctl.onHeard("phone silent se hatao", "typed");
     await until(() => S.mode === "confirm", "silent confirm");
     ctl.onHeard("हाँ", "typed");
-    await until(() => S.mode === "prestep" && ctl.overlay.target === "nav.home" && ctl.overlay.visible, "ring on the home button");
+    await until(() => S.mode === "prestep" && ctl.overlay.target === "nav.home" && ctl.overlay.visible && ctl.ui.open, "ring on the home button");
+    noOverlap("nav.home");
     userTap("nav.home");
     await guidedTo("sys.quick_settings_handle");
     userTap("sys.quick_settings_handle");
@@ -215,7 +235,25 @@ export async function run(ctl) {
     check(!DEV.test(ctl.phone.root.textContent), "hl dialer is Roman");
     ctl.applyLang("hi");
 
-    // 12. Reminder takeover and बाद में.
+    // 12. Side buttons: a short rocker press is volume; a 3 s hold opens Saathi and leaves the volume alone.
+    step("rocker");
+    ctl.resetDemo();
+    await ctl.ui.hide();
+    const vol0 = ctl.phone.state.volume;
+    ctl.rocker.begin(1);
+    await wait(60);
+    ctl.rocker.end();
+    check(ctl.phone.state.volume === vol0 + 1, `short press raises the volume (${vol0} → ${ctl.phone.state.volume})`);
+    check(document.getElementById("card").hidden, "a short press does not open Saathi");
+    const vol1 = ctl.phone.state.volume;
+    ctl.rocker.begin(1);
+    await wait(3200);
+    check(ctl.ui.open, "a 3 s hold opens Saathi");
+    ctl.rocker.end();
+    check(ctl.phone.state.volume === vol1, "the hold did not change the volume");
+    ctl.stopAll();
+
+    // 13. Reminder takeover and बाद में.
     step("reminder");
     ctl.resetDemo();
     ctl.runReminderNow();

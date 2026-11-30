@@ -109,6 +109,20 @@ export function createOverlay(layer, scope, { tagText = () => "यहाँ" } =
     refresh() { return place(false); },
     clear() { targetId = null; ring.hidden = true; },
     get target() { return targetId; },
+    /** The stamped area (ring plus tag) in the layer's coordinates, or null when nothing is stamped. */
+    rect() {
+      if (ring.hidden) return null;
+      const box = layer.getBoundingClientRect();
+      const out = { top: Infinity, bottom: -Infinity, left: Infinity, right: -Infinity };
+      for (const r of [ring.getBoundingClientRect(), tag.getBoundingClientRect()]) {
+        // the outer ring sits 12px outside the ring's box
+        out.top = Math.min(out.top, r.top - box.top - 12);
+        out.bottom = Math.max(out.bottom, r.bottom - box.top + 12);
+        out.left = Math.min(out.left, r.left - box.left - 12);
+        out.right = Math.max(out.right, r.right - box.left + 12);
+      }
+      return out;
+    },
     get visible() { return !ring.hidden; },
   };
 }

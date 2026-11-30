@@ -111,6 +111,8 @@ export function createPhone(root, { getFamily, getLang, onChange, onTap }) {
     root,
     /** Run the handler a user tap would run. Used only by the #selftest driver. */
     activate(id) { const fn = handlers.get(id); if (!fn) return false; fn(); return true; },
+    /** A hardware key (the volume rocker): the user's own input, so it counts as their tap. */
+    press(id, patch) { onTap?.(id); state = { ...state, ...patch }; render("state"); },
     /** Show a screen directly, for the self-test's registry check only. */
     preview(screen, params = {}) { stack.push({ screen, params }); render("preview"); },
     reset() { state = { ...DEFAULT_STATE }; stack = [{ screen: "home", params: {} }]; render("reset"); },

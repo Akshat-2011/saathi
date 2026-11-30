@@ -19,27 +19,43 @@
 <main class="stage">
   <div class="device-col">
     <section class="device" id="device" aria-label="डेमो फ़ोन">
+      <div class="side-keys" id="side-keys">
+        <div class="rocker" role="group" id="rocker" aria-describedby="hold-live">
+          <button type="button" class="key key-up" id="key-up" data-key="up"><span class="sr-only" data-t="volUp">आवाज़ बढ़ाएँ</span></button>
+          <button type="button" class="key key-down" id="key-down" data-key="down"><span class="sr-only" data-t="volDown">आवाज़ कम</span></button>
+        </div>
+        <span class="key key-power" aria-hidden="true"></span>
+      </div>
       <div class="screen">
         <div class="phone-area" id="phone-area">
           <div class="phone" id="phone" data-screen="home"></div>
           <div class="guide-layer" id="guide-layer" aria-hidden="true"></div>
-          <div class="tray" id="tray" role="group" hidden></div>
+          <div class="saathi-layer" id="saathi-layer">
+            <button type="button" class="bubble" id="bubble" data-saathi="saathi.bubble"><span data-icon="mic"></span><span class="sr-only" data-t="openSaathi">साथी खोलें</span></button>
+            <section class="card" id="card" aria-label="साथी" data-dock="bottom" hidden>
+              <div class="tray" id="tray" role="group" hidden></div>
+              <div class="caption-wrap">
+                <p class="caption" id="caption"><span class="done-stamp" id="done-stamp" role="img" hidden></span></p>
+              </div>
+              <ol class="marks" id="marks"></ol>
+              <div class="bar">
+                <button class="sbtn" id="btn-stop" data-saathi="saathi.stop" type="button"><span class="sbtn-ic" data-icon="stop"></span><span data-t="stop">रुको</span></button>
+                <button class="sbtn" id="btn-repeat" data-saathi="saathi.repeat" type="button"><span class="sbtn-ic" data-icon="repeat"></span><span data-t="repeat">फिर से</span></button>
+                <button class="sbtn is-help" id="btn-help" data-saathi="saathi.help" type="button"><span class="sbtn-ic" data-icon="help"></span><span data-t="help">मदद</span></button>
+                <button class="mic" id="btn-mic" data-saathi="saathi.mic" type="button" aria-pressed="false"><span class="mic-ic" data-icon="mic"></span><span class="mic-label" data-t="micSpeak">बोलिए</span></button>
+              </div>
+            </section>
+          </div>
+          <div class="vol-toast" id="vol-toast" aria-hidden="true" hidden></div>
+          <div class="hold-toast" id="hold-toast" hidden>
+            <svg class="hold-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="hold-track" cx="22" cy="22" r="18"/><circle class="hold-bar" id="hold-bar" cx="22" cy="22" r="18" pathLength="100"/></svg>
+            <span id="hold-text"></span>
+          </div>
           <div class="reminder" id="reminder" role="alertdialog" aria-labelledby="rem-title" hidden></div>
         </div>
-        <section class="sheet" id="sheet" aria-label="साथी">
-          <div class="caption-wrap">
-            <p class="caption" id="caption"><span class="done-stamp" id="done-stamp" role="img" hidden></span></p>
-          </div>
-          <ol class="marks" id="marks"></ol>
-          <div class="bar">
-            <button class="sbtn" id="btn-stop" data-saathi="saathi.stop" type="button"><span class="sbtn-ic" data-icon="stop"></span><span data-t="stop">रुको</span></button>
-            <button class="sbtn" id="btn-repeat" data-saathi="saathi.repeat" type="button"><span class="sbtn-ic" data-icon="repeat"></span><span data-t="repeat">फिर से</span></button>
-            <button class="sbtn is-help" id="btn-help" data-saathi="saathi.help" type="button"><span class="sbtn-ic" data-icon="help"></span><span data-t="help">मदद</span></button>
-            <button class="mic" id="btn-mic" data-saathi="saathi.mic" type="button" aria-pressed="false"><span class="mic-ic" data-icon="mic"></span><span class="mic-label" data-t="micSpeak">बोलिए</span></button>
-          </div>
-          <p class="sr-only" id="caption-live" aria-live="polite" aria-atomic="true"></p>
-          <p class="sr-only" id="mic-live" aria-live="assertive"></p>
-        </section>
+        <p class="sr-only" id="caption-live" aria-live="polite" aria-atomic="true"></p>
+        <p class="sr-only" id="mic-live" aria-live="assertive"></p>
+        <p class="sr-only" id="hold-live" aria-live="polite"></p>
       </div>
     </section>
   </div>
@@ -106,6 +122,7 @@
           <button type="button" class="p-btn" id="ctl-skip" data-t="skip30">घड़ी 30 मिनट आगे</button>
         </div>
         <p class="p-text" id="p-clock" hidden></p>
+        <p class="p-text p-shortcut" data-t="shortcutNote">असली फ़ोन पर: दोनों आवाज़ बटन 3 सेकंड दबाकर रखें</p>
       </section>
 
       <section class="p-sec" aria-labelledby="h-prov">

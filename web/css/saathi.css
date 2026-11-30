@@ -1,38 +1,61 @@
 /* The Saathi layer: inland-letter stock, letter panes, ink, post red for the mic and मदद,
    postmark violet for guidance only. */
 
-.perf::before,
-.sheet::before,
-.tray::before {
+.card::before {
   content: "";
-  position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  position: absolute; left: 10px; right: 10px; top: 0; height: 6px;
   background-image: radial-gradient(circle at 4px 3px, var(--fold) 1.7px, transparent 2.2px);
   background-size: 11px 6px;
   background-repeat: repeat-x;
 }
 
-/* ---------- sheet ---------- */
-.sheet {
-  position: relative; flex: none; z-index: 7;
-  padding: 14px 12px 14px;
-  background: var(--stock);
-  box-shadow: 0 -8px 18px -14px rgb(0 0 0 / 0.6);
+/* ---------- Saathi overlay: the bubble and the caption card ---------- */
+.saathi-layer { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.saathi-layer > * { pointer-events: auto; }
+
+.bubble {
+  position: absolute; left: 0; top: 0;
+  width: 68px; height: 68px; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--post); color: #fff; font-size: 30px;
+  box-shadow: 0 12px 24px -10px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.25);
+  touch-action: none; cursor: grab;
 }
+.bubble .ic { stroke-width: 2.2; }
+.bubble:hover { background: var(--post-deep); }
+.bubble:focus-visible { outline-offset: 4px; border-radius: 50%; }
+.bubble.is-dragging { cursor: grabbing; box-shadow: 0 18px 30px -10px rgb(0 0 0 / 0.6), 0 3px 8px rgb(0 0 0 / 0.3); }
+.bubble.is-hidden { opacity: 0; pointer-events: none; transform: scale(0.6); }
+
+.card {
+  position: absolute; left: 8px; right: 8px; top: 0;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 10px 10px;
+  background: var(--stock);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.55), 0 3px 10px rgb(0 0 0 / 0.22);
+  overflow: hidden;
+}
+.card[hidden] { display: none; }
+/* Docked at the bottom, the question sheet sits above the caption; docked at the top, below it. */
+.card[data-dock="bottom"] .tray { order: -1; }
+.card[data-dock="top"] .tray { order: 3; }
 .caption-wrap { position: relative; }
 .caption {
-  height: calc(3 * 1.28em + 26px);
-  padding: 12px 16px 14px;
+  height: calc(3 * 1.25em + 22px);
+  padding: 10px 14px 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--pane);
   border: 1px solid var(--ink-line);
   border-radius: 6px;
   color: var(--ink);
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 1.28;
+  line-height: 1.25;
   text-wrap: pretty;
 }
+.caption.is-long { font-size: 26px; }
 .caption span { transition: font-weight 120ms ease-out; }
 .caption .is-now { font-weight: 800; }
 
@@ -53,18 +76,18 @@
 .pm-word { fill: var(--violet); font-family: var(--font); font-size: 22px; font-weight: 800; }
 .done-stamp[hidden] { display: none; }
 
-.marks { display: flex; gap: 8px; align-items: center; min-height: 36px; margin: 10px 0 12px; padding: 0 2px; list-style: none; }
+.marks { display: flex; gap: 8px; align-items: center; min-height: 34px; margin: 0; padding: 0 2px; list-style: none; }
 .mark { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--violet); font-size: 18px; flex: none; }
 .mark.is-todo { border: 2px dashed var(--violet); }
 .mark.is-now { border: 3px solid var(--violet); background: radial-gradient(circle, var(--violet) 0 6px, transparent 6.6px); }
 .mark.is-done { border: 5px double var(--violet); background: var(--pane); }
 .mark.is-done .ic { stroke-width: 3; }
 
-.bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 84px; gap: 6px; align-items: center; }
+.bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 68px; gap: 6px; align-items: center; }
 /* Roman labels (English, Hinglish) run wider than Devanagari: tighten them a touch, same size. */
 :root:is(:lang(en), :lang(hi-Latn)) .sbtn, :root:is(:lang(en), :lang(hi-Latn)) .mic-label { letter-spacing: -0.015em; }
 .sbtn {
-  height: 64px; padding: 2px 2px 0;
+  height: 60px; padding: 2px 2px 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
   border: 2px solid var(--ink); border-radius: 10px;
   background: var(--pane); color: var(--ink);
@@ -78,15 +101,15 @@
 .sbtn.is-help.is-attention { outline: 4px solid var(--post); outline-offset: 4px; }
 
 .mic {
-  position: relative; width: 84px; height: 84px; border: 0; border-radius: 50%;
+  position: relative; width: 68px; height: 68px; border: 0; border-radius: 50%;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: var(--post); color: #fff;
   box-shadow: 0 8px 16px -6px rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.25);
 }
 .mic:hover { background: var(--post-deep); }
 .mic:focus-visible { outline-offset: 4px; border-radius: 50%; }
-.mic-ic { font-size: 28px; line-height: 0; }
-.mic-label { font-size: 24px; font-weight: 800; line-height: 1.05; }
+.mic-ic { font-size: 30px; line-height: 0; }
+.mic-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mic.is-listening { background: var(--post-deep); }
 .mic.is-listening::after {
   content: ""; position: absolute; inset: -9px; border-radius: 50%;
@@ -123,25 +146,17 @@
 }
 .pm-ring.tag-below .pm-tag { transform: rotate(9deg); }
 
-/* ---------- tray: yes / no, name plates, tasks ---------- */
-.tray {
-  padding: 20px 14px 14px;
-  background: var(--stock);
-  box-shadow: 0 -14px 30px -18px rgb(0 0 0 / 0.6);
-}
+/* ---------- question sheet attached to the card: yes / no, name plates, tasks ---------- */
+.tray { min-height: 0; overflow-y: auto; overscroll-behavior: contain; flex: 0 1 auto; }
 .tray[hidden] { display: none; }
-/* Under an open tray the app recedes behind a stock-tinted scrim, so nothing is cut mid-glyph. */
-.phone-area:has(> .tray:not([hidden]))::after {
-  content: ""; position: absolute; inset: 0; z-index: 5;
+/* Pickers (names, places, tasks) dim the app behind a stock-tinted scrim; yes / no does not. */
+.phone-area.has-scrim::after {
+  content: ""; position: absolute; inset: 0; z-index: 6;
   background: rgb(214 230 245 / 0.86);
-}
-.tray {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
-  max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
 }
 .tray-yesno { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .yn {
-  height: 92px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 80px; display: flex; align-items: center; justify-content: center; gap: 10px;
   border: 2px solid var(--ink); border-radius: 12px; background: var(--pane); color: var(--ink);
   font-size: 32px; font-weight: 800;
 }
@@ -216,6 +231,8 @@
 .rem-btn.is-taken { background: var(--ink); color: var(--pane); }
 .rem-btn:hover { background: var(--stock-soft); }
 .rem-btn.is-taken:hover { background: #1d3159; }
+.rem-btn.is-help { background: var(--post); border-color: var(--post); color: #fff; height: 64px; }
+.rem-btn.is-help:hover { background: var(--post-deep); border-color: var(--post-deep); }
 .rem-demo { margin-top: 14px; font-size: 17px; font-weight: 700; }
 
 /* ---------- motion: one stamp-in, used for the ring and the done mark ---------- */
@@ -236,8 +253,10 @@
   .done-stamp.is-stamping { animation: stamp-in-tilted 220ms var(--ease-out) both; }
   .mic.is-listening::after { animation: listen 1.3s var(--ease-out) infinite; }
   .sbtn.is-help.is-attention { animation: attention 1.6s ease-in-out infinite; }
-  .tray:not([hidden]) { animation: tray-up 200ms var(--ease-out) both; }
-  @keyframes tray-up { from { transform: translateY(14px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+  .bubble { transition: left 220ms var(--ease-out), top 220ms var(--ease-out), opacity 160ms ease-out, transform 160ms ease-out; }
+  .bubble.is-dragging { transition: none; }
+  .vol-toast:not([hidden]), .hold-toast:not([hidden]) { animation: toast-in 160ms var(--ease-out) both; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 }
 @media (prefers-reduced-motion: reduce) {
   .pm-ring { border-width: 6px; }
@@ -250,3 +269,26 @@
   .caption { height: calc(2 * 1.28em + 24px); }
   .marks { margin: 8px 0; }
 }
+
+/* ---------- the phone's own UI: volume toast and the volume-hold shortcut ---------- */
+.vol-toast {
+  position: absolute; right: 10px; top: 110px; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 12px 10px; border-radius: 24px;
+  background: #22272e; color: #fff; font-size: 22px;
+  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.6);
+}
+.vol-toast[hidden], .hold-toast[hidden] { display: none; }
+.vt-bars { display: flex; flex-direction: column-reverse; gap: 4px; }
+.vt-bars i { width: 16px; height: 12px; border-radius: 3px; background: #4b545e; }
+.vt-bars i.is-on { background: #fff; }
+.hold-toast {
+  position: absolute; left: 12px; right: 12px; top: 40px; z-index: 10;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 16px;
+  background: #22272e; color: #fff; font-size: 17px; font-weight: 700; line-height: 1.3;
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.6);
+}
+.hold-ring { width: 44px; height: 44px; flex: none; transform: rotate(-90deg); }
+.hold-track { fill: none; stroke: #4b545e; stroke-width: 4; }
+.hold-bar { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }

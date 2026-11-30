@@ -1,6 +1,12 @@
 // Saathi's own words and the demo panel labels, in Hindi (default) and English.
 export const STR = {
   hi: {
+    volUp: "आवाज़ बढ़ाएँ (बटन)",
+    volDown: "आवाज़ कम (बटन)",
+    openSaathi: "साथी खोलें",
+    shortcutNote: "असली फ़ोन पर: दोनों आवाज़ बटन 3 सेकंड दबाकर रखें",
+    holdHint: "दोनों आवाज़ बटन दबाए रखिए… {n}",
+    holdDone: "साथी खुल गया",
     title: "साथी",
     tagline: "बोलिए क्या करना है। साथी एक-एक बटन दिखाता है, छूते आप हैं।",
     demoNote: "हैकाथॉन डेमो। सब नाम, नंबर, जगहें और दवाएँ नकली हैं।",
@@ -101,6 +107,12 @@ export const STR = {
     demoPhone: "डेमो फ़ोन",
   },
   en: {
+    volUp: "Volume up (button)",
+    volDown: "Volume down (button)",
+    openSaathi: "Open Saathi",
+    shortcutNote: "On a real phone: hold both volume keys for 3 seconds",
+    holdHint: "Keep holding both volume keys… {n}",
+    holdDone: "Saathi is open",
     title: "Saathi",
     tagline: "Say what you need. Saathi shows one button at a time; you do the tapping.",
     demoNote: "Hackathon demo. Every name, number, place and medicine here is made up.",
@@ -202,6 +214,12 @@ export const STR = {
   // Hinglish: Hindi in simple Roman letters, no diacritics. Shown on screen; Saathi speaks the
   // Devanagari (hi) line, so the sentence count of each hl line matches its hi line.
   hl: {
+    volUp: "Awaaz badhayein (button)",
+    volDown: "Awaaz kam (button)",
+    openSaathi: "Saathi kholein",
+    shortcutNote: "Asli phone par: dono awaaz button 3 second dabakar rakhein",
+    holdHint: "Dono awaaz button dabaye rakhiye… {n}",
+    holdDone: "Saathi khul gaya",
     title: "Saathi",
     tagline: "Boliye kya karna hai. Saathi ek-ek button dikhata hai, chhoote aap hain.",
     demoNote: "Hackathon demo. Sab naam, number, jagahein aur dawaiyan nakli hain.",

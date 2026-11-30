@@ -18,6 +18,9 @@ import { baseName, initialOf, localeOf, localizeFamily, matchEntry, reminderRepl
 import * as R from "./reminders.js";
 import { normalizeFamily, renderSetup, setupMessage } from "./setup.js";
 import { modeAfterReminder } from "./flow.js";
+import { createBubbleUI } from "./bubble.js";
+import { createRocker } from "./hardware.js";
+import { intersects } from "./dock.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -52,6 +55,8 @@ const S = {
   selftest: false,
   micBlocked: false,
   holdReminders: false, // true while a मदद call is being set up and guided
+  sticky: false, // mismatch / blocked: the card stays open until रुको or a dismiss
+  foldTimer: 0,
   spoken: [], // every line Saathi showed, for the self-test's OTP check
   audio: [], // every line Saathi spoke (Devanagari in Hinglish mode)
 };
@@ -73,6 +78,8 @@ const unstore = (key) => { if (!S.selftest) remove(key); };
 const now = () => Date.now() + S.clockOffset;
 let phone;
 let overlay;
+let ui; // the bubble and caption card
+let rocker;
 
 /* ---------- slots ---------- */
 
@@ -105,6 +112,9 @@ function setCaption(text, active = -1) {
   const cap = $("caption");
   const spans = parts.map((p, i) => h("span", { class: `cap-s${active === -1 || i === active ? " is-now" : ""}` }, `${p} `));
   cap.replaceChildren(...(stamped() ? [stampEl()] : []), ...spans);
+  // One size (28px); a long Roman line may drop to 26px to fit three lines, never smaller.
+  cap.classList.remove("is-long");
+  if (cap.scrollHeight > cap.clientHeight + 1) cap.classList.add("is-long");
 }
 const sentenceSpans = () => [...$("caption").querySelectorAll(":scope > .cap-s")];
 
@@ -124,10 +134,12 @@ async function say(ln, { log = true } = {}) {
   S.spoken.push(shown);
   S.audio.push(spoken);
   if (log) addHeard("saathi", shown);
+  openCard();
   $("caption-live").textContent = shown;
   setCaption(shown, 0);
   // Sentences are counted on the spoken line; the caption follows the same index.
   const ok = await speech.speak(spoken, { lang: spokenLang(S.lang), rate: S.family.speech_rate, onSentence: followSentence });
+  maybeFold(4000);
   if (ok) {
     const spans = sentenceSpans();
     spans.forEach((s) => s.classList.add("is-now"));
@@ -136,6 +148,96 @@ async function say(ln, { log = true } = {}) {
     $("caption").scrollTo({ top: stamped() || !last ? 0 : Math.max(0, last.offsetTop - 4) });
   }
   return ok;
+}
+
+/* ---------- the bubble and the card ---------- */
+
+function openCard() {
+  clearTimeout(S.foldTimer);
+  ui?.show();
+}
+
+/** Fold the card back into the bubble once Saathi has nothing open: no task, question or tray. */
+const canFold = () => S.mode === "idle" && !S.session && !S.start && $("tray").hidden && !S.sticky
+  && !S.reminder && !speech.isSpeaking() && !speech.isListening();
+function maybeFold(ms) {
+  clearTimeout(S.foldTimer);
+  S.foldTimer = setTimeout(() => { if (canFold()) ui?.hide(); }, ms);
+}
+
+/** The ring moved: re-dock the card away from it and move the bubble off it. */
+function relayout() {
+  ui?.dock();
+  ui?.placeBubble();
+}
+
+/** A tap anywhere outside the card: dismiss a finished or stopped card, or an open picker. */
+function onOutsidePointer(e) {
+  if (!ui?.open || $("card").contains(e.target) || $("bubble").contains(e.target) || $("reminder").contains(e.target)) return;
+  const picker = !$("tray").hidden && $("tray").dataset.kind !== "yesno";
+  if (picker && (S.mode === "pick" || S.mode === "idle")) {
+    quietStop();
+    ui.hide();
+    return;
+  }
+  if (S.mode === "idle" && !S.session && !S.start) {
+    S.sticky = false;
+    helpAttention(false);
+    clearTimeout(S.foldTimer);
+    ui.hide();
+  }
+}
+
+/** The bubble, the mic in the card, or the volume-hold shortcut: open and listen. */
+async function micPress() {
+  openCard();
+  if (speech.isListening()) { speech.stopListening(); return; }
+  if (!speech.canListen()) {
+    if (S.mode === "idle") showTray("typed");
+    await say(tl("noSpeech"));
+    $("tray-input")?.focus();
+    return;
+  }
+  const text = await listenOnce();
+  if (text !== null) onHeard(text, "voice");
+}
+
+/* ---------- side buttons: volume rocker and the 3 s accessibility shortcut ---------- */
+
+function volumeToast(level) {
+  const toast = $("vol-toast");
+  toast.replaceChildren(icon("volume"), h("span", { class: "vt-bars" }, Array.from({ length: 5 }, (_, i) => h("i", { class: i < level ? "is-on" : "" }))));
+  toast.hidden = false;
+  clearTimeout(volumeToast.t);
+  volumeToast.t = setTimeout(() => { toast.hidden = true; }, 1500);
+}
+
+function onHold(p, ms) {
+  if (ms < 250) return; // a short press shows nothing
+  $("hold-toast").hidden = false;
+  $("hold-bar").style.strokeDashoffset = String(100 - p * 100);
+  const left = Math.max(0, Math.ceil((1 - p) * 3));
+  $("hold-text").textContent = p >= 1 ? t("holdDone") : t("holdHint", { n: left });
+  const live = p >= 1 ? t("holdDone") : t("holdHint", { n: left });
+  if ($("hold-live").textContent !== live) $("hold-live").textContent = live;
+}
+
+function setupRocker() {
+  rocker = createRocker([{ el: $("key-up"), dir: 1 }, { el: $("key-down"), dir: -1 }], {
+    onVolume(dir) {
+      const level = Math.max(0, Math.min(5, (phone.state.volume ?? 0) + dir));
+      phone.press(dir > 0 ? "hw.volume_up" : "hw.volume_down", { volume: level });
+      volumeToast(level);
+    },
+    onShortcut() {
+      setTimeout(() => { $("hold-toast").hidden = true; }, 700);
+      micPress();
+    },
+    onHold,
+    onRelease(kind) {
+      if (kind !== "shortcut") { $("hold-toast").hidden = true; $("hold-live").textContent = ""; }
+    },
+  });
 }
 
 function setMic(on) {
@@ -395,7 +497,8 @@ async function advance() {
   overlay.clear();
   if (a.type === "done") return finish(sess, a);
   endSession();
-  if (a.type === "mismatch") helpAttention(true);
+  S.sticky = true; // keep the card open until रुको or a dismiss
+  helpAttention(true);
   await say(a);
 }
 
@@ -429,12 +532,15 @@ function quietStop() {
   S.start = null;
   S.beforeReminder = null;
   S.holdReminders = false;
+  S.sticky = false;
   if (S.session) endSession();
   S.mode = S.reminder ? "reminder" : "idle";
 }
 
 function stopAll() {
   quietStop();
+  S.sticky = false;
+  maybeFold(1500);
   setCaption(t("stopped"));
   $("caption-live").textContent = t("stopped");
 }
@@ -540,7 +646,9 @@ async function showReminder(entry) {
     h("p", { class: "rem-time" }, `${m(S.lang).time} · ${t("medTitle")}`),
     h("div", { class: "rem-actions" },
       h("button", { type: "button", class: "rem-btn is-taken", id: "rem-taken", onclick: () => answerReminder("taken") }, icon("check"), t("taken")),
-      h("button", { type: "button", class: "rem-btn", id: "rem-later", onclick: () => answerReminder("later") }, icon("clock"), t("later"))),
+      h("button", { type: "button", class: "rem-btn", id: "rem-later", onclick: () => answerReminder("later") }, icon("clock"), t("later")),
+      // The takeover covers the card, so मदद stays reachable here.
+      h("button", { type: "button", class: "rem-btn is-help", id: "rem-help", onclick: () => runHelp() }, icon("help"), t("help"))),
     h("p", { class: "rem-demo" }, t("medDemo"))));
   box.hidden = false;
   $("rem-taken").focus({ preventScroll: true });
@@ -653,9 +761,17 @@ function showTray(kind) {
   tray.dataset.kind = kind;
   tray.replaceChildren(body);
   tray.hidden = false;
+  $("phone-area").classList.toggle("has-scrim", kind !== "yesno");
+  openCard();
+  ui?.dock();
 }
 
-function hideTray() { $("tray").hidden = true; $("tray").replaceChildren(); }
+function hideTray() {
+  $("tray").hidden = true;
+  $("tray").replaceChildren();
+  $("phone-area").classList.remove("has-scrim");
+  ui?.dock();
+}
 
 /* ---------- step marks and done stamp ---------- */
 
@@ -831,7 +947,7 @@ function applyStatic() {
   document.documentElement.lang = htmlLang();
   document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
   $("device").setAttribute("aria-label", t("demoPhone"));
-  $("sheet").setAttribute("aria-label", t("saathi"));
+  $("card").setAttribute("aria-label", t("saathi"));
   for (const l of ["hi", "hl", "en"]) $(`lang-${l}`).setAttribute("aria-pressed", String(S.lang === l));
   $("p-typed-input").setAttribute("placeholder", t("typePlaceholder"));
   $("p-typed-input").setAttribute("lang", htmlLang());
@@ -884,17 +1000,8 @@ function wire() {
   $("btn-stop").addEventListener("click", stopAll);
   $("btn-repeat").addEventListener("click", repeat);
   $("btn-help").addEventListener("click", runHelp);
-  $("btn-mic").addEventListener("click", async () => {
-    if (speech.isListening()) { speech.stopListening(); return; }
-    if (!speech.canListen()) {
-      if (S.mode === "idle") showTray("typed");
-      await say(tl("noSpeech"));
-      $("tray-input")?.focus();
-      return;
-    }
-    const text = await listenOnce();
-    if (text !== null) onHeard(text, "voice");
-  });
+  $("btn-mic").addEventListener("click", micPress);
+  $("phone-area").addEventListener("pointerdown", onOutsidePointer, true);
   $("p-typed").addEventListener("submit", (e) => {
     e.preventDefault();
     const input = $("p-typed-input");
@@ -947,7 +1054,14 @@ async function boot() {
 
   phone = createPhone($("phone"), { getFamily: () => S.family, getLang: () => S.lang, onChange: onPhoneChange, onTap: onUserTap });
   overlay = createOverlay($("guide-layer"), $("phone"), { tagText: () => t("here") });
+  // Every time the ring moves, the card and the bubble get out of its way.
+  for (const m of ["show", "restamp", "refresh", "clear"]) {
+    const raw = overlay[m];
+    overlay[m] = (...args) => { const r = raw(...args); relayout(); return r; };
+  }
+  ui = createBubbleUI({ area: $("phone-area"), bubble: $("bubble"), card: $("card"), getAvoid: () => overlay.rect(), onTap: micPress });
   wire();
+  setupRocker();
   applyStatic();
   phone.render();
   renderPanelTasks();
@@ -964,6 +1078,8 @@ async function boot() {
   renderProviders();
   setTimeout(renderProviders, 1500); // voices load late in Chrome
   if (S.mode === "idle") setCaption(idleLine());
+  // First run: the greeting shows in the card for a moment, then folds into the bubble.
+  if (!S.selftest && S.mode === "idle") { openCard(); maybeFold(3500); }
 
   if (S.selftest) {
     const { run } = await import("./selftest.js");
@@ -989,6 +1105,14 @@ const controller = {
   runReminderNow,
   answerReminder,
   pickEntry,
+  get ui() { return ui; },
+  get rocker() { return rocker; },
+  cardRect() {
+    const c = $("card");
+    return c.hidden ? null : { top: c.offsetTop, bottom: c.offsetTop + c.offsetHeight, left: c.offsetLeft, right: c.offsetLeft + c.offsetWidth };
+  },
+  intersects,
+  onOutsidePointer,
   repeat,
   runHelp,
   checkReminders,
