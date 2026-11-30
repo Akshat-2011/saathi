@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T12:15:00Z",
+  "title": "Design System: Saathi",
+  "extensions": {
+    "colorMeta": {
+      "stock": {
+        "role": "neutral",
+        "displayName": "Inland Stock",
+        "canonical": "#D6E6F5",
+        "tonalRamp": [
+          "#474F5A",
+          "#707A86",
+          "#99A5B3",
+          "#BECCDA",
+          "#D6E6F5",
+          "#E4EFF8",
+          "#EFF5FB",
+          "#F9FBFE"
+        ]
+      },
+      "stock-soft": {
+        "role": "neutral",
+        "displayName": "Stock Soft",
+        "canonical": "#E8F1FA",
+        "tonalRamp": [
+          "#4D525C",
+          "#798089",
+          "#A5ADB6",
+          "#CDD6DF",
+          "#E8F1FA",
+          "#F0F6FC",
+          "#F6F9FD",
+          "#FCFDFE"
+        ]
+      },
+      "pane": {
+        "role": "neutral",
+        "displayName": "Letter Pane",
+        "canonical": "#FBFDFF",
+        "tonalRamp": [
+          "#52565D",
+          "#82868C",
+          "#B3B5BA",
+          "#DEE0E3",
+          "#FBFDFF",
+          "#FCFEFF",
+          "#FDFEFF",
+          "#FEFFFF"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep Ink",
+        "canonical": "#0F1E3A",
+        "tonalRamp": [
+          "#0C1322",
+          "#0C1629",
+          "#0E1930",
+          "#0E1C36",
+          "#0F1E3A",
+          "#636D7F",
+          "#9FA5B0",
+          "#DBDDE1"
+        ]
+      },
+      "ink-hover": {
+        "role": "neutral",
+        "displayName": "Ink Hover",
+        "canonical": "#1D3159",
+        "tonalRamp": [
+          "#10182C",
+          "#142038",
+          "#172646",
+          "#1B2D51",
+          "#1D3159",
+          "#6C7993",
+          "#A5ADBD",
+          "#DDE0E6"
+        ]
+      },
+      "post": {
+        "role": "secondary",
+        "displayName": "Post Red",
+        "canonical": "#C8102E",
+        "tonalRamp": [
+          "#430F1F",
+          "#690F23",
+          "#8F0F27",
+          "#B1102B",
+          "#C8102E",
+          "#DB6477",
+          "#E99FAB",
+          "#F7DBE0"
+        ]
+      },
+      "post-deep": {
+        "role": "secondary",
+        "displayName": "Deep Post Red",
+        "canonical": "#9E0B23",
+        "tonalRamp": [
+          "#360D1B",
+          "#540C1E",
+          "#720C20",
+          "#8C0B22",
+          "#9E0B23",
+          "#C06070",
+          "#D89DA7",
+          "#F0DADE"
+        ]
+      },
+      "violet": {
+        "role": "primary",
+        "displayName": "Postmark Violet",
+        "canonical": "#5B3A8C",
+        "tonalRamp": [
+          "#221B3B",
+          "#322452",
+          "#432D69",
+          "#51357E",
+          "#5B3A8C",
+          "#947FB4",
+          "#BDB0D1",
+          "#E6E1EE"
+        ]
+      },
+      "violet-deep": {
+        "role": "primary",
+        "displayName": "Deep Postmark Violet",
+        "canonical": "#3E2464",
+        "tonalRamp": [
+          "#1A152F",
+          "#24193E",
+          "#2E1D4D",
+          "#38215B",
+          "#3E2464",
+          "#82719A",
+          "#B2A7C1",
+          "#E2DEE8"
+        ]
+      },
+      "ink-line": {
+        "role": "neutral",
+        "displayName": "Ink Line",
+        "canonical": "rgb(15 30 58 / 0.22)"
+      },
+      "fold": {
+        "role": "primary",
+        "displayName": "Perforation Violet",
+        "canonical": "rgb(91 58 140 / 0.5)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The साथी title in the judge panel."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Medicine name on the reminder card."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Every Saathi line, in the fixed caption pane."
+      },
+      "caption-now": {
+        "displayName": "Caption, current",
+        "purpose": "The sentence being spoken now."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Saathi-layer button labels."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Judge panel section headings and setup legends."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Panel prose, transcript lines and facts."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Speaker column, fact terms, field labels; sentence case."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Machine values in the judge panel only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 14px 34px -18px rgb(0 0 0 / 0.45), 0 2px 6px -2px rgb(0 0 0 / 0.18)",
+        "purpose": "Judge panel and reminder card; removed on phones."
+      },
+      {
+        "name": "sheet-edge",
+        "value": "0 -8px 18px -14px rgb(0 0 0 / 0.6)",
+        "purpose": "Upward shadow where the Saathi sheet overlaps the app."
+      },
+      {
+        "name": "tray-edge",
+        "value": "0 -14px 30px -18px rgb(0 0 0 / 0.6)",
+        "purpose": "Upward shadow on rising trays."
+      },
+      {
+        "name": "mic",
+        "value": "0 8px 16px -6px rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.25)",
+        "purpose": "The only raised button."
+      },
+      {
+        "name": "postmark-tag",
+        "value": "0 4px 10px -4px rgb(0 0 0 / 0.4)",
+        "purpose": "The tilted यहाँ tag on the guide ring."
+      },
+      {
+        "name": "device",
+        "value": "0 30px 60px -28px rgb(0 0 0 / 0.55), 0 3px 8px rgb(0 0 0 / 0.25)",
+        "purpose": "Phone bezel on desktop only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All Saathi-layer entrances."
+      },
+      {
+        "name": "stamp-in",
+        "value": "220ms ease-out; scale 1.12 to 1, opacity 0.25 to 1, blur 1.6px to 0, violet-deep to violet",
+        "purpose": "Postmark ring and done stamp landing. Reduced motion: static, thicker ring."
+      },
+      {
+        "name": "listen",
+        "value": "1.3s ease-out infinite; ring scale 0.94 to 1.22, fade out",
+        "purpose": "Mic listening ring. Reduced motion: static 6px ring."
+      },
+      {
+        "name": "attention",
+        "value": "1.6s ease-in-out infinite; outline-offset 3px to 8px",
+        "purpose": "मदद when Saathi offers help."
+      },
+      {
+        "name": "tray-up",
+        "value": "200ms ease-out; translateY 14px to 0, opacity 0.6 to 1",
+        "purpose": "Trays rising over the app."
+      },
+      {
+        "name": "weight-shift",
+        "value": "120ms ease-out font-weight",
+        "purpose": "Caption current-sentence emphasis."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stacked",
+        "value": "1023px",
+        "purpose": "Panel drops below the phone."
+      },
+      {
+        "name": "phone",
+        "value": "500px",
+        "purpose": "Bezel removed; phone UI fills the viewport."
+      },
+      {
+        "name": "short-phone",
+        "value": "max-height 720px",
+        "purpose": "Caption pane shrinks to two lines."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Saathi Sheet Button",
+      "kind": "button",
+      "refersTo": "saathi-button",
+      "description": "रुको and फिर से: pane buttons with ink border, icon over label, 64px.",
+      "html": "<button class=\"ds-sbtn\" type=\"button\"><span class=\"ds-sbtn-ic\"><svg class=\"ds-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2.5\"/></svg></span><span>रुको</span></button>",
+      "css": ":host { --stock:#D6E6F5; --stock-soft:#E8F1FA; --pane:#FBFDFF; --ink:#0F1E3A; --post:#C8102E; --post-deep:#9E0B23; --violet:#5B3A8C; --violet-deep:#3E2464; --ink-line:rgb(15 30 58 / 0.22); --fold:rgb(91 58 140 / 0.5); --font:'Mukta','Noto Sans Devanagari','Nirmala UI',sans-serif; --ease-out:cubic-bezier(0.16,1,0.3,1); } .ds-sbtn { width: 84px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 10px; background: var(--pane); color: var(--ink); font-family: var(--font); font-size: 24px; font-weight: 700; line-height: 1.05; cursor: pointer; } .ds-sbtn .ds-ic { width: 19px; height: 19px; margin-bottom: 3px; } .ds-sbtn:hover { background: var(--stock-soft); } .ds-sbtn:active { transform: translateY(1px); } .ds-sbtn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }"
+    },
+    {
+      "name": "Help Button",
+      "kind": "button",
+      "refersTo": "help-button",
+      "description": "मदद: the only red button besides the mic; reaches family.",
+      "html": "<button class=\"ds-help\" type=\"button\"><span><svg class=\"ds-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><path d=\"M6 6l3.5 3.5M14.5 14.5L18 18M18 6l-3.5 3.5M9.5 14.5L6 18\"/></svg></span><span>मदद</span></button>",
+      "css": ":host { --stock:#D6E6F5; --stock-soft:#E8F1FA; --pane:#FBFDFF; --ink:#0F1E3A; --post:#C8102E; --post-deep:#9E0B23; --violet:#5B3A8C; --violet-deep:#3E2464; --ink-line:rgb(15 30 58 / 0.22); --fold:rgb(91 58 140 / 0.5); --font:'Mukta','Noto Sans Devanagari','Nirmala UI',sans-serif; --ease-out:cubic-bezier(0.16,1,0.3,1); } .ds-help { width: 84px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid var(--post); border-radius: 10px; background: var(--post); color: #fff; font-family: var(--font); font-size: 24px; font-weight: 700; line-height: 1.05; cursor: pointer; } .ds-help .ds-ic { width: 19px; height: 19px; margin-bottom: 3px; } .ds-help:hover { background: var(--post-deep); border-color: var(--post-deep); } .ds-help:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }"
+    },
+    {
+      "name": "Mic",
+      "kind": "button",
+      "refersTo": "mic",
+      "description": "84px post-red circle; deepens and rings while listening.",
+      "html": "<button class=\"ds-mic\" type=\"button\" aria-pressed=\"false\"><span class=\"ds-mic-ic\"><svg class=\"ds-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"2.8\" width=\"6\" height=\"11.5\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.7M8.5 21.2h7\"/></svg></span><span>बोलिए</span></button>",
+      "css": ":host { --stock:#D6E6F5; --stock-soft:#E8F1FA; --pane:#FBFDFF; --ink:#0F1E3A; --post:#C8102E; --post-deep:#9E0B23; --violet:#5B3A8C; --violet-deep:#3E2464; --ink-line:rgb(15 30 58 / 0.22); --fold:rgb(91 58 140 / 0.5); --font:'Mukta','Noto Sans Devanagari','Nirmala UI',sans-serif; --ease-out:cubic-bezier(0.16,1,0.3,1); } .ds-mic { position: relative; width: 84px; height: 84px; border: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--post); color: #fff; font-family: var(--font); font-size: 24px; font-weight: 800; line-height: 1.05; box-shadow: 0 8px 16px -6px rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.25); cursor: pointer; } .ds-mic .ds-ic { width: 28px; height: 28px; } .ds-mic:hover, .ds-mic[aria-pressed=true] { background: var(--post-deep); } .ds-mic[aria-pressed=true]::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 4px solid var(--post); } .ds-mic:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }"
+    },
+    {
+      "name": "Caption Pane",
+      "kind": "card",
+      "refersTo": "caption-pane",
+      "description": "The fixed Saathi line: 30px ink, three lines high, current sentence at 800, under a perforated rule.",
+      "html": "<div class=\"ds-sheet\"><p class=\"ds-caption\"><span>आप टॉर्च जलाना चाहते हैं?</span> <span class=\"is-now\">हाँ बोलिए।</span></p></div>",
+      "css": ":host { --stock:#D6E6F5; --stock-soft:#E8F1FA; --pane:#FBFDFF; --ink:#0F1E3A; --post:#C8102E; --post-deep:#9E0B23; --violet:#5B3A8C; --violet-deep:#3E2464; --ink-line:rgb(15 30 58 / 0.22); --fold:rgb(91 58 140 / 0.5); --font:'Mukta','Noto Sans Devanagari','Nirmala UI',sans-serif; --ease-out:cubic-bezier(0.16,1,0.3,1); } .ds-sheet { position: relative; padding: 14px; background: var(--stock); } .ds-sheet::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background-image: radial-gradient(circle at 4px 3px, var(--fold) 1.7px, transparent 2.2px); background-size: 11px 6px; background-repeat: repeat-x; } .ds-caption { margin: 0; height: calc(3 * 1.28em + 26px); padding: 12px 16px 14px; overflow-y: auto; background: var(--pane); border: 1px solid var(--ink-line); border-radius: 6px; color: var(--ink); font-family: var(--font); font-size: 30px; font-weight: 700; line-height: 1.28; } .ds-caption .is-now { font-weight: 800; }"
+    },
+    {
+      "name": "Postmark Ring",
+      "kind": "custom",
+      "refersTo": "postmark-ring",
+      "description": "Signature: double violet ring stamped onto the one control to tap, with a tilted यहाँ tag; 220ms stamp-in, static under reduced motion.",
+      "html": "<div class=\"ds-pm-wrap\"><div class=\"ds-target\">राहुल · बेटा</div><div class=\"ds-pm-ring\"><span class=\"ds-pm-tag\">यहाँ</span></div></div>",
+      "css": ":host { --stock:#D6E6F5; --stock-soft:#E8F1FA; --pane:#FBFDFF; --ink:#0F1E3A; --post:#C8102E; --post-deep:#9E0B23; --violet:#5B3A8C; --violet-deep:#3E2464; --ink-line:rgb(15 30 58 / 0.22); --fold:rgb(91 58 140 / 0.5); --font:'Mukta','Noto Sans Devanagari','Nirmala UI',sans-serif; --ease-out:cubic-bezier(0.16,1,0.3,1); } .ds-pm-wrap { position: relative; padding: 24px; background: #fff; font-family: var(--font); } .ds-target { height: 64px; display: flex; align-items: center; padding: 0 16px; font-size: 19px; font-weight: 700; color: #1d2126; border-bottom: 1px solid #e1e5e9; } .ds-pm-ring { position: absolute; inset: 20px; border: 4px solid var(--violet); border-radius: 14px; pointer-events: none; } .ds-pm-ring::before { content: ''; position: absolute; inset: -9px; border: 5px solid var(--stock); border-radius: 23px; } .ds-pm-ring::after { content: ''; position: absolute; inset: -12px; border: 3px solid var(--violet); border-radius: 26px; } .ds-pm-tag { position: absolute; right: 6px; top: -4px; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; border: 5px double var(--violet); background: var(--pane); color: var(--violet); font-size: 24px; font-weight: 800; line-height: 1; transform: rotate(-11deg); box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.4); } @media (prefers-reduced-motion: no-preference) { .ds-pm-ring { animation: ds-stamp 220ms var(--ease-out) both; } @keyframes ds-stamp { from { transform: scale(1.12); opacity: 0.25; filter: blur(1.6px); border-color: var(--violet-deep); } 55% { opacity: 1; } to { transform: scale(1); opacity: 1; filter: blur(0); border-color: var(--violet); } } } @media (prefers-reduced-motion: reduce) { .ds-pm-ring { border-width: 6px; } }"
+    },
+    {
+      "name": "Step Marks",
+      "kind": "custom",
+      "refersTo": "step-marks",
+      "description": "Postmark progress row: dashed to-do, ringed now, double-ringed done.",
+      "html": "<ol class=\"ds-marks\"><li class=\"ds-mark is-done\"><svg class=\"ds-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></li><li class=\"ds-mark is-now\"></li><li class=\"ds-mark is-todo\"></li></ol>",
+      "css": ":host { --stock:#D6E6F5; --stock-soft:#E8F1FA; --pane:#FBFDFF; --ink:#0F1E3A; --post:#C8102E; --post-deep:#9E0B23; --violet:#5B3A8C; --violet-deep:#3E2464; --ink-line:rgb(15 30 58 / 0.22); --fold:rgb(91 58 140 / 0.5); --font:'Mukta','Noto Sans Devanagari','Nirmala UI',sans-serif; --ease-out:cubic-bezier(0.16,1,0.3,1); } .ds-marks { display: flex; gap: 8px; margin: 0; padding: 8px; list-style: none; background: var(--stock); } .ds-mark { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--violet); box-sizing: border-box; } .ds-mark .ds-ic { width: 18px; height: 18px; stroke-width: 3; } .ds-mark.is-todo { border: 2px dashed var(--violet); } .ds-mark.is-now { border: 3px solid var(--violet); background: radial-gradient(circle, var(--violet) 0 6px, transparent 6.6px); } .ds-mark.is-done { border: 5px double var(--violet); background: var(--pane); }"
+    },
+    {
+      "name": "Confirm Yes / No",
+      "kind": "button",
+      "refersTo": "confirm-yes",
+      "description": "The हाँ / नहीं tray: 92px, ink-filled yes, pane no.",
+      "html": "<div class=\"ds-yn-row\"><button class=\"ds-yn is-yes\" type=\"button\">हाँ</button><button class=\"ds-yn\" type=\"button\">नहीं</button></div>",
+      "css": ":host { --stock:#D6E6F5; --stock-soft:#E8F1FA; --pane:#FBFDFF; --ink:#0F1E3A; --post:#C8102E; --post-deep:#9E0B23; --violet:#5B3A8C; --violet-deep:#3E2464; --ink-line:rgb(15 30 58 / 0.22); --fold:rgb(91 58 140 / 0.5); --font:'Mukta','Noto Sans Devanagari','Nirmala UI',sans-serif; --ease-out:cubic-bezier(0.16,1,0.3,1); } .ds-yn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; background: var(--stock); } .ds-yn { height: 92px; border: 2px solid var(--ink); border-radius: 12px; background: var(--pane); color: var(--ink); font-family: var(--font); font-size: 32px; font-weight: 800; cursor: pointer; } .ds-yn:hover { background: var(--stock-soft); } .ds-yn.is-yes { background: var(--ink); color: var(--pane); } .ds-yn.is-yes:hover { background: #1D3159; } .ds-yn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }"
+    },
+    {
+      "name": "Name Plate",
+      "kind": "card",
+      "refersTo": "name-plate",
+      "description": "Fixed contact plate: initial disc, name, relation.",
+      "html": "<button class=\"ds-plate\" type=\"button\"><span class=\"ds-plate-initial\">रा</span><span><b>राहुल</b> <span class=\"ds-rel\">बेटा</span></span></button>",
+      "css": ":host { --stock:#D6E6F5; --stock-soft:#E8F1FA; --pane:#FBFDFF; --ink:#0F1E3A; --post:#C8102E; --post-deep:#9E0B23; --violet:#5B3A8C; --violet-deep:#3E2464; --ink-line:rgb(15 30 58 / 0.22); --fold:rgb(91 58 140 / 0.5); --font:'Mukta','Noto Sans Devanagari','Nirmala UI',sans-serif; --ease-out:cubic-bezier(0.16,1,0.3,1); } .ds-plate { display: grid; grid-template-columns: 54px 1fr; align-items: center; gap: 12px; width: 320px; min-height: 76px; padding: 10px 16px 10px 10px; text-align: left; border: 2px solid var(--ink); border-radius: 12px; background: var(--pane); color: var(--ink); font-family: var(--font); font-size: 26px; line-height: 1.2; cursor: pointer; } .ds-plate b { font-weight: 800; } .ds-rel { font-weight: 500; } .ds-plate-initial { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--pane); font-weight: 800; } .ds-plate:hover { background: var(--stock-soft); } .ds-plate:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }"
+    },
+    {
+      "name": "Panel Tabs",
+      "kind": "nav",
+      "refersTo": "panel-tab-selected",
+      "description": "Judge panel tabs on a 2px ink baseline; selected fills ink.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\" type=\"button\">डेमो</button><button role=\"tab\" aria-selected=\"false\" type=\"button\">परिवार सेटअप</button></div>",
+      "css": ":host { --stock:#D6E6F5; --stock-soft:#E8F1FA; --pane:#FBFDFF; --ink:#0F1E3A; --post:#C8102E; --post-deep:#9E0B23; --violet:#5B3A8C; --violet-deep:#3E2464; --ink-line:rgb(15 30 58 / 0.22); --fold:rgb(91 58 140 / 0.5); --font:'Mukta','Noto Sans Devanagari','Nirmala UI',sans-serif; --ease-out:cubic-bezier(0.16,1,0.3,1); } .ds-tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--ink); font-family: var(--font); background: var(--pane); padding: 8px 8px 0; } .ds-tabs button { min-height: 50px; padding: 0 18px; margin-bottom: -2px; border: 2px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; background: transparent; color: var(--ink); font-family: var(--font); font-size: 18px; font-weight: 700; cursor: pointer; } .ds-tabs button:hover { background: var(--stock-soft); } .ds-tabs [aria-selected=true], .ds-tabs [aria-selected=true]:hover { background: var(--ink); color: var(--pane); border-color: var(--ink); } .ds-tabs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }"
+    },
+    {
+      "name": "Typed Input",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Panel text field with ink-filled send button.",
+      "html": "<form class=\"ds-typed\" onsubmit=\"return false\"><input type=\"text\" placeholder=\"जैसे: टॉर्च जलाओ\" lang=\"hi\"><button type=\"submit\">भेजो</button></form>",
+      "css": ":host { --stock:#D6E6F5; --stock-soft:#E8F1FA; --pane:#FBFDFF; --ink:#0F1E3A; --post:#C8102E; --post-deep:#9E0B23; --violet:#5B3A8C; --violet-deep:#3E2464; --ink-line:rgb(15 30 58 / 0.22); --fold:rgb(91 58 140 / 0.5); --font:'Mukta','Noto Sans Devanagari','Nirmala UI',sans-serif; --ease-out:cubic-bezier(0.16,1,0.3,1); } .ds-typed { display: flex; gap: 8px; font-family: var(--font); } .ds-typed input { flex: 1; min-width: 0; min-height: 56px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font-family: var(--font); font-size: 18px; font-weight: 700; } .ds-typed input::placeholder { color: rgb(15 30 58 / 0.66); font-weight: 500; } .ds-typed input:focus-visible, .ds-typed button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; } .ds-typed button { min-height: 56px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink); color: var(--pane); font-family: var(--font); font-size: 18px; font-weight: 800; cursor: pointer; } .ds-typed button:hover { background: #1D3159; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Inland Letter",
+    "overview": "**Creative North Star: \"The Inland Letter\"**\n\nSaathi's guidance arrives like an Indian inland letter from family: pale blue letter stock, near-white panes written in deep ink, a post-office red for the two things that reach a person (the mic and मदद), and a postmark violet that stamps the one control to touch and then stamps each finished step. The system is built for an elderly Hindi reader with weak eyesight and unsteady hands, so it is large, high-contrast, and plain: Devanagari in Mukta at heavy weights, ink on pane with no grey text, controls no shorter than 56px.\n\nTwo worlds share the screen and must stay separate. The Saathi layer (the bottom sheet, trays, reminder takeover and the guide ring) wears the letter world. The mock apps above it are deliberately neutral, generic Android greys so the Saathi layer reads as a different hand writing over someone else's app. The judge panel beside the phone uses the same letter world in a quieter register: smaller type, the same ink, panes, perforations and buttons.\n\nThe world rejects the category default named in its direction: a white Material sheet with a blue FAB and a blue pulse ring.",
+    "keyCharacteristics": [
+      "Blue letter stock ground, near-white letter panes, deep ink text.",
+      "Post red only for the mic and मदद; postmark violet only for guidance.",
+      "Perforated violet dot rules divide layers instead of solid lines.",
+      "One fixed, large caption pane whose size never changes between steps.",
+      "Double-ring postmarks as the signature mark: the guide ring, step marks, done stamp, reminder seal.",
+      "Authored 24px line icons, 2px stroke, round caps; no emoji, no brand marks."
+    ],
+    "rules": [
+      {
+        "name": "The Three Inks Rule",
+        "body": "Text is ink. Red means \"reach a person\". Violet means \"Saathi is pointing here\" or \"this step is done\". No colour carries meaning alone: every violet mark is also a ring, double ring or tick shape.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pure Ink Rule",
+        "body": "No grey text anywhere in the Saathi layer or panel. Rank comes from weight and reversal (ink fill with pane text), never from a lighter tint. The only translucent ink is input placeholder text (ink at about 0.66 to 0.68).",
+        "section": "colors"
+      },
+      {
+        "name": "The Neutral Neighbour Rule",
+        "body": "Mock apps use their own grey Android palette and coloured app tiles, never stock, ink, post red or violet, so Saathi always reads as a separate layer.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Caption Rule",
+        "body": "The caption pane keeps one position, one size (30px) and one height on every step; emphasis shifts by weight (700 to 800), never by size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight Not Size Rule",
+        "body": "Within a layer, rank comes from weight and ink reversal. Larger sizes belong only to the few single-purpose surfaces (confirm, reminder) where one answer is asked for.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Rule",
+        "body": "Pane buttons and plates are flat with a 2px ink border. Shadows are soft and blurred, never hard offset blocks.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** write every Saathi-layer and panel line in ink (#0F1E3A) on pane or stock; rank with weight 800 versus 700 versus 500.",
+      "**Do** keep post red (#C8102E) on the mic and मदद only, and violet (#5B3A8C) on guidance marks only.",
+      "**Do** divide letter layers with the violet perforated dot rule.",
+      "**Do** give every Saathi-layer control at least 56px of height (sheet buttons 64px, mic 84px, yes/no 92px).",
+      "**Do** pair every violet cue with a shape (ring, dashed circle, double ring, tick) and give every motion a static reduced-motion form.",
+      "**Do** keep mock apps in their own neutral grey Android palette."
+    ],
+    "donts": [
+      "**Don't** build the Saathi layer as a white Material sheet with a blue FAB and a blue pulse ring.",
+      "**Don't** use grey or tinted text in the Saathi layer or the panel.",
+      "**Don't** change the caption pane's size or position between steps.",
+      "**Don't** use emoji or icon-font glyphs; use the authored 24px line icons.",
+      "**Don't** add hard offset shadows; elevation is soft and falls downward."
+    ]
+  }
+}

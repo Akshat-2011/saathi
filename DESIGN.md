@@ -1,0 +1,292 @@
+---
+name: Saathi
+description: A voice-first phone helper whose guidance arrives like an inland letter from family, postmarked step by step.
+colors:
+  stock: "#D6E6F5"
+  stock-soft: "#E8F1FA"
+  pane: "#FBFDFF"
+  ink: "#0F1E3A"
+  ink-hover: "#1D3159"
+  post: "#C8102E"
+  post-deep: "#9E0B23"
+  violet: "#5B3A8C"
+  violet-deep: "#3E2464"
+  ink-line: "rgb(15 30 58 / 0.22)"
+  fold: "rgb(91 58 140 / 0.5)"
+typography:
+  display:
+    fontFamily: "Mukta, Noto Sans Devanagari, Nirmala UI, sans-serif"
+    fontSize: "44px"
+    fontWeight: 800
+    lineHeight: 1.05
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Mukta, Noto Sans Devanagari, Nirmala UI, sans-serif"
+    fontSize: "40px"
+    fontWeight: 800
+    lineHeight: 1.15
+  caption:
+    fontFamily: "Mukta, Noto Sans Devanagari, Nirmala UI, sans-serif"
+    fontSize: "30px"
+    fontWeight: 700
+    lineHeight: 1.28
+  caption-now:
+    fontFamily: "Mukta, Noto Sans Devanagari, Nirmala UI, sans-serif"
+    fontSize: "30px"
+    fontWeight: 800
+    lineHeight: 1.28
+  control:
+    fontFamily: "Mukta, Noto Sans Devanagari, Nirmala UI, sans-serif"
+    fontSize: "24px"
+    fontWeight: 700
+    lineHeight: 1.05
+  title:
+    fontFamily: "Mukta, Noto Sans Devanagari, Nirmala UI, sans-serif"
+    fontSize: "19px"
+    fontWeight: 800
+    lineHeight: 1.2
+  body:
+    fontFamily: "Mukta, Noto Sans Devanagari, Nirmala UI, sans-serif"
+    fontSize: "17px"
+    fontWeight: 500
+    lineHeight: 1.35
+  label:
+    fontFamily: "Mukta, Noto Sans Devanagari, Nirmala UI, sans-serif"
+    fontSize: "14px"
+    fontWeight: 800
+    lineHeight: 1.2
+  mono:
+    fontFamily: "ui-monospace, SF Mono, Menlo, Consolas, monospace"
+    fontSize: "15px"
+    fontWeight: 500
+rounded:
+  caption: "6px"
+  field: "8px"
+  control: "10px"
+  tray: "12px"
+  panel: "14px"
+  device: "48px"
+  round: "50%"
+spacing:
+  xs: "6px"
+  sm: "8px"
+  md: "12px"
+  gutter: "14px"
+  section: "22px"
+  stage: "40px"
+components:
+  saathi-button:
+    backgroundColor: "{colors.pane}"
+    textColor: "{colors.ink}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    height: "64px"
+  saathi-button-hover:
+    backgroundColor: "{colors.stock-soft}"
+  help-button:
+    backgroundColor: "{colors.post}"
+    textColor: "#FFFFFF"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    height: "64px"
+  help-button-hover:
+    backgroundColor: "{colors.post-deep}"
+  mic:
+    backgroundColor: "{colors.post}"
+    textColor: "#FFFFFF"
+    rounded: "{rounded.round}"
+    size: "84px"
+  mic-listening:
+    backgroundColor: "{colors.post-deep}"
+  caption-pane:
+    backgroundColor: "{colors.pane}"
+    textColor: "{colors.ink}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.caption}"
+    padding: "12px 16px 14px"
+  confirm-yes:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.pane}"
+    rounded: "{rounded.tray}"
+    height: "92px"
+  confirm-yes-hover:
+    backgroundColor: "{colors.ink-hover}"
+  confirm-no:
+    backgroundColor: "{colors.pane}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.tray}"
+    height: "92px"
+  name-plate:
+    backgroundColor: "{colors.pane}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.tray}"
+    padding: "10px 16px 10px 10px"
+    height: "76px"
+  panel-button:
+    backgroundColor: "{colors.pane}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    height: "56px"
+    padding: "0 16px"
+  panel-button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.pane}"
+    rounded: "{rounded.control}"
+    height: "56px"
+    padding: "0 24px"
+  panel-tab-selected:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.pane}"
+    rounded: "{rounded.control}"
+    height: "50px"
+  text-field:
+    backgroundColor: "#FFFFFF"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    height: "56px"
+    padding: "0 14px"
+---
+
+# Design System: Saathi
+
+## Overview
+
+**Creative North Star: "The Inland Letter"**
+
+Saathi's guidance arrives like an Indian inland letter from family: pale blue letter stock, near-white panes written in deep ink, a post-office red for the two things that reach a person (the mic and मदद), and a postmark violet that stamps the one control to touch and then stamps each finished step. The system is built for an elderly Hindi reader with weak eyesight and unsteady hands, so it is large, high-contrast, and plain: Devanagari in Mukta at heavy weights, ink on pane with no grey text, controls no shorter than 56px.
+
+Two worlds share the screen and must stay separate. The Saathi layer (the bottom sheet, trays, reminder takeover and the guide ring) wears the letter world. The mock apps above it are deliberately neutral, generic Android greys so the Saathi layer reads as a different hand writing over someone else's app. The judge panel beside the phone uses the same letter world in a quieter register: smaller type, the same ink, panes, perforations and buttons.
+
+The world rejects the category default named in its direction: a white Material sheet with a blue FAB and a blue pulse ring.
+
+**Key Characteristics:**
+- Blue letter stock ground, near-white letter panes, deep ink text.
+- Post red only for the mic and मदद; postmark violet only for guidance.
+- Perforated violet dot rules divide layers instead of solid lines.
+- One fixed, large caption pane whose size never changes between steps.
+- Double-ring postmarks as the signature mark: the guide ring, step marks, done stamp, reminder seal.
+- Authored 24px line icons, 2px stroke, round caps; no emoji, no brand marks.
+
+## Colors
+
+A three-ink letter palette on blue stock: deep ink for reading, post red for reaching a person, postmark violet for guidance.
+
+### Primary
+- **Postmark Violet** (violet): the guidance colour. The highlight ring around the target control, its "यहाँ" tag, the step marks, the "हो गया" done stamp, the reminder seal. At 50% (fold) it colours the perforated dot rules.
+- **Deep Postmark Violet** (violet-deep): the first frame of the stamp-in animation, where the ink lands darker before it settles.
+
+### Secondary
+- **Post Red** (post): the mic button and the मदद button, plus the attention outline that pulses round मदद when Saathi offers it. The setup form's error text also uses it.
+- **Deep Post Red** (post-deep): hover and the listening state of the mic and मदद.
+
+### Neutral
+- **Inland Stock** (stock): the Saathi sheet, trays, reminder takeover, page background and browser theme colour.
+- **Stock Soft** (stock-soft): the universal hover fill for pane buttons, and the setup intro band.
+- **Letter Pane** (pane): caption pane, buttons, plates, reminder card, judge panel.
+- **Deep Ink** (ink): all text in the Saathi layer and panel, every 2px button border, the focus ring, filled affirmative buttons (हाँ, ले ली, save, selected tab), the device bezel.
+- **Ink Hover** (ink-hover): hover on ink-filled buttons.
+- **Ink Line** (ink-line): the 1px hairline around the caption pane, reminder card and panel.
+
+### Named Rules
+**The Three Inks Rule.** Text is ink. Red means "reach a person". Violet means "Saathi is pointing here" or "this step is done". No colour carries meaning alone: every violet mark is also a ring, double ring or tick shape.
+
+**The Pure Ink Rule.** No grey text anywhere in the Saathi layer or panel. Rank comes from weight and reversal (ink fill with pane text), never from a lighter tint. The only translucent ink is input placeholder text (ink at about 0.66 to 0.68).
+
+**The Neutral Neighbour Rule.** Mock apps use their own grey Android palette and coloured app tiles, never stock, ink, post red or violet, so Saathi always reads as a separate layer.
+
+## Typography
+
+**Display Font:** Mukta (with Noto Sans Devanagari, Nirmala UI, sans-serif), self-hosted at 500, 700 and 800 in Devanagari and Latin subsets.
+**Body Font:** Mukta, same stack.
+**Label/Mono Font:** ui-monospace stack, only for machine values in the judge panel (intent id, confidence, engine state).
+
+**Character:** One humanist Devanagari family at heavy weights, so a line reads like firm handwriting in ink. Weight 800 is the "now" voice; 700 is the steady voice; 500 is quiet context.
+
+### Hierarchy
+- **Display** (800, 44px, 1.05, -0.01em; 36px on phones): the साथी title in the judge panel.
+- **Headline** (800, 40px, 1.15): the medicine name on the reminder card.
+- **Caption** (700, 30px, 1.28; current sentence at 800): every Saathi line, in a pane fixed at three lines high (two on short phones), scrolling rather than resizing.
+- **Control** (700 to 800, 24px; yes/no 32px, reminder actions 30px, plates 26px): Saathi-layer button labels.
+- **Title** (800, 19px, 1.2): judge panel section headings and setup legends.
+- **Body** (500 to 700, 16 to 17px, 1.35 to 1.45, max 60 to 62ch): panel prose, transcript lines, facts.
+- **Label** (800, 14 to 15px): transcript speaker column, fact terms, field labels. Sentence case, never uppercase.
+
+### Named Rules
+**The Fixed Caption Rule.** The caption pane keeps one position, one size (30px) and one height on every step; emphasis shifts by weight (700 to 800), never by size.
+
+**The Weight Not Size Rule.** Within a layer, rank comes from weight and ink reversal. Larger sizes belong only to the few single-purpose surfaces (confirm, reminder) where one answer is asked for.
+
+## Layout
+
+On desktop a two-column stage centres a 390 by 844 phone beside a judge panel up to 560px wide, 40px apart, with the phone sticky and vertically centred. Below 1024px the panel drops under the phone (max 620px). At 500px and below the bezel disappears: the phone UI fills the viewport (100dvh) and the panel follows full-width with no radius.
+
+Inside the phone, the mock app takes the flexible top area and the Saathi sheet sits fixed at the bottom: perforated rule, caption pane, a row of 34px step marks, then a four-column control bar (three equal buttons plus an 84px mic, 8px gaps). Trays rise from the bottom over the app and cover it with a stock scrim at 0.86, so nothing is cut mid-glyph. The reminder takes over the whole app area under the status bar.
+
+Spacing is tight and even: 8px between controls, 10 to 12px inside tray stacks, a 14px gutter on the sheet, 22px vertical padding per panel section.
+
+## Elevation & Depth
+
+Mostly flat paper: depth comes from stock versus pane, hairlines and perforations. Soft, downward-falling shadows mark only things that physically sit above the page: the device, the judge panel and reminder card, the sheet and tray edges, the mic, and the postmark tag.
+
+### Shadow Vocabulary
+- **Lift** (`box-shadow: 0 14px 34px -18px rgb(0 0 0 / 0.45), 0 2px 6px -2px rgb(0 0 0 / 0.18)`): the judge panel and reminder card. Removed on phones.
+- **Sheet edge** (`box-shadow: 0 -8px 18px -14px rgb(0 0 0 / 0.6)`; trays `0 -14px 30px -18px rgb(0 0 0 / 0.6)`): upward shadow where the letter sheet overlaps the app.
+- **Mic** (`box-shadow: 0 8px 16px -6px rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.25)`): the only raised button.
+- **Device** (`box-shadow: 0 30px 60px -28px rgb(0 0 0 / 0.55), 0 3px 8px rgb(0 0 0 / 0.25)`): the phone bezel on desktop only.
+
+### Named Rules
+**The Paper Rule.** Pane buttons and plates are flat with a 2px ink border. Shadows are soft and blurred, never hard offset blocks.
+
+## Shapes
+
+Rounded but firm: 6px on the caption pane, 8px on setup fields and the reminder card, 10px on sheet and panel buttons, 12px on tray controls, 14px on the panel, full circles for the mic, step marks, name-plate initials and postmarks. Borders are 2px solid ink on every pressable pane and 1px ink-line on containers. The perforation is a row of 1.5 to 1.7px violet dots on an 11px pitch, 6px tall, along the top edge of the sheet, trays and each panel section. Postmark geometry recurs everywhere: dashed circle (step to do), solid ring with a centre dot (current step), 5px double ring (done step, done stamp, reminder seal, यहाँ tag), each stamp tilted -11 to -12 degrees.
+
+## Components
+
+### Buttons
+- **Shape:** gently rounded (10px sheet and panel, 12px trays), 2px ink border.
+- **Primary (Saathi sheet):** रुको and फिर से are pane buttons with ink text, 64px tall, icon stacked over a 24px/700 label.
+- **Help:** मदद fills post red with white text; on hover post-deep. When offered it pulses a 4px post outline (offset 3 to 8px; static under reduced motion).
+- **Affirmative:** हाँ, ले ली, save and send fill ink with pane text; hover ink-hover.
+- **Hover / Focus:** pane buttons fill stock-soft on hover and drop 1px on press. Focus is a 3px ink outline offset 3px.
+
+### Mic
+An 84px post-red circle with a 28px mic icon over a 24px/800 "बोलिए". While listening it deepens to post-deep and a 4px red ring expands and fades from it (1.3s); under reduced motion the ring is static and 6px.
+
+### Caption Pane
+Pane with a 1px ink-line border, 30px ink text, fixed height, scrolling internally. The current sentence is 800. When a task finishes, the 102px "हो गया" done stamp floats into its top-right corner and the text wraps round it.
+
+### Postmark Ring (signature)
+A 4px violet ring around the exact target control, a 5px stock gap, then a 3px violet outer ring, with radius following the target. A 72px pane disc with a violet double border and "यहाँ" sits on it, tilted. It stamps in over 220ms (scale 1.12 to 1, blur and opacity settling, ink darkening then easing to violet). Under reduced motion it appears static with a 6px ring.
+
+### Step Marks
+34px circles in a row under the caption: dashed violet for to-do, solid violet ring with a centre dot for now, violet double ring with a tick on pane for done.
+
+### Name Plates
+Every contact and place is a fixed plate: 54px ink disc with the initial (or an icon for places), name at 26px/800, relation at 500, 76px minimum height, pane with 2px ink border.
+
+### Inputs / Fields
+- **Style:** white field, 2px ink border, 8 to 12px radius, 48 to 64px tall, 700 weight text; placeholder in translucent ink at 500.
+- **Focus:** the global 3px ink outline.
+- **Error:** 14px/800 post-red text under the form.
+
+### Navigation
+Judge panel tabs: 50px tall, 18px/700, sitting on a 2px ink baseline; the selected tab fills ink with pane text and a 10px top radius. The language switch is a segmented ink-framed group whose pressed half fills ink.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** write every Saathi-layer and panel line in ink (#0F1E3A) on pane or stock; rank with weight 800 versus 700 versus 500.
+- **Do** keep post red (#C8102E) on the mic and मदद only, and violet (#5B3A8C) on guidance marks only.
+- **Do** divide letter layers with the violet perforated dot rule.
+- **Do** give every Saathi-layer control at least 56px of height (sheet buttons 64px, mic 84px, yes/no 92px).
+- **Do** pair every violet cue with a shape (ring, dashed circle, double ring, tick) and give every motion a static reduced-motion form.
+- **Do** keep mock apps in their own neutral grey Android palette.
+
+### Don't:
+- **Don't** build the Saathi layer as a white Material sheet with a blue FAB and a blue pulse ring.
+- **Don't** use grey or tinted text in the Saathi layer or the panel.
+- **Don't** change the caption pane's size or position between steps.
+- **Don't** use emoji or icon-font glyphs; use the authored 24px line icons.
+- **Don't** add hard offset shadows; elevation is soft and falls downward.
