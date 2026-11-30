@@ -47,7 +47,7 @@ for (const recipe of recipes) {
 
 test("registry: Screen ID Registry from the Task 1 contract", () => {
   const must = {
-    home: ["app.phone", "app.whatsapp", "app.settings", "app.cab", "app.upi", "app.camera_gallery", "sys.quick_settings_handle"],
+    home: ["app.phone", "app.whatsapp", "app.settings", "app.cab", "app.upi", "app.camera_gallery", "app.clock", "sys.quick_settings_handle"],
     calling: ["call.end"],
     wa_chat: ["wa.attach"],
     wa_attach: ["wa.attach.gallery"],
@@ -59,6 +59,7 @@ test("registry: Screen ID Registry from the Task 1 contract", () => {
     cab_vehicle: ["cab.vehicle.auto"],
     cab_fare: ["cab.fare", "cab.book"],
     cab_booked: ["cab.driver", "cab.otp"],
+    clock_alarms: ["clock.alarm.morning"],
   };
   for (const [screen, ids] of Object.entries(must)) {
     for (const id of ids) assert.ok(reg[screen]?.ids.includes(id), `${screen}: ${id}`);

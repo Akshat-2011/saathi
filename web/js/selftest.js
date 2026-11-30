@@ -94,6 +94,20 @@ export async function run(ctl) {
     check(/पहले से|already/.test(S.lastAction.say), "already line");
     check(!ctl.overlay.visible, "no ring when already done");
 
+    // 3b. Alarm: "kal ka alarm band kardo" → Clock app → the user flips the switch.
+    step("alarm");
+    ctl.resetDemo();
+    await ctl.onHeard("kal ka alarm band kardo", "typed");
+    await until(() => S.mode === "confirm", "alarm confirm");
+    check(S.understood?.intent === "alarm_off", `alarm intent was ${S.understood?.intent}`);
+    ctl.onHeard("हाँ", "typed");
+    await guidedTo("app.clock");
+    userTap("app.clock");
+    await guidedTo("clock.alarm.morning");
+    userTap("clock.alarm.morning");
+    await until(() => !S.session && S.mode === "idle" && ctl.stamped(), "alarm done");
+    check(ctl.phone.state.alarm === false, "alarm is off");
+
     // 4. Cab: place from speech, seven steps, the code is never spoken.
     step("cab");
     ctl.resetDemo();

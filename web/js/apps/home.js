@@ -10,6 +10,7 @@ const APPS = [
   { id: "app.cab", icon: "auto", tone: "t-cab", hi: "सवारी", en: "Savari", hl: "Savari", demo: true, open: ["cab", "cab_home"] },
   { id: "app.camera_gallery", icon: "photo", tone: "t-gallery", hi: "गैलरी", en: "Gallery", hl: "Gallery", open: ["gallery", "gallery"] },
   { id: "app.upi", icon: "wallet", tone: "t-pay", hi: "पेमेंट", en: "Payments", hl: "Payment", demo: true, open: ["upi", "upi_home"] },
+  { id: "app.clock", icon: "alarm", tone: "t-clock", hi: "घड़ी", en: "Clock", hl: "Ghadi", open: ["clock", "clock_alarms"] },
   { id: "app.settings", icon: "gear", tone: "t-settings", hi: "सेटिंग्स", en: "Settings", hl: "Settings", open: ["settings", "settings"] },
 ];
 

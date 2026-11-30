@@ -61,5 +61,13 @@
   {"text": "आवाज़ धीमी करो", "intent": null},
   {"text": "awaaz kam karo", "intent": null},
   {"text": "आवाज़ धीमी है", "intent": "volume_up"},
-  {"text": "मेरा फ़ोन खराब है", "intent": null}
+  {"text": "मेरा फ़ोन खराब है", "intent": null},
+  {"text": "kal ka alarm band kardo", "intent": "alarm_off"},
+  {"text": "कल का अलार्म बंद कर दो", "intent": "alarm_off"},
+  {"text": "subah ka alarm mat bajao", "intent": "alarm_off"},
+  {"text": "alarm ki ghanti band karo", "intent": "alarm_off"},
+  {"text": "अलार्म बहुत ज़ोर से बजता है", "intent": "alarm_off"},
+  {"text": "Alaram band karna hai", "intent": "alarm_off"},
+  {"text": "subah 5 baje ka alarm lagao", "intent": null},
+  {"text": "अलार्म चालू कर दो", "intent": null}
 ]

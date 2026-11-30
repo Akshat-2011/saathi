@@ -31,11 +31,11 @@ Saathi is a voice-first phone helper. The user says what they need ("मंद�
 - Used at home or outdoors on a mid-range Android phone, often in bright daylight or a dim room, with reading glasses that may be elsewhere. Hands may be unsteady.
 - Speech is Hindi or Hinglish, with regional accents, often in a noisy room (TV, traffic).
 - Family setup happens once, on the grandparent's phone, with the family helper present.
-- In the prototype, the "other apps" are mock screens: Phone/Dialer, WhatsApp, Settings/quick settings, Torch, a generic cab app standing in for Rapido, and a mock UPI app used to show the safety block.
+- In the prototype, the "other apps" are mock screens: Phone/Dialer, WhatsApp, Settings/quick settings, Torch, a Clock app with one alarm, a generic cab app standing in for Rapido, and a mock UPI app used to show the safety block.
 
 ## Capabilities and Constraints
 
-- v1 tasks: call a family member; send a photo on WhatsApp; fix volume, silent mode, mobile data, aeroplane mode; torch; guided auto booking; "call for help" (Madad); medicine reminders ("ले ली" / "बाद में").
+- v1 tasks: call a family member; send a photo on WhatsApp; fix volume, silent mode, mobile data, aeroplane mode; torch; turn off tomorrow's alarm (added 2026-11-30); guided auto booking; "call for help" (Madad); medicine reminders ("ले ली" / "बाद में").
 - Always visible: **रुको** (stop), **फिर से** (repeat), **मदद** (call family).
 - Out of scope: auto-booking, payments, UPI, reading or entering OTPs/PINs, bank apps, iOS, Play Store.
 - Never declare a message, link or caller "safe". Never advise on medicines or doses.

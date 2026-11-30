@@ -6,8 +6,9 @@ import { screens as whatsapp } from "./whatsapp.js";
 import { screens as quickSettings } from "./quick-settings.js";
 import { screens as cab } from "./cab.js";
 import { screens as upi } from "./upi.js";
+import { screens as clock } from "./clock.js";
 
-export const SCREENS = { ...home, ...dialer, ...whatsapp, ...quickSettings, ...cab, ...upi };
+export const SCREENS = { ...home, ...dialer, ...whatsapp, ...quickSettings, ...cab, ...upi, ...clock };
 
 /** Always-present system ids (the Android navigation bar), on every screen. */
 export const SYSTEM_IDS = ["nav.back", "nav.home", "nav.recents"];

@@ -328,5 +328,6 @@ export const TASK_ICONS = {
   mobile_data_on: "data",
   aeroplane_off: "plane",
   torch_on: "torch",
+  alarm_off: "alarm",
   cab_book: "auto",
 };

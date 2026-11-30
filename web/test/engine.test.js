@@ -69,7 +69,7 @@ test("fill: slots, missing slot, label keys", () => {
 });
 
 test("every recipe is well formed and bilingual", () => {
-  assert.equal(index.length, 8);
+  assert.equal(index.length, 9);
   for (const { id, file } of index) {
     const r = recipe(file.replace(".json", ""));
     assert.equal(r.id, id);

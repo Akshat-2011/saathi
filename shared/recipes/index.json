@@ -7,6 +7,7 @@
     {"id": "mobile_data_on", "file": "mobile_data_on.json"},
     {"id": "aeroplane_off", "file": "aeroplane_off.json"},
     {"id": "torch_on", "file": "torch_on.json"},
+    {"id": "alarm_off", "file": "alarm_off.json"},
     {"id": "cab_book", "file": "cab_book.json"}
   ]
 }

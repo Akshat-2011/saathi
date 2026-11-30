@@ -3,7 +3,7 @@
 // and PIN elements are dropped (and their text is never even read).
 import { stripSensitive } from "./redact.js";
 
-export const STATE_KEYS = ["torch", "volume", "silent", "mobile_data", "aeroplane", "wa_sent"];
+export const STATE_KEYS = ["torch", "volume", "silent", "mobile_data", "aeroplane", "wa_sent", "alarm"];
 const SECRET_ROLES = new Set(["otp", "password", "pin"]);
 
 const attr = (el, name) => (typeof el.getAttribute === "function" ? el.getAttribute(name) : null);

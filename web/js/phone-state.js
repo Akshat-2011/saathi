@@ -7,4 +7,5 @@ export const DEFAULT_STATE = Object.freeze({
   mobile_data: false,
   aeroplane: false,
   wa_sent: false,
+  alarm: true,
 });

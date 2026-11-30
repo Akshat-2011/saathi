@@ -68,6 +68,7 @@ export function createPhone(root, { getFamily, getLang, onChange, onTap }) {
     const marks = [
       s.torch && ["torch", L("टॉर्च चालू", "Torch on", "Torch chalu")],
       s.silent && ["bellOff", L("साइलेंट", "Silent", "Silent")],
+      s.alarm && ["alarm", L("अलार्म चालू", "Alarm set", "Alarm chalu")],
       s.aeroplane && ["plane", L("एयरोप्लेन मोड", "Aeroplane mode", "Aeroplane mode")],
       s.mobile_data && !s.aeroplane && ["data", L("मोबाइल डेटा", "Mobile data", "Mobile data")],
     ].filter(Boolean);
