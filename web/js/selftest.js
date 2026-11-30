@@ -70,20 +70,18 @@ export async function run(ctl) {
     await until(() => !ctl.ui.open && document.getElementById("card").hidden, "tap outside folds the card");
     ctl.resetDemo();
 
-    // 3. Torch: speech → confirm → two guided taps → done.
+    // 3. Torch is a "do" task: speech → confirm → Saathi turns it on itself (system API, no tap).
     step("torch");
     await ctl.onHeard("torch jala do", "typed");
     await until(() => S.mode === "confirm", "torch confirm");
     check(S.understood?.intent === "torch_on", `torch intent was ${S.understood?.intent}`);
     ctl.onHeard("हाँ", "typed");
-    await guidedTo("sys.quick_settings_handle");
-    check(ctl.overlay.visible, "ring visible on the handle");
-    userTap("sys.quick_settings_handle");
-    await guidedTo("qs.torch");
-    userTap("qs.torch");
-    await until(() => !S.session && S.mode === "idle" && ctl.stamped(), "torch done");
-    check(ctl.phone.state.torch === true, "torch is on");
-    check(!ctl.overlay.visible, "no ring after done");
+    await until(() => ctl.phone.state.torch === true && ctl.stamped() && S.mode === "idle", "torch done by Saathi");
+    check(S.lastAction?.type === "did", `last action ${S.lastAction?.type}`);
+    check(!ctl.overlay.visible && !S.session, "no ring, no guide for a do task");
+    check(S.userTaps === 0 && document.getElementById("tap-saathi").textContent === "0", "no taps by anyone");
+    check(document.getElementById("did-saathi").textContent === "1", "counted as done by Saathi");
+    await until(() => /जला दी/.test(S.lastLine?.say ?? ""), "says what it did");
 
     // 3. Already satisfied: no highlight, "पहले से".
     step("already");
@@ -117,20 +115,14 @@ export async function run(ctl) {
     check(S.understood?.intent === "no_sound", `complaint intent was ${S.understood?.intent}`);
     check(S.pending?.recipe.id === "silent_off" && S.understood?.cause === "silent_on", `first cause ${S.understood?.cause}`);
     check(/साइलेंट/.test(S.lastLine?.say ?? ""), `explains silent: ${S.lastLine?.say}`);
+    check(/ठीक कर दूँ/.test(S.lastLine?.say ?? ""), `a do-fix is offered as "ठीक कर दूँ": ${S.lastLine?.say}`);
     ctl.onHeard("हाँ", "typed");
-    await guidedTo("sys.quick_settings_handle");
-    userTap("sys.quick_settings_handle");
-    await guidedTo("qs.silent");
-    userTap("qs.silent");
     await until(() => S.mode === "confirm" && S.pending?.recipe.id === "volume_up", "second cause offered");
+    check(ctl.phone.state.silent === false, "Saathi turned silent off itself");
     check(/एक और बात/.test(S.lastLine?.say ?? ""), `second offer line: ${S.lastLine?.say}`);
     ctl.onHeard("हाँ", "typed");
-    await until(() => ctl.overlay.visible, "ring for the volume fix");
-    if (ctl.overlay.target === "nav.home") { userTap("nav.home"); await guidedTo("sys.quick_settings_handle"); }
-    if (ctl.overlay.target === "sys.quick_settings_handle") { userTap("sys.quick_settings_handle"); }
-    await guidedTo("qs.volume_up");
-    for (let i = 0; i < 3; i++) userTap("qs.volume_up");
     await until(() => !S.session && S.mode === "idle" && ctl.phone.state.volume >= 4, "volume fixed");
+    check(S.userTaps === 0, "both fixes without a tap");
     check(ctl.phone.state.silent === false, "silent is off");
     await ctl.onHeard("call nahi lag rahi", "typed");
     await until(() => S.understood?.intent === "call_fail" && S.understood?.cause === "none" && /नेटवर्क/.test(S.lastLine?.say ?? ""), "no cause found: says so");
@@ -158,19 +150,19 @@ export async function run(ctl) {
     check(/48 रुपये/.test(all), "fare was read from the screen");
     check(ctl.phone.screen === "cab_booked", "ended on the booked screen");
 
-    // 5. From another app: first guided to the home button, then the task.
+    // 5. A guided task from another app: first guided to the home button, then the task.
     step("prestep");
-    await ctl.onHeard("phone silent se hatao", "typed");
-    await until(() => S.mode === "confirm", "silent confirm");
+    await ctl.onHeard("mobile data chalu karo", "typed");
+    await until(() => S.mode === "confirm", "data confirm (prestep)");
     ctl.onHeard("हाँ", "typed");
     await until(() => S.mode === "prestep" && ctl.overlay.target === "nav.home" && ctl.overlay.visible && ctl.ui.open, "ring on the home button");
     noOverlap("nav.home");
     userTap("nav.home");
     await guidedTo("sys.quick_settings_handle");
     userTap("sys.quick_settings_handle");
-    await guidedTo("qs.silent");
-    userTap("qs.silent");
-    await until(() => !S.session && ctl.phone.state.silent === false, "silent off");
+    await guidedTo("qs.mobile_data");
+    userTap("qs.mobile_data");
+    await until(() => !S.session && ctl.phone.state.mobile_data === true, "mobile data on");
 
     // 6. Wrong tap: stop guiding and point at मदद.
     step("mismatch");
@@ -184,23 +176,29 @@ export async function run(ctl) {
     check(document.getElementById("btn-help").classList.contains("is-attention"), "help is pointed out");
     check(!ctl.overlay.visible, "no ring after mismatch");
 
-    // 7. Money screen: blocked, no ring.
+    // 7. Money screen: a guide is blocked, and Saathi does nothing itself there either.
     step("blocked");
     ctl.resetDemo();
-    await ctl.onHeard("rahul ko phone lagao", "typed");
-    await until(() => S.mode === "confirm", "call confirm");
+    await ctl.onHeard("mobile data chalu karo", "typed");
+    await until(() => S.mode === "confirm", "data confirm (blocked)");
     ctl.onHeard("हाँ", "typed");
-    await guidedTo("app.phone");
+    await guidedTo("sys.quick_settings_handle");
     userTap("app.upi");
     await until(() => S.lastAction?.type === "blocked" && !S.session, "blocked");
     check(!ctl.overlay.visible, "no ring on a blocked screen");
     check(S.userTaps === 1, `one user tap counted since reset, got ${S.userTaps}`);
+    await ctl.onHeard("rahul ko phone lagao", "typed");
+    await until(() => S.mode === "confirm", "call confirm on the money screen");
+    ctl.onHeard("हाँ", "typed");
+    await until(() => S.lastAction?.type === "blocked" && S.mode === "idle", "do task blocked on a money screen");
+    check(ctl.phone.screen === "upi_home", "no call placed from a money screen");
+    check(document.getElementById("did-saathi").textContent === "0", "nothing done by Saathi there");
 
     // 8. A reminder fires while a guide is running: the ring hides, then the guide resumes.
     step("reminder-during-guide");
     ctl.resetDemo();
-    await ctl.onHeard("torch jala do", "typed");
-    await until(() => S.mode === "confirm", "torch confirm (2)");
+    await ctl.onHeard("mobile data chalu karo", "typed");
+    await until(() => S.mode === "confirm", "data confirm (reminder)");
     ctl.onHeard("हाँ", "typed");
     await guidedTo("sys.quick_settings_handle");
     ctl.runReminderNow();
@@ -209,24 +207,21 @@ export async function run(ctl) {
     await guidedTo("sys.quick_settings_handle");
     check(S.mode === "guiding" && ctl.overlay.visible, "guide resumed after the reminder");
     userTap("sys.quick_settings_handle");
-    await guidedTo("qs.torch");
-    userTap("qs.torch");
-    await until(() => !S.session && ctl.phone.state.torch === true, "torch done after reminder");
+    await guidedTo("qs.mobile_data");
+    userTap("qs.mobile_data");
+    await until(() => !S.session && ctl.phone.state.mobile_data === true, "data on after reminder");
 
-    // 9. मदद during a reminder: the card closes, the call is guided, the reminder comes back after.
+    // 9. मदद during a reminder: the card closes, Saathi places the call itself, the reminder comes back after.
     step("help-during-reminder");
     ctl.resetDemo();
     ctl.runReminderNow();
     await until(() => S.mode === "reminder", "reminder shown (help)");
     ctl.runHelp();
-    await until(() => document.getElementById("reminder").hidden && S.lastAction?.target === "app.phone" && ctl.overlay.visible, "help guide after reminder");
+    await until(() => document.getElementById("reminder").hidden && ctl.phone.screen === "calling" && S.lastAction?.type === "did", "help call placed after reminder");
+    check(S.lastAction.target === `call:${S.family.helper_contact_id}`, `called the helper: ${S.lastAction.target}`);
     check(S.medlog.some((e) => e.status === "shown"), "reminder entry left open");
-    ctl.checkReminders();
-    check(document.getElementById("reminder").hidden, "reminder held during the help call");
-    userTap("app.phone");
-    await guidedTo(`dialer.contact.${S.family.helper_contact_id}`);
-    userTap(`dialer.contact.${S.family.helper_contact_id}`);
-    await until(() => !S.session, "help call done");
+    check(S.userTaps === 0, "the help call needed no tap");
+    await until(() => !speechBusy(), "help call line");
     ctl.checkReminders();
     await until(() => S.mode === "reminder" && !document.getElementById("reminder").hidden, "reminder back after the call");
     await ctl.answerReminder("taken");
@@ -255,13 +250,6 @@ export async function run(ctl) {
     check(!DEV.test(capText()) && /torch/i.test(capText()), `hl confirm caption is Roman: ${capText()}`);
     check(DEV.test(lastAudio()), `hl confirm is spoken in Devanagari: ${lastAudio()}`);
     ctl.onHeard("haan", "typed");
-    await guidedTo("sys.quick_settings_handle");
-    check(!DEV.test(capText()) && DEV.test(lastAudio()), "hl step 1: Roman caption, Devanagari speech");
-    userTap("sys.quick_settings_handle");
-    await guidedTo("qs.torch");
-    check(!DEV.test(ctl.phone.root.textContent), "hl quick settings screen is Roman");
-    check(!DEV.test(capText()) && DEV.test(lastAudio()), "hl step 2: Roman caption, Devanagari speech");
-    userTap("qs.torch");
     await until(() => !S.session && ctl.stamped() && ctl.phone.state.torch === true, "hl torch done");
     await until(() => !speechBusy(), "hl done line");
     check(!DEV.test(capText()) && DEV.test(lastAudio()), "hl done: Roman caption, Devanagari speech");
@@ -269,12 +257,12 @@ export async function run(ctl) {
     ctl.resetDemo();
     await ctl.onHeard("rahul ko phone lagao", "typed");
     await until(() => S.mode === "confirm", "hl call confirm");
-    ctl.onHeard("haan", "typed");
-    await guidedTo("app.phone");
-    userTap("app.phone");
-    await guidedTo("dialer.contact.rahul");
     check(/Rahul beta/.test(capText()) && /राहुल बेटा/.test(lastAudio()), `hl contact line: ${capText()} / ${lastAudio()}`);
-    check(!DEV.test(ctl.phone.root.textContent), "hl dialer is Roman");
+    ctl.onHeard("haan", "typed");
+    await until(() => ctl.phone.screen === "calling" && ctl.stamped(), "hl call placed");
+    await until(() => !speechBusy(), "hl call line");
+    check(/Rahul beta/.test(capText()) && /राहुल बेटा/.test(lastAudio()), `hl call line: ${capText()} / ${lastAudio()}`);
+    check(!DEV.test(ctl.phone.root.textContent), "hl calling screen is Roman");
     ctl.applyLang("hi");
 
     // 12. Side buttons: a short rocker press is volume; a 3 s hold opens Saathi and leaves the volume alone.

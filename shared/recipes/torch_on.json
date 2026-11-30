@@ -1,8 +1,8 @@
 {
-  "id": "torch_on", "version": "1.1.1", "app": "quick_settings",
+  "id": "torch_on", "version": "1.2.0", "mode": "do", "app": "quick_settings",
   "title": {"hi": "टॉर्च जलाना", "en": "Turn on torch", "hl": "Torch jalana"},
   "slots": [],
-  "confirm": {"hi": "आप टॉर्च जलाना चाहते हैं?", "en": "You want to turn on the torch?", "hl": "Aap torch jalana chahte hain?"},
+  "confirm": {"hi": "टॉर्च जला दूँ?", "en": "Shall I turn on the torch?", "hl": "Torch jala doon?"},
   "already": {"when": {"state": {"torch": true}}, "say": {"hi": "टॉर्च पहले से जल रही है।", "en": "The torch is already on.", "hl": "Torch pehle se jal rahi hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",
@@ -12,5 +12,6 @@
      "say": {"hi": "टॉर्च वाले बटन को छुइए।", "en": "Tap the torch button.", "hl": "Torch wale button ko chhuiye."},
      "success": {"state": {"torch": true}}}
   ],
-  "done": {"hi": "टॉर्च जल गई। बंद करने के लिए यही बटन फिर से छुइए।", "en": "The torch is on. Tap the same button again to turn it off.", "hl": "Torch jal gayi. Band karne ke liye yahi button phir se chhuiye."}
+  "do": {"set": {"torch": true}},
+  "done": {"hi": "टॉर्च जला दी।", "en": "I turned on the torch.", "hl": "Torch jala di."}
 }

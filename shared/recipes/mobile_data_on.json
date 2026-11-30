@@ -1,5 +1,5 @@
 {
-  "id": "mobile_data_on", "version": "1.2.1", "app": "quick_settings",
+  "id": "mobile_data_on", "version": "1.3.0", "mode": "guide", "app": "quick_settings",
   "title": {"hi": "मोबाइल डेटा चालू करना", "en": "Turn on mobile data", "hl": "Mobile data chalu karna"},
   "slots": [],
   "confirm": {"hi": "आप इंटरनेट चालू करना चाहते हैं?", "en": "You want to turn on the internet?", "hl": "Aap internet chalu karna chahte hain?"},

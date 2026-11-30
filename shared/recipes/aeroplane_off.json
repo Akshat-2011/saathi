@@ -1,5 +1,5 @@
 {
-  "id": "aeroplane_off", "version": "1.2.1", "app": "quick_settings",
+  "id": "aeroplane_off", "version": "1.3.0", "mode": "guide", "app": "quick_settings",
   "title": {"hi": "एयरोप्लेन मोड बंद करना", "en": "Turn off aeroplane mode", "hl": "Aeroplane mode band karna"},
   "slots": [],
   "confirm": {"hi": "आप एयरोप्लेन मोड बंद करना चाहते हैं?", "en": "You want to turn off aeroplane mode?", "hl": "Aap aeroplane mode band karna chahte hain?"},

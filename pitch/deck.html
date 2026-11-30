@@ -68,8 +68,8 @@
   <div class="stamp"><span class="s1">साथी</span><span class="s2">SAATHI</span></div>
   <div class="kicker" style="margin-top:70px">Scaler x Wispr hackathon, Round 2 idea deck</div>
   <h1 style="font-size:84px; line-height:1.15; margin:14px 0 18px;">Saathi (साथी)</h1>
-  <p class="big" style="max-width:820px;">A voice-first phone helper for grandparents. It speaks Hindi, shows one control at a time, and the user does every tap.</p>
-  <p style="font-size:30px; margin-top:26px;" class="red hi">Guide, don't tap.</p>
+  <p class="big" style="max-width:820px;">A voice-first phone helper for grandparents. It speaks Hindi, does small safe jobs itself after asking, and teaches the rest one control at a time.</p>
+  <p style="font-size:30px; margin-top:26px;" class="red hi">Does what is safe, teaches the rest, never touches your money.</p>
   <p style="font-size:22px; margin-top:30px; max-width:900px;">Working name. "Saathi" is a placeholder. Prototype: a web phone simulator that runs with <b>docker compose up</b>, with no API keys needed. Long-term product: a Kotlin Android app with an Accessibility service and overlay.</p>
   <div class="foot"><span class="src">Built by Akshat Dubey (solo) &nbsp;|&nbsp; Code: github.com/Akshat-2011/saathi &nbsp;|&nbsp; Live: akshat-2011.github.io/saathi</span><span class="pg">1</span></div>
 </section>
@@ -132,15 +132,15 @@
 <!-- 4 SOLUTION -->
 <section class="slide" id="s4">
   <div class="kicker">Solution</div>
-  <h2>Say it in Hindi. Saathi shows you where to tap.</h2>
+  <h2>Say it in Hindi. Saathi does it, or shows you how.</h2>
   <div class="cols">
     <div class="col">
-      <p class="big red">Core principle: Guide, don't tap.</p>
+      <p class="big red">Do what is safe, teach the rest.</p>
       <ul>
         <li>The user says what they need ("मंदिर जाना है") or what is wrong ("आवाज़ नहीं आ रही"). For a complaint, Saathi checks the phone's settings to find the cause.</li>
         <li>Saathi repeats it back and waits for "हाँ".</li>
         <li>It highlights <b>one control at a time</b> with a postmark-style ring and speaks <b>one short line</b>.</li>
-        <li>The user's own finger does every tap. Saathi never types, clicks or submits in another app, and this is enforced in code.</li>
+        <li>Jobs Android lets any app do (torch, volume, ringer, a call) Saathi does itself after "हाँ". Inside other apps it never taps, types or submits; the user does, and learns. Enforced in code.</li>
       </ul>
     </div>
     <div class="col card">
@@ -157,7 +157,7 @@
       <p class="note" style="margin-top:8px;"><b>Out of scope:</b> auto-booking, payments, UPI, reading or entering OTPs or PINs, bank apps, iOS.</p>
     </div>
   </div>
-  <p class="note"><b>Why guide beats do:</b> the user learns the task as they do it, and a wrong guess can never complete a booking or send a message on its own.</p>
+  <p class="note"><b>Why teach the rest:</b> inside apps a wrong guess could book a ride or send a message, so the user taps and learns. Android also locks aeroplane mode and mobile data from apps.</p>
   <div class="foot"><span class="src">Source: SPEC.md sections 3-4 and PRODUCT.md (product principles).</span><span class="pg">4</span></div>
 </section>
 
@@ -347,7 +347,7 @@
   <h2>Platform and policy risks, and what we will do.</h2>
   <table>
     <tr><th style="width:190px">Risk</th><th>What the source says</th><th style="width:360px">Planned mitigation (not yet done)</th></tr>
-    <tr><td>Google Play: Accessibility API</td><td>Non-accessibility apps need a prominent in-app disclosure with a user tap, plus a Play Console declaration and video. Autonomous actions are prohibited. General voice assistants and automation tools are not treated as accessibility tools.</td><td>Sideload for family first. Review the policy before any release. Guide-only design never initiates actions.</td></tr>
+    <tr><td>Google Play: Accessibility API</td><td>Non-accessibility apps need a prominent in-app disclosure with a user tap, plus a Play Console declaration and video. Autonomous actions are prohibited. General voice assistants and automation tools are not treated as accessibility tools.</td><td>Sideload for family first. Review the policy before any release. The Accessibility service only reads and highlights; Saathi's own jobs use ordinary permissions (torch, audio and Do Not Disturb access, call).</td></tr>
     <tr><td>Rapido terms</td><td>Users' terms (VI.5.6.4) bar launching "an automated program or script" and programs making multiple server requests per second. Guide-only may still be questioned.</td><td>Ask Rapido in writing before using the live app. Demo on a mock screen.</td></tr>
     <tr><td>Web Speech</td><td>Chrome-only in practice; audio may go to a server; no offline.</td><td>Sarvam STT option; large buttons.</td></tr>
     <tr><td>Android limits, battery</td><td>Sideloaded apps may be restricted from Accessibility; battery settings can delay reminders.</td><td>Test setup and reminders on the actual phones early.</td></tr>
@@ -436,7 +436,7 @@
         <li>A few elderly users and their families to try the prototype and tell me where guidance confuses them.</li>
         <li>Review of the Android plan: an Accessibility service and overlay that only highlights, never taps.</li>
       </ul>
-      <p class="note" style="margin-top:10px;"><b>Guide, don't tap.</b> The grandparent does every tap, and learns.</p>
+      <p class="note" style="margin-top:10px;"><b>Does what is safe, teaches the rest, never touches your money.</b></p>
     </div>
   </div>
   <div class="foot"><span class="src">Solo entry by Akshat Dubey.</span><span class="pg">15</span></div>

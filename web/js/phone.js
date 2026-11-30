@@ -114,6 +114,13 @@ export function createPhone(root, { getFamily, getLang, onChange, onTap }) {
     activate(id) { const fn = handlers.get(id); if (!fn) return false; fn(); return true; },
     /** A hardware key (the volume rocker): the user's own input, so it counts as their tap. */
     press(id, patch) { onTap?.(id); state = { ...state, ...patch }; render("state"); },
+    /**
+     * Saathi's own actions, only the ones Android gives any app through a system API: torch
+     * (CameraManager), volume and ringer mode (AudioManager), placing a call (ACTION_CALL). Never a
+     * tap on another app's control, so it does not count as a tap.
+     */
+    system(patch) { state = { ...state, ...patch }; render("system"); },
+    startCall(contactId) { stack.push({ screen: "calling", params: { contact: contactId } }); render("system"); },
     /** Show a screen directly, for the self-test's registry check only. */
     preview(screen, params = {}) { stack.push({ screen, params }); render("preview"); },
     reset() { state = { ...DEFAULT_STATE }; stack = [{ screen: "home", params: {} }]; render("reset"); },

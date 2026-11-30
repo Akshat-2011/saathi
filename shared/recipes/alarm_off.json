@@ -1,5 +1,5 @@
 {
-  "id": "alarm_off", "version": "1.0.1", "app": "clock",
+  "id": "alarm_off", "version": "1.1.0", "mode": "guide", "app": "clock",
   "title": {"hi": "सुबह का अलार्म बंद करना", "en": "Turn off the morning alarm", "hl": "Subah ka alarm band karna"},
   "slots": [],
   "confirm": {"hi": "आप कल सुबह 5 बजे का अलार्म बंद करना चाहते हैं?", "en": "You want to turn off tomorrow's 5 AM alarm?", "hl": "Aap kal subah 5 baje ka alarm band karna chahte hain?"},

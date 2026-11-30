@@ -2,7 +2,7 @@
 
 ## What this is
 
-Saathi: a Hindi voice helper for elderly phone users that guides (ring plus one spoken line) and never taps. This repo is a browser phone simulator (`web/`), an optional FastAPI backend (`backend/`), and shared contracts (`shared/`) that a future Android app will reuse. Specs: `SPEC.md`, `PRODUCT.md`, `docs/superpowers/plans/`.
+Saathi: a Hindi voice helper for elderly phone users. After हाँ it does small system-API jobs itself (torch, volume, silent off, placing a call; recipes with `"mode": "do"`) and guides everything else (ring plus one spoken line). It never taps inside another app. This repo is a browser phone simulator (`web/`), an optional FastAPI backend (`backend/`), and shared contracts (`shared/`) that a future Android app will reuse. Specs: `SPEC.md`, `PRODUCT.md`, `docs/superpowers/plans/`.
 
 ## Layout
 
@@ -20,7 +20,7 @@ Saathi: a Hindi voice helper for elderly phone users that guides (ring plus one 
 
 ## Hard rules
 
-1. Guide, don't tap. `engine.js`, `guide-overlay.js` and `screen.js` must never call `.click()`, `dispatchEvent`, set `.value`, or submit any mock-app element. `web/test/guide-only.test.js` enforces it; do not weaken it.
+1. Guide, don't tap. `engine.js`, `guide-overlay.js` and `screen.js` must never call `.click()`, `dispatchEvent`, set `.value`, or submit any mock-app element. `web/test/guide-only.test.js` enforces it; do not weaken it. The do-set is exactly torch_on, volume_up, silent_off and call_family, and it changes the phone only through `phone.system()` / `phone.startCall()` (`web/test/do-or-guide.test.js`). Aeroplane mode and mobile data stay guided: Android does not let a normal app change them.
 2. Keyless start. `docker compose up` must work with no `.env` and no keys. Key-dependent features report "key not set"; `/api/info` reports `sarvam`/`claude` false.
 3. Recipes and the Screen ID Registry are a contract. Every screen and target id in `shared/recipes/*.json` must exist in `web/js/apps/`; `web/test/registry.test.js` checks it. Change both sides together and bump the recipe `version`.
 4. Intent parity. `web/js/intent.js` and `backend/app/intent.py` implement the same rules. Change both and `shared/test-cases/intents.json` in one commit; both test suites must pass.

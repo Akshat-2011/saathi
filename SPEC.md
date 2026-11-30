@@ -14,6 +14,8 @@ This is based on one family's experience. The task list below is a guess until w
 ## 3. Core principle
 **Guide, don't tap.** The app speaks and highlights. The user performs every tap in other apps. It never types, clicks or submits for them.
 
+*Update 2026-11-30:* small safe jobs that Android lets any app do through its own APIs (torch, volume, turning off silent mode, placing a call) Saathi now does itself after हाँ. Everything inside other apps, and aeroplane mode and mobile data (which Android locks), is still guided. New line: "Saathi does what is safe, teaches the rest, and never touches your money."
+
 ## 4. Scope (v1)
 Tasks, in build order:
 1. Call a family member

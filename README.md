@@ -1,6 +1,6 @@
 # Saathi (साथी)
 
-Saathi is a voice-first phone helper for elderly Hindi speakers. You say what you want ("राहुल को फ़ोन लगाओ"), Saathi confirms it, then draws one ring around the next control and speaks one short line. The person does the tap. **Guide, don't tap**: Saathi never presses anything for them, and a test enforces it.
+Saathi is a voice-first phone helper for elderly Hindi speakers. You say what you want ("राहुल को फ़ोन लगाओ"), Saathi confirms it. Small safe jobs that Android lets any app do (torch, volume, turning off silent mode, placing a call) Saathi then does itself. Everything inside another app, and the settings Android locks (aeroplane mode, mobile data), it teaches: one ring around the next control and one short spoken line, and the person does the tap. **Saathi does what is safe, teaches the rest, and never touches your money.** Saathi never taps, types or submits inside another app, and tests enforce it.
 
 This repo is a web simulator: a phone in the browser with mock apps, plus an optional FastAPI backend. It is not the Android app.
 
@@ -37,19 +37,19 @@ Tap the mic and say (or type in the panel):
 
 | Say | Then |
 |---|---|
-| "राहुल को फ़ोन लगाओ" | "हाँ". The ring goes to the Phone app, then to Rahul's name. |
-| "torch jala do" | "haan". One tap in quick settings. |
+| "राहुल को फ़ोन लगाओ" | "हाँ". Saathi places the call itself (a real app can, with the call permission). |
+| "torch jala do" | "haan". Saathi turns the torch on itself; no ring, no tap. |
 | "mandir jaana hai" | "हाँ". Cab flow: fare is read out, you decide, OTP step. |
-| "awaaz nahi aa rahi" | A complaint, not a command. Saathi checks the phone: it is on silent, so it says so and offers the fix. After that fix it checks again: the volume is low too, so it offers that next. |
+| "awaaz nahi aa rahi" | A complaint, not a command. Saathi checks the phone: it is on silent, so it says so and offers to fix it ("ठीक कर दूँ?"). After that it checks again: the volume is low too, so it offers that next. |
 | "call nahi lag rahi" | Saathi checks for aeroplane mode. On the demo phone it is off, so Saathi says the settings are fine and the network may be weak. |
 | "kal ka alarm band kardo" | "हाँ". The ring goes to the घड़ी (Clock) app, then to the 5:00 AM alarm switch. Ask again and you get "पहले से" (already done) with no ring. |
 | (tap the पेमेंट app yourself) | A payment screen: Saathi says it cannot help here and stays off. |
-| "मदद" | Calls the family helper (demo) and logs a help message. |
+| "मदद" | Saathi calls the family helper itself (demo) and logs a help message. |
 
 Watch for:
 
 - The postmark ring: one target at a time.
-- The judge panel: transcript, matched task id, source (rules / Claude / button), and **taps by Saathi: 0**.
+- The judge panel: transcript, matched task id, source (rules / Claude / button), **taps by Saathi: 0** (it never taps inside an app), and **done by Saathi**, the safe jobs it did itself.
 - The payment-app block: banking, UPI and password screens switch guidance off.
 - The OTP is never read aloud or sent; the cab flow points at the box only.
 - On a wrong screen Saathi stops and offers मदद instead of guessing.

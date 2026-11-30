@@ -1,8 +1,8 @@
 {
-  "id": "silent_off", "version": "1.1.1", "app": "quick_settings",
+  "id": "silent_off", "version": "1.2.0", "mode": "do", "app": "quick_settings",
   "title": {"hi": "साइलेंट बंद करना", "en": "Turn off silent mode", "hl": "Silent band karna"},
   "slots": [],
-  "confirm": {"hi": "आप फ़ोन की घंटी चालू करना चाहते हैं?", "en": "You want the phone to ring again?", "hl": "Aap phone ki ghanti chalu karna chahte hain?"},
+  "confirm": {"hi": "फ़ोन की घंटी चालू कर दूँ?", "en": "Shall I turn the ringer back on?", "hl": "Phone ki ghanti chalu kar doon?"},
   "already": {"when": {"state": {"silent": false}}, "say": {"hi": "साइलेंट पहले से बंद है। फ़ोन की घंटी चालू है।", "en": "Silent mode is already off. The ringer is on.", "hl": "Silent pehle se band hai. Phone ki ghanti chalu hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",
@@ -12,5 +12,6 @@
      "say": {"hi": "साइलेंट वाले बटन को छुइए।", "en": "Tap the silent button.", "hl": "Silent wale button ko chhuiye."},
      "success": {"state": {"silent": false}}}
   ],
-  "done": {"hi": "साइलेंट बंद हो गया। अब फ़ोन की घंटी बजेगी।", "en": "Silent mode is off. The phone will ring now.", "hl": "Silent band ho gaya. Ab phone ki ghanti bajegi."}
+  "do": {"set": {"silent": false}},
+  "done": {"hi": "साइलेंट हटा दिया। अब फ़ोन की घंटी बजेगी।", "en": "I turned off silent mode. The phone will ring now.", "hl": "Silent hata diya. Ab phone ki ghanti bajegi."}
 }

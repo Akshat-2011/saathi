@@ -44,6 +44,7 @@ const S = {
   guideSeq: 0,
   listenSeq: 0,
   userTaps: 0,
+  saathiDid: 0, // jobs Saathi did itself through a system API (never a tap)
   clockOffset: 0,
   medlog: [],
   blockedSpoken: false, // the money-screen block was already spoken for this visit
@@ -414,7 +415,8 @@ async function diagnose(symptomId, again = false) {
   const intent = S.intents.intents.find((i) => i.recipe === cause.recipe)?.id ?? cause.recipe;
   S.diagSymptom = symptomId;
   S.pending = { intent, recipe, slots: {}, missing: [] };
-  return askConfirm(again ? joinLine(cat.next, cause.explain, cat.offer) : joinLine(cause.explain, cat.offer));
+  const offer = recipe.mode === "do" ? cat.offer_do : cat.offer;
+  return askConfirm(again ? joinLine(cat.next, cause.explain, offer) : joinLine(cause.explain, offer));
 }
 
 /** After a fix that came from a complaint, look for a second cause of the same complaint. */
@@ -476,7 +478,55 @@ async function askConfirm(question) {
 function confirmed() {
   stopEars();
   hideTray();
+  startTask();
+}
+
+/** After हाँ: a "do" task Saathi carries out itself; anything else is guided step by step. */
+function startTask() {
+  if (S.pending?.recipe?.mode === "do") return doTask();
   beginGuide();
+}
+
+/**
+ * Do it for them, but only what Android lets any app do through a system API (torch, volume,
+ * ringer mode, placing a call). The engine still decides first: a money or password screen is
+ * blocked, and a task that is already done says so. Nothing here taps another app's control.
+ */
+async function doTask() {
+  const { recipe, slots } = S.pending;
+  S.pending = null;
+  clearStamp();
+  const trial = nextAction(createSession(recipe, slots, S.lang), snap());
+  S.lastAction = trial;
+  if (trial.type === "blocked") {
+    renderUnderstood();
+    S.holdReminders = false;
+    S.mode = S.reminder ? "reminder" : "idle";
+    S.sticky = true;
+    helpAttention(true);
+    await say(trial);
+    return;
+  }
+  if (trial.type === "done") { // already done: "पहले से"
+    renderUnderstood();
+    S.holdReminders = false;
+    S.mode = S.reminder ? "reminder" : "idle";
+    showStamp();
+    await say(trial);
+    return;
+  }
+  if (recipe.do.set) phone.system(recipe.do.set);
+  if (recipe.do.call) phone.startCall(fill(recipe.do.call, slots));
+  S.saathiDid++;
+  $("did-saathi").textContent = String(S.saathiDid);
+  S.lastAction = { type: "did", target: recipe.do.call ? `call:${fill(recipe.do.call, slots)}` : Object.keys(recipe.do.set).join(",") };
+  renderUnderstood();
+  S.holdReminders = false;
+  S.mode = S.reminder ? "reminder" : "idle";
+  overlay.clear();
+  showStamp();
+  const ok = await say(recipeLine(recipe.done, slots));
+  if (ok) await afterFix();
 }
 
 async function declined() {
@@ -629,7 +679,7 @@ async function runHelp() {
   S.holdReminders = true;
   await say(tl("helpStart", contactSlots(c)));
   // Start even if the line was cut short; only रुको (which clears pending) cancels the call.
-  if (S.pending === mine) beginGuide();
+  if (S.pending === mine) startTask();
 }
 
 function helpAttention(on) { $("btn-help").classList.toggle("is-attention", on); }
@@ -1038,6 +1088,8 @@ function resetDemo() {
   if (S.reminder) { S.reminder = null; $("reminder").hidden = true; }
   S.mode = "idle";
   S.userTaps = 0;
+  S.saathiDid = 0;
+  $("did-saathi").textContent = "0";
   $("tap-user").textContent = "0";
   S.heard = [];
   S.events = [];

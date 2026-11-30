@@ -1,8 +1,8 @@
 {
-  "id": "volume_up", "version": "1.2.1", "app": "quick_settings",
+  "id": "volume_up", "version": "1.3.0", "mode": "do", "app": "quick_settings",
   "title": {"hi": "आवाज़ बढ़ाना", "en": "Turn up the volume", "hl": "Awaaz badhana"},
   "slots": [],
-  "confirm": {"hi": "आप फ़ोन की आवाज़ बढ़ाना चाहते हैं?", "en": "You want to turn up the volume?", "hl": "Aap phone ki awaaz badhana chahte hain?"},
+  "confirm": {"hi": "फ़ोन की आवाज़ तेज़ कर दूँ?", "en": "Shall I turn the volume up?", "hl": "Phone ki awaaz tez kar doon?"},
   "already": {"when": {"state_min": {"volume": 4}}, "say": {"hi": "आवाज़ पहले से काफ़ी तेज़ है।", "en": "The volume is already high.", "hl": "Awaaz pehle se kaafi tez hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",
@@ -12,5 +12,6 @@
      "say": {"hi": "आवाज़ बढ़ाने वाला बटन छुइए। तेज़ होने तक छूते रहिए।", "en": "Tap volume up. Keep tapping until it is loud.", "hl": "Awaaz badhane wala button chhuiye. Tez hone tak chhuiye."},
      "success": {"state_min": {"volume": 4}}}
   ],
-  "done": {"hi": "आवाज़ तेज़ हो गई।", "en": "The volume is up.", "hl": "Awaaz tez ho gayi."}
+  "do": {"set": {"volume": 4}},
+  "done": {"hi": "आवाज़ तेज़ कर दी।", "en": "I turned the volume up.", "hl": "Awaaz tez kar di."}
 }

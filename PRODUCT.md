@@ -24,7 +24,7 @@ Saathi is a voice-first phone helper. The user says what they need ("मंद�
 
 ## Positioning
 
-**Guide, don't tap.** Saathi never taps, types or submits in another app. The user performs every action, so they learn the task as they do it, and a wrong guess can never complete a booking or send a message by itself. Task automation agents (for example Gemini) do the task *for* the user. Saathi teaches it in the user's language.
+**Saathi does what is safe, teaches the rest, and never touches your money.** After हाँ, Saathi does the small jobs that Android lets any app do through its own APIs: torch, volume, turning off silent mode, and placing a call. Everything inside another app (cab, WhatsApp, the Clock app), and the settings Android locks for ordinary apps (aeroplane mode since 4.2, mobile data since 5.0), it guides: one ring, one line, the user's tap. So the user learns those tasks, and a wrong guess can never book a ride or send a message by itself. Saathi never taps, types or submits inside another app, and never acts on banking, UPI or password screens. Task automation agents (for example Gemini) do everything *for* the user, including inside apps. Saathi teaches what matters in the user's language. (Changed from guide-only on 2026-11-30, at the user's request.)
 
 ## Operating Context
 
@@ -56,7 +56,7 @@ Saathi is a voice-first phone helper. The user says what they need ("मंद�
 
 ## Product Principles
 
-1. Guide, don't tap: the user's finger does every action, enforced in code.
+1. Do what is safe, teach the rest: Saathi does only system-API jobs (torch, volume, ringer, a call) after हाँ, and never taps inside another app. Enforced in code and tests.
 2. One thing at a time: one highlighted control, one short spoken line.
 3. Confirm before acting, and fail safely: repeat back, wait for हाँ, and stop and offer मदद when unsure.
 4. Speak the user's language, slowly, and keep large buttons as a fallback for when speech fails.
