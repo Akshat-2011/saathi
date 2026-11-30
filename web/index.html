@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>साथी · Saathi</title>
+<meta name="description" content="Saathi: a voice-first phone helper. Say what you need in Hindi or Hinglish; Saathi highlights one button at a time and you do every tap.">
+<meta name="theme-color" content="#D6E6F5">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mukta-800-devanagari.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mukta-700-devanagari.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/apps.css">
+<link rel="stylesheet" href="css/saathi.css">
+<link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+<main class="stage">
+  <div class="device-col">
+    <section class="device" id="device" aria-label="डेमो फ़ोन">
+      <div class="screen">
+        <div class="phone-area" id="phone-area">
+          <div class="phone" id="phone" data-screen="home"></div>
+          <div class="guide-layer" id="guide-layer" aria-hidden="true"></div>
+          <div class="tray" id="tray" role="group" hidden></div>
+          <div class="reminder" id="reminder" role="alertdialog" aria-labelledby="rem-title" hidden></div>
+        </div>
+        <section class="sheet" id="sheet" aria-label="साथी">
+          <div class="caption-wrap">
+            <p class="caption" id="caption"></p>
+            <span class="done-stamp" id="done-stamp" hidden></span>
+          </div>
+          <ol class="marks" id="marks"></ol>
+          <div class="bar">
+            <button class="sbtn" id="btn-stop" data-saathi="saathi.stop" type="button"><span class="sbtn-ic" data-icon="stop"></span><span data-t="stop">रुको</span></button>
+            <button class="sbtn" id="btn-repeat" data-saathi="saathi.repeat" type="button"><span class="sbtn-ic" data-icon="repeat"></span><span data-t="repeat">फिर से</span></button>
+            <button class="sbtn is-help" id="btn-help" data-saathi="saathi.help" type="button"><span class="sbtn-ic" data-icon="help"></span><span data-t="help">मदद</span></button>
+            <button class="mic" id="btn-mic" data-saathi="saathi.mic" type="button" aria-pressed="false"><span class="mic-ic" data-icon="mic"></span><span class="mic-label" data-t="micSpeak">बोलिए</span></button>
+          </div>
+          <p class="sr-only" id="caption-live" aria-live="polite" aria-atomic="true"></p>
+          <p class="sr-only" id="mic-live" aria-live="assertive"></p>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <aside class="panel" id="panel" aria-labelledby="panel-title">
+    <header class="p-head">
+      <h1 id="panel-title" data-t="title">साथी</h1>
+      <p class="p-tagline" data-t="tagline"></p>
+      <p class="p-note" data-t="demoNote"></p>
+    </header>
+
+    <div class="p-tabs" role="tablist" aria-label="Saathi">
+      <button role="tab" type="button" id="tab-demo" aria-controls="view-demo" aria-selected="true" data-t="tabDemo">डेमो</button>
+      <button role="tab" type="button" id="tab-setup" aria-controls="view-setup" aria-selected="false" tabindex="-1" data-t="tabSetup">परिवार सेटअप</button>
+    </div>
+
+    <div class="p-view" role="tabpanel" id="view-demo" aria-labelledby="tab-demo">
+      <section class="p-sec" aria-labelledby="h-heard">
+        <h2 id="h-heard" data-t="heard">सुना गया</h2>
+        <ol class="p-log" id="p-heard" aria-live="polite"></ol>
+      </section>
+
+      <section class="p-sec" aria-labelledby="h-understood">
+        <h2 id="h-understood" data-t="understood">समझा गया</h2>
+        <dl class="p-facts" id="p-understood"></dl>
+      </section>
+
+      <section class="p-sec p-taps" aria-labelledby="h-taps">
+        <h2 id="h-taps" data-t="neverTaps">साथी कभी नहीं छूता</h2>
+        <p class="p-text" data-t="neverTapsNote"></p>
+        <div class="p-count">
+          <p><span class="p-num" id="tap-user">0</span><span data-t="userTaps">आपके टैप</span></p>
+          <p><span class="p-num is-zero" id="tap-saathi">0</span><span data-t="saathiTaps">साथी के टैप</span></p>
+        </div>
+      </section>
+
+      <section class="p-sec" aria-labelledby="h-try">
+        <h2 id="h-try" data-t="tryIt">आज़माइए</h2>
+        <p class="p-text" data-t="tryNote"></p>
+        <div class="p-tasks" id="p-tasks"></div>
+        <form class="p-typed" id="p-typed">
+          <label for="p-typed-input" data-t="typeLabel">लिखकर बताइए</label>
+          <div class="p-typed-row">
+            <input id="p-typed-input" name="q" type="text" autocomplete="off" lang="hi">
+            <button type="submit" data-t="send">भेजो</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="p-sec" aria-labelledby="h-controls">
+        <h2 id="h-controls" data-t="controls">डेमो नियंत्रण</h2>
+        <div class="p-controls">
+          <div class="p-seg" role="group" aria-labelledby="lang-l">
+            <span id="lang-l" class="p-seg-l" data-t="language">भाषा</span>
+            <button type="button" id="lang-hi" aria-pressed="true" lang="hi">हिंदी</button>
+            <button type="button" id="lang-en" aria-pressed="false" lang="en">English</button>
+          </div>
+          <button type="button" class="p-btn" id="ctl-reset" data-t="reset">डेमो फिर से शुरू</button>
+          <button type="button" class="p-btn" id="ctl-setup" data-t="openSetup">परिवार सेटअप खोलें</button>
+          <button type="button" class="p-btn" id="ctl-reminder" data-t="reminderNow">अभी रिमाइंडर चलाओ</button>
+          <button type="button" class="p-btn" id="ctl-skip" data-t="skip30">घड़ी 30 मिनट आगे</button>
+        </div>
+        <p class="p-text" id="p-clock" hidden></p>
+      </section>
+
+      <section class="p-sec" aria-labelledby="h-prov">
+        <h2 id="h-prov" data-t="providers">सेवाएँ</h2>
+        <dl class="p-facts" id="p-providers"></dl>
+      </section>
+
+      <section class="p-sec" aria-labelledby="h-events">
+        <h2 id="h-events" data-t="events">घटनाएँ</h2>
+        <ol class="p-log" id="p-events" aria-live="polite"></ol>
+      </section>
+    </div>
+
+    <div class="p-view" role="tabpanel" id="view-setup" aria-labelledby="tab-setup" hidden></div>
+  </aside>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

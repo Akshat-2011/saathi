@@ -1,0 +1,871 @@
+// Orchestrator: mic → listen → understand → confirm (हाँ / नहीं) → guide one step at a time.
+// Saathi reads the phone (screen.js), decides (engine.js), points (guide-overlay.js) and speaks
+// (speech.js). The user's finger does every tap.
+import { detectIntent, isYes, isNo } from "./intent.js";
+import { createSession, nextAction } from "./engine.js";
+import { fill, pick } from "./i18n.js";
+import { redactText } from "./redact.js";
+import { snapshot } from "./screen.js";
+import { createOverlay } from "./guide-overlay.js";
+import * as speech from "./speech.js";
+import { getInfo, apiPost, loadShared } from "./api.js";
+import { load, save, remove, KEYS } from "./storage.js";
+import { createPhone } from "./phone.js";
+import { h } from "./dom.js";
+import { icon } from "./icons.js";
+import { STR, TASK_ICONS } from "./strings.js";
+import { baseName, initialOf, matchEntry, reminderReply, splitSentences, timeLabel } from "./text.js";
+import * as R from "./reminders.js";
+import { normalizeFamily, renderSetup } from "./setup.js";
+
+const $ = (id) => document.getElementById(id);
+
+const S = {
+  lang: "hi",
+  family: null,
+  demoFamily: null,
+  intents: null,
+  recipes: {},
+  order: [],
+  info: null,
+  caps: null,
+  mode: "idle", // idle | confirm | pick | prestep | guiding | reminder
+  pending: null, // { intent, recipe, slots, missing[] } while asking
+  start: null, // { recipe, slots } between हाँ and the first step
+  session: null,
+  lastAction: null,
+  lastStepId: null,
+  lastLine: "",
+  guideSeq: 0,
+  listenSeq: 0,
+  userTaps: 0,
+  clockOffset: 0,
+  medlog: [],
+  since: 0, // first time this browser opened Saathi; earlier scheduled times never fire
+  reminder: null,
+  beforeReminder: null,
+  heard: [],
+  events: [],
+  understood: null,
+  selftest: false,
+  micBlocked: false,
+  spoken: [], // every line Saathi said, for the self-test's OTP check
+};
+
+const t = (k, slots) => fill(STR[S.lang]?.[k] ?? STR.hi[k] ?? k, slots);
+const now = () => Date.now() + S.clockOffset;
+let phone;
+let overlay;
+
+/* ---------- slots ---------- */
+
+const contactSlots = (c) => (c ? { contact_id: c.id, contact_name: c.name, contact_spoken: c.spoken_name || baseName(c.name) } : {});
+const placeSlots = (p) => (p ? { place_id: p.id, place_name: p.name, place_address: p.address } : {});
+const intentDef = (id) => S.intents.intents.find((i) => i.id === id);
+
+/* ---------- caption and speech ---------- */
+
+function setCaption(text, active = -1) {
+  const parts = splitSentences(text);
+  const cap = $("caption");
+  cap.replaceChildren(...parts.map((p, i) => h("span", { class: active === -1 || i === active ? "is-now" : "" }, `${p} `)));
+}
+
+function followSentence(i) {
+  const spans = [...$("caption").children];
+  spans.forEach((s, k) => s.classList.toggle("is-now", k === i));
+  const el = spans[i];
+  if (el) $("caption").scrollTo({ top: Math.max(0, el.offsetTop - 4), behavior: "smooth" });
+}
+
+async function say(text, { log = true } = {}) {
+  if (!text) return true;
+  S.lastLine = text;
+  S.spoken.push(text);
+  if (log) addHeard("saathi", text);
+  $("caption-live").textContent = text;
+  setCaption(text, 0);
+  const ok = await speech.speak(text, { lang: S.lang, rate: S.family.speech_rate, onSentence: followSentence });
+  if (ok) {
+    [...$("caption").children].forEach((s) => s.classList.add("is-now"));
+    const last = $("caption").lastElementChild;
+    if (last) $("caption").scrollTo({ top: Math.max(0, last.offsetTop - 4) });
+  }
+  return ok;
+}
+
+function setMic(on) {
+  const mic = $("btn-mic");
+  mic.classList.toggle("is-listening", on);
+  mic.setAttribute("aria-pressed", on ? "true" : "false");
+  $("mic-live").textContent = on ? t("listening") : "";
+  // While a question is open (हाँ / नहीं, a name, a place, a reminder) it stays on screen.
+  if (on && !asking()) setCaption(t("listening"));
+}
+
+const asking = () => ["confirm", "pick", "reminder"].includes(S.mode);
+
+/** The user answered by touch: drop any listening still running for that question. */
+function stopEars() {
+  S.listenSeq++;
+  speech.abortListening();
+  setMic(false);
+}
+
+async function listenOnce() {
+  if (!speech.canListen()) { showTray("typed"); return null; }
+  speech.cancelSpeech();
+  const seq = ++S.listenSeq;
+  setMic(true);
+  const { text, error } = await speech.listen(S.lang, { onInterim: (s) => { if (!asking()) setCaption(s || t("listening")); } });
+  setMic(false);
+  if (seq !== S.listenSeq || error === "aborted") return null;
+  if (error === "not-allowed" || error === "service-not-allowed") {
+    // Keep any question on screen (हाँ / नहीं, names, places); stop listening by itself from now on.
+    S.micBlocked = true;
+    if (S.mode === "idle") showTray("typed");
+    await say(t("micDenied"));
+    return null;
+  }
+  S.micBlocked = false;
+  if (error === "stt-failed") { await say(t("sttFailed")); return null; }
+  if (error === "network") {
+    S.micBlocked = true;
+    if (S.mode === "idle") showTray("typed");
+    await say(t("sttNetwork"));
+    return null;
+  }
+  return text ?? "";
+}
+
+/** After a question, listen once by itself (voice judges should not need to tap). */
+async function autoListen() {
+  if (S.selftest || S.micBlocked || !speech.canListen()) return;
+  const mode = S.mode;
+  const text = await listenOnce();
+  if (text === null || S.mode !== mode) return;
+  if (!text) { setCaption(mode === "reminder" ? t("medSay", medSlots(S.reminder)) : t("askYesNo")); return; }
+  onHeard(text, "voice");
+}
+
+/* ---------- understanding ---------- */
+
+async function understand(text, via) {
+  const local = detectIntent(text, S.family, S.intents);
+  let res = { ...local, source: "rules" };
+  // The server runs the same rules; only when they find nothing can it add Claude. So ask it
+  // only then, and keep slots from this browser's family (the server only knows the demo family).
+  if (S.info && !local.intent) {
+    const srv = await apiPost("api/intent", { text: redactText(text), lang: S.lang }, 6000);
+    if (srv?.intent && srv.source === "claude") {
+      const it = intentDef(srv.intent);
+      const c = S.family.contacts.find((x) => x.id === srv.slots?.contact_id);
+      const p = S.family.places.find((x) => x.id === srv.slots?.place_id);
+      const req = it?.requires ?? [];
+      let slots = {};
+      if (req.includes("contact")) slots = { ...slots, ...contactSlots(c) };
+      if (req.includes("place")) slots = { ...slots, ...placeSlots(p) };
+      if (it?.slots_from === "helper") slots = contactSlots(S.family.contacts.find((x) => x.id === S.family.helper_contact_id));
+      const missing = req.filter((r) => (r === "contact" ? !c : !p));
+      res = { intent: srv.intent, slots, confidence: srv.confidence ?? 0.5, missing, source: "claude" };
+    }
+  }
+  S.understood = { text, via, ...res };
+  renderUnderstood();
+  return res;
+}
+
+async function onHeard(raw, via = "voice") {
+  const text = String(raw ?? "").trim();
+  if (text) addHeard("you", text, via);
+  if (S.mode === "reminder") return reminderVoice(text);
+  if (!text) {
+    if (S.mode === "confirm") return say(t("askYesNo"));
+    if (S.mode === "pick") return askPick(true);
+    await say(t("heardNothing"));
+    return showTray("tasks");
+  }
+  const quick = detectIntent(text, S.family, S.intents);
+  if (quick.intent === "stop") return stopAll();
+  if (quick.intent === "repeat") return repeat();
+  if (quick.intent === "help") return runHelp();
+
+  if (S.mode === "confirm") {
+    if (isYes(text)) return confirmed();
+    if (isNo(text)) return declined();
+    if (!quick.intent || quick.intent === S.pending?.intent) { await say(t("askYesNo")); return autoListen(); }
+  }
+  if (S.mode === "pick") {
+    const kind = S.pending.missing[0];
+    const entry = matchEntry(text, kind === "contact" ? S.family.contacts : S.family.places);
+    if (entry) return pickEntry(entry);
+    if (!quick.intent || quick.intent === S.pending.intent) return askPick(true);
+  }
+  const res = await understand(text, via);
+  return handleIntent(res);
+}
+
+function handleIntent(res) {
+  const id = res?.intent;
+  if (!id) { notUnderstood(); return; }
+  if (id === "stop") return stopAll();
+  if (id === "repeat") return repeat();
+  if (id === "help") return runHelp();
+  if (id === "reminders") return tellReminders();
+  const def = intentDef(id);
+  const recipe = S.recipes[def?.recipe];
+  if (!recipe) { notUnderstood(); return; }
+  quietStop();
+  S.pending = { intent: id, recipe, slots: { ...(res.slots ?? {}) }, missing: [...(res.missing ?? [])] };
+  if (S.pending.missing.length) return askPick(false);
+  return askConfirm();
+}
+
+async function notUnderstood() {
+  quietStop();
+  showTray("tasks");
+  await say(t("notUnderstood"));
+}
+
+/** Narrow layouts stack the panel under the phone: bring the phone back into view. */
+const stacked = () => window.matchMedia("(max-width: 1023px)").matches;
+function showPhone() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("device").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+
+/** A task button: same ask-and-confirm path as speech. */
+function chooseTask(intentId) {
+  const def = intentDef(intentId);
+  const res = { intent: intentId, slots: {}, confidence: 1, missing: [...(def?.requires ?? [])], source: "button" };
+  S.understood = { text: pick(S.recipes[def.recipe].title, S.lang), via: "button", ...res };
+  renderUnderstood();
+  handleIntent(res);
+}
+
+/* ---------- asking ---------- */
+
+async function askPick(again) {
+  S.mode = "pick";
+  const kind = S.pending.missing[0];
+  showTray(kind === "contact" ? "contacts" : "places");
+  const key = kind === "contact" ? (again ? "pickAgainContact" : "askContact") : (again ? "pickAgainPlace" : "askPlace");
+  const ok = await say(t(key));
+  if (ok && S.mode === "pick") autoListen();
+}
+
+function pickEntry(entry) {
+  stopEars();
+  const kind = S.pending.missing.shift();
+  Object.assign(S.pending.slots, kind === "contact" ? contactSlots(entry) : placeSlots(entry));
+  if (S.understood) { S.understood.slots = { ...S.pending.slots }; S.understood.missing = [...S.pending.missing]; renderUnderstood(); }
+  if (S.pending.missing.length) return askPick(false);
+  return askConfirm();
+}
+
+async function askConfirm() {
+  S.mode = "confirm";
+  showTray("yesno");
+  const ok = await say(fill(pick(S.pending.recipe.confirm, S.lang), S.pending.slots));
+  if (ok && S.mode === "confirm") autoListen();
+}
+
+function confirmed() {
+  stopEars();
+  hideTray();
+  beginGuide();
+}
+
+async function declined() {
+  stopEars();
+  S.pending = null;
+  S.mode = "idle";
+  showTray("tasks");
+  await say(t("confirmNo"));
+}
+
+/* ---------- guiding ---------- */
+
+function snap() { return snapshot(phone.root, phone.state); }
+
+function beginGuide() {
+  const { recipe, slots } = S.pending;
+  S.pending = null;
+  S.start = { recipe, slots };
+  clearStamp();
+  // If the phone is somewhere else, first bring the user to the home screen (unless the task is
+  // already done, or this is a money screen, which the engine handles itself).
+  const trial = nextAction(createSession(recipe, slots, S.lang), snap());
+  if (trial.type === "mismatch" && phone.screen !== recipe.steps[0].screen) {
+    S.mode = "prestep";
+    renderMarks({ total: recipe.steps.length, done: 0 });
+    overlay.show("nav.home");
+    say(t("homeFirst"));
+    return;
+  }
+  startSession();
+}
+
+function startSession() {
+  const { recipe, slots } = S.start;
+  S.start = null;
+  S.session = createSession(recipe, slots, S.lang);
+  S.lastStepId = null;
+  S.mode = "guiding";
+  advance();
+}
+
+async function advance() {
+  const sess = S.session;
+  if (!sess || sess.status !== "running" || S.mode === "reminder") return;
+  const a = nextAction(sess, snap());
+  S.lastAction = a;
+  renderUnderstood();
+  if (a.type === "guide") {
+    overlay.show(a.target);
+    renderMarks({ total: sess.recipe.steps.length, done: sess.index });
+    if (a.stepId === S.lastStepId) return;
+    S.lastStepId = a.stepId;
+    const seq = ++S.guideSeq;
+    const ok = await say(a.say);
+    if (ok && a.final && S.session === sess && seq === S.guideSeq) {
+      await finish(sess, fill(pick(sess.recipe.done, sess.lang), sess.slots));
+    }
+    return;
+  }
+  S.guideSeq++;
+  overlay.clear();
+  if (a.type === "done") return finish(sess, a.say);
+  endSession();
+  if (a.type === "mismatch") helpAttention(true);
+  await say(a.say);
+}
+
+async function finish(sess, line) {
+  sess.status = "done";
+  overlay.clear();
+  renderMarks({ total: sess.recipe.steps.length, done: sess.recipe.steps.length });
+  endSession();
+  showStamp();
+  await say(line);
+}
+
+function endSession() {
+  S.session = null;
+  S.lastStepId = null;
+  if (S.mode !== "reminder") S.mode = "idle";
+}
+
+/** Cancel speech, listening, a pending question and any guide, without a word. */
+function quietStop() {
+  speech.cancelSpeech();
+  speech.abortListening();
+  S.listenSeq++;
+  S.guideSeq++;
+  setMic(false);
+  overlay.clear();
+  hideTray();
+  helpAttention(false);
+  S.pending = null;
+  S.start = null;
+  if (S.session) endSession();
+  S.mode = S.reminder ? "reminder" : "idle";
+}
+
+function stopAll() {
+  quietStop();
+  setCaption(t("stopped"));
+  $("caption-live").textContent = t("stopped");
+}
+
+async function repeat() {
+  if (!S.lastLine) { setCaption(t("nothingToRepeat")); return; }
+  speech.abortListening();
+  if (overlay.visible) overlay.restamp();
+  const mode = S.mode;
+  const ok = await say(S.lastLine, { log: false });
+  if (ok && (mode === "confirm" || mode === "pick" || mode === "reminder") && S.mode === mode) autoListen();
+}
+
+async function runHelp() {
+  quietStop();
+  addEvent(t("evHelp"));
+  apiPost("api/help", { reason: "madad" }, 4000); // demo only; failure is fine
+  const c = S.family.contacts.find((x) => x.id === S.family.helper_contact_id);
+  if (!c) { await say(t("noHelper")); return; }
+  S.understood = { text: t("help"), via: "button", intent: "help", slots: contactSlots(c), missing: [], source: "button" };
+  renderUnderstood();
+  S.pending = { intent: "call_family", recipe: S.recipes.call_family, slots: contactSlots(c), missing: [] };
+  const ok = await say(t("helpStart", contactSlots(c)));
+  if (ok && S.pending) beginGuide();
+}
+
+function helpAttention(on) { $("btn-help").classList.toggle("is-attention", on); }
+
+function onPhoneChange() {
+  if (S.mode === "prestep") {
+    if (phone.screen === "home") { overlay.clear(); startSession(); }
+    else overlay.show("nav.home");
+    return;
+  }
+  if (S.session) { advance(); return; }
+  if (S.mode === "idle") {
+    const sensitive = snap().sensitive;
+    if (sensitive) setCaption(t("blockedIdle"));
+    else if ($("caption").textContent.trim() === t("blockedIdle").trim()) setCaption(idleLine());
+  }
+}
+
+function onUserTap() {
+  S.userTaps++;
+  $("tap-user").textContent = String(S.userTaps);
+}
+
+/* ---------- reminders ---------- */
+
+const medSlots = (e) => ({ name: e?.name ?? "", time: timeLabel(e?.time ?? "", S.lang) });
+
+function persistLog() { save(KEYS.medlog, S.medlog); }
+
+function checkReminders() {
+  const n = now();
+  S.medlog = R.pruneLog(S.medlog, n);
+  for (const e of S.medlog) {
+    if (R.shouldAlertFamily(e, S.family.consent_alert_family, n)) {
+      S.medlog = R.upsert(S.medlog, { ...e, alerted: true });
+      addEvent(`${t("evFamily")} · ${e.name}`);
+    }
+  }
+  if (S.reminder) S.reminder = S.medlog.find((e) => e.key === S.reminder.key) ?? S.reminder;
+  persistLog();
+  if (S.reminder) return;
+  const due = R.dueReminders(S.family.medicines, S.medlog, n, S.since);
+  if (due.length) showReminder(due[0]);
+}
+
+async function showReminder(entry) {
+  const shown = R.markShown(entry, now());
+  S.medlog = R.upsert(S.medlog, shown);
+  persistLog();
+  S.reminder = shown;
+  S.beforeReminder = S.mode;
+  speech.cancelSpeech();
+  speech.abortListening();
+  S.guideSeq++;
+  overlay.clear();
+  $("tray").hidden = true;
+  S.mode = "reminder";
+  const m = medSlots(shown);
+  const box = $("reminder");
+  box.replaceChildren(h("div", { class: "rem-card" },
+    h("span", { class: "rem-mark", "aria-hidden": "true" }, icon("bell")),
+    h("h2", { class: "rem-name", id: "rem-title" }, shown.name),
+    h("p", { class: "rem-time" }, `${m.time} · ${t("medTitle")}`),
+    h("div", { class: "rem-actions" },
+      h("button", { type: "button", class: "rem-btn is-taken", id: "rem-taken", onclick: () => answerReminder("taken") }, icon("check"), t("taken")),
+      h("button", { type: "button", class: "rem-btn", id: "rem-later", onclick: () => answerReminder("later") }, icon("clock"), t("later"))),
+    h("p", { class: "rem-demo" }, t("medDemo"))));
+  box.hidden = false;
+  $("rem-taken").focus({ preventScroll: true });
+  const ok = await say(t("medSay", m));
+  if (ok && S.mode === "reminder") autoListen();
+}
+
+async function answerReminder(kind) {
+  if (!S.reminder) return;
+  stopEars();
+  const n = now();
+  const e = kind === "taken" ? R.markTaken(S.reminder, n) : R.snooze(S.reminder, n);
+  S.medlog = R.upsert(S.medlog, e);
+  persistLog();
+  addEvent(`${kind === "taken" ? t("evTaken") : t("evLater")} · ${e.name}`);
+  S.reminder = null;
+  $("reminder").hidden = true;
+  speech.abortListening();
+  const back = S.beforeReminder;
+  S.mode = back === "reminder" ? "idle" : back ?? "idle";
+  await say(kind === "taken" ? t("takenSay") : t("laterSay"));
+  if (S.session) { S.mode = "guiding"; S.lastStepId = null; advance(); }
+  else if (S.mode === "confirm" && S.pending) showTray("yesno");
+  else if (S.mode === "pick" && S.pending) showTray(S.pending.missing[0] === "contact" ? "contacts" : "places");
+  else if (S.mode === "prestep") overlay.show("nav.home");
+  checkReminders();
+}
+
+function reminderVoice(text) {
+  const r = reminderReply(text);
+  if (r) return answerReminder(r);
+  return say(t("medSay", medSlots(S.reminder)));
+}
+
+function runReminderNow() {
+  const med = S.family.medicines[0];
+  if (!med) { say(t("noMeds")); return; }
+  if (S.reminder) return;
+  const n = now();
+  const d = new Date(n);
+  const hhmm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  showReminder({ key: `${med.id}@demo-${n}`, med_id: med.id, name: med.name, time: hhmm, due: n });
+}
+
+function tellReminders() {
+  quietStop();
+  const next = R.nextScheduled(S.family.medicines, now());
+  say(next ? t("nextMed", { name: next.name, time: timeLabel(next.time, S.lang) }) : t("noMeds"));
+}
+
+/* ---------- tray: yes/no, name plates, places, task buttons ---------- */
+
+function plate(c) {
+  return h("button", { type: "button", class: "plate", onclick: () => { addHeard("you", c.name, "tap"); pickEntry(c); } },
+    h("span", { class: "plate-initial", "aria-hidden": "true" }, initialOf(c.name)),
+    h("span", { class: "plate-name" }, baseName(c.name)),
+    c.relation ? h("span", { class: "plate-rel" }, c.relation) : null);
+}
+
+function placePlate(p) {
+  return h("button", { type: "button", class: "plate is-place", onclick: () => { addHeard("you", p.name, "tap"); pickEntry(p); } },
+    h("span", { class: "plate-initial", "aria-hidden": "true" }, icon("pin")),
+    h("span", { class: "plate-text" }, h("span", { class: "plate-name" }, p.name), h("span", { class: "plate-rel" }, p.address)));
+}
+
+function taskButtons(cls) {
+  return S.order.map((id) => {
+    const intent = S.intents.intents.find((i) => i.recipe === id)?.id ?? id;
+    return h("button", { type: "button", class: cls, onclick: () => chooseTask(intent) },
+      icon(TASK_ICONS[id] ?? "help"), h("span", {}, pick(S.recipes[id].title, S.lang)));
+  });
+}
+
+function typedForm() {
+  const input = h("input", { type: "text", id: "tray-input", name: "q", autocomplete: "off", "aria-label": t("typeLabel"), placeholder: t("typePlaceholder"), lang: S.lang });
+  const form = h("form", { class: "tray-typed" }, input, h("button", { type: "submit" }, t("send")));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = new FormData(form).get("q") ?? "";
+    form.reset();
+    if (String(q).trim()) { hideTray(); onHeard(String(q), "typed"); }
+  });
+  return form;
+}
+
+function showTray(kind) {
+  const tray = $("tray");
+  let body;
+  if (kind === "yesno") {
+    body = h("div", { class: "tray-yesno" },
+      h("button", { type: "button", class: "yn is-yes", id: "tray-yes", onclick: () => { addHeard("you", t("yes"), "tap"); confirmed(); } }, icon("check"), t("yes")),
+      h("button", { type: "button", class: "yn", id: "tray-no", onclick: () => { addHeard("you", t("no"), "tap"); declined(); } }, icon("close"), t("no")));
+  } else if (kind === "contacts") {
+    body = h("div", { class: "tray-plates" }, S.family.contacts.map(plate));
+  } else if (kind === "places") {
+    body = h("div", { class: "tray-plates" }, S.family.places.map(placePlate));
+  } else {
+    const typed = kind === "typed" || !speech.canListen();
+    body = h("div", { class: "tray-tasks-wrap" },
+      typed && !S.selftest ? h("p", { class: "tray-note" }, speech.capabilities().stt === "typed" ? t("noSpeech") : t("typeLabel")) : null,
+      typed ? typedForm() : null,
+      h("div", { class: "tray-tasks", role: "group", "aria-label": t("tasksLabel") }, taskButtons("task")));
+  }
+  tray.setAttribute("aria-label", kind === "yesno" ? `${t("yes")} / ${t("no")}` : kind === "contacts" ? t("askContact") : kind === "places" ? t("askPlace") : t("tasksLabel"));
+  tray.dataset.kind = kind;
+  tray.replaceChildren(body);
+  tray.hidden = false;
+}
+
+function hideTray() { $("tray").hidden = true; $("tray").replaceChildren(); }
+
+/* ---------- step marks and done stamp ---------- */
+
+function renderMarks({ total, done }) {
+  const ol = $("marks");
+  ol.setAttribute("aria-label", S.lang === "en" ? `Step ${Math.min(done + 1, total)} of ${total}` : `${total} में से कदम ${Math.min(done + 1, total)}`);
+  ol.replaceChildren(...Array.from({ length: total }, (_, i) => {
+    const state = i < done ? "is-done" : i === done ? "is-now" : "is-todo";
+    return h("li", { class: `mark ${state}` }, i < done ? icon("check") : null);
+  }));
+}
+
+function showStamp() {
+  const s = $("done-stamp");
+  s.textContent = t("doneStamp");
+  s.hidden = false;
+  s.classList.remove("is-stamping");
+  void s.offsetWidth;
+  s.classList.add("is-stamping");
+}
+function clearStamp() { $("done-stamp").hidden = true; }
+
+/* ---------- demo panel ---------- */
+
+function addHeard(who, text, via = "voice") {
+  S.heard.push({ who, text, via, at: new Date() });
+  if (S.heard.length > 40) S.heard.shift();
+  renderHeard();
+}
+
+function renderHeard() {
+  const ol = $("p-heard");
+  if (!S.heard.length) { ol.replaceChildren(h("li", { class: "p-empty" }, t("heardEmpty"))); return; }
+  ol.replaceChildren(...S.heard.slice(-14).map((e) => h("li", { class: `p-line is-${e.who}` },
+    h("span", { class: "p-who" }, e.who === "you" ? `${t("you")}${e.via === "typed" ? ` · ${t("typed")}` : e.via === "tap" ? " · tap" : ""}` : t("saathi")),
+    h("span", { class: "p-said" }, e.text))));
+  ol.scrollTop = ol.scrollHeight;
+}
+
+function renderUnderstood() {
+  const dl = $("p-understood");
+  const u = S.understood;
+  if (!u) { dl.replaceChildren(h("div", { class: "p-empty" }, t("understoodEmpty"))); return; }
+  const def = intentDef(u.intent);
+  const title = def?.recipe ? pick(S.recipes[def.recipe].title, S.lang) : u.intent ?? "—";
+  const slotText = [u.slots?.contact_name, u.slots?.place_name].filter(Boolean).join(" · ") || (u.missing?.length ? `— (${u.missing.join(", ")}?)` : "—");
+  const src = u.source === "claude" ? t("claude") : u.source === "button" ? (S.lang === "en" ? "button" : "बटन") : t("rules");
+  const a = S.lastAction;
+  const row = (k, v, mono) => h("div", { class: "p-fact" }, h("dt", {}, k), h("dd", { class: mono ? "is-code" : "" }, v));
+  dl.replaceChildren(
+    row(t("intent"), u.intent ? `${title}` : (S.lang === "en" ? "not understood" : "समझ नहीं आया")),
+    row("id", u.intent ?? "null", true),
+    row(t("slots"), slotText),
+    row(t("source"), src),
+    row(t("confidence"), typeof u.confidence === "number" ? u.confidence.toFixed(2) : "—", true),
+    a ? row(S.lang === "en" ? "Engine" : "इंजन", `${a.type}${a.target ? ` → ${a.target}` : ""}`, true) : null);
+}
+
+function renderProviders() {
+  const dl = $("p-providers");
+  const c = S.caps ?? {};
+  const keyNote = (has) => (has ? "" : ` (${t("keyNotSet")})`);
+  const sttName = c.stt === "sarvam" ? "Sarvam" : c.stt === "web" ? "Chrome Web Speech" : (S.lang === "en" ? "typed (this browser cannot listen)" : "लिखकर (यह ब्राउज़र सुन नहीं सकता)");
+  const ttsName = c.tts === "sarvam" ? "Sarvam" : c.tts === "web" ? `Web Speech${c.hindiVoice ? " hi-IN" : ""}` : (S.lang === "en" ? "captions only" : "सिर्फ़ लिखा हुआ");
+  const row = (k, v) => h("div", { class: "p-fact" }, h("dt", {}, k), h("dd", {}, v));
+  dl.replaceChildren(
+    row(t("server"), S.info ? `${t("serverOn")} · v${S.info.version ?? "?"}` : t("serverOff")),
+    row(t("speechIn"), S.info ? `${sttName}${c.stt === "sarvam" ? "" : ` · Sarvam${keyNote(S.info.sarvam)}`}` : sttName),
+    row(t("speechOut"), ttsName),
+    row(t("intentProvider"), S.info ? `${t("rules")} · Claude${S.info.claude ? ` (${S.info.model ?? "on"})` : keyNote(false)}` : `${t("rules")} (${S.lang === "en" ? "in the browser" : "ब्राउज़र में"})`));
+}
+
+function addEvent(text) {
+  S.events.push({ text, at: new Date() });
+  renderEvents();
+}
+
+function renderEvents() {
+  const ol = $("p-events");
+  if (!S.events.length) { ol.replaceChildren(h("li", { class: "p-empty" }, t("eventsEmpty"))); return; }
+  ol.replaceChildren(...S.events.slice(-10).map((e) => h("li", { class: "p-line" },
+    h("span", { class: "p-who is-time" }, e.at.toLocaleTimeString(S.lang === "en" ? "en-IN" : "hi-IN", { hour: "numeric", minute: "2-digit" })),
+    h("span", { class: "p-said" }, e.text))));
+}
+
+function renderClock() {
+  const p = $("p-clock");
+  const mins = Math.round(S.clockOffset / 60000);
+  p.hidden = mins === 0;
+  p.textContent = t("clockAhead", { n: mins });
+}
+
+function renderPanelTasks() {
+  $("p-tasks").replaceChildren(...taskButtons("p-task"));
+  $("p-tasks").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (stacked()) showPhone(); }));
+}
+
+function renderSetupView() {
+  renderSetup($("view-setup"), S.family, {
+    lang: S.lang,
+    onSave(f) {
+      S.family = normalizeFamily(f, S.demoFamily);
+      const ok = save(KEYS.family, S.family);
+      save(KEYS.meds, S.family.medicines);
+      if (S.family.language !== S.lang) applyLang(S.family.language);
+      else { phone.render(); renderPanelTasks(); }
+      return ok;
+    },
+    onRestore() {
+      remove(KEYS.family);
+      remove(KEYS.meds);
+      S.family = normalizeFamily(null, S.demoFamily);
+      applyLang(S.family.language, { keepSetupStatus: true });
+    },
+  });
+}
+
+function selectTab(which) {
+  const demo = which === "demo";
+  $("tab-demo").setAttribute("aria-selected", String(demo));
+  $("tab-setup").setAttribute("aria-selected", String(!demo));
+  $("tab-demo").tabIndex = demo ? 0 : -1;
+  $("tab-setup").tabIndex = demo ? -1 : 0;
+  $("view-demo").hidden = !demo;
+  $("view-setup").hidden = demo;
+}
+
+const idleLine = () => (speech.canListen() || !S.caps ? t("idle") : t("idleTyped"));
+
+function applyStatic() {
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+  $("device").setAttribute("aria-label", S.lang === "en" ? "Demo phone" : "डेमो फ़ोन");
+  $("sheet").setAttribute("aria-label", t("saathi"));
+  $("lang-hi").setAttribute("aria-pressed", String(S.lang === "hi"));
+  $("lang-en").setAttribute("aria-pressed", String(S.lang === "en"));
+  $("p-typed-input").setAttribute("placeholder", t("typePlaceholder"));
+  $("p-typed-input").setAttribute("lang", S.lang);
+}
+
+function applyLang(lang, { keepSetupStatus = false } = {}) {
+  S.lang = lang === "en" ? "en" : "hi";
+  if (S.family.language !== S.lang) { S.family.language = S.lang; save(KEYS.family, S.family); }
+  applyStatic();
+  phone.render();
+  renderPanelTasks();
+  renderHeard();
+  renderUnderstood();
+  renderProviders();
+  renderEvents();
+  renderClock();
+  if (!keepSetupStatus) renderSetupView();
+  if (S.mode === "idle" && !S.session) setCaption(idleLine());
+  if (!$("tray").hidden) showTray($("tray").dataset.kind);
+}
+
+function resetDemo() {
+  quietStop();
+  if (S.reminder) { S.reminder = null; $("reminder").hidden = true; }
+  S.mode = "idle";
+  S.userTaps = 0;
+  $("tap-user").textContent = "0";
+  S.heard = [];
+  S.events = [];
+  S.understood = null;
+  S.lastAction = null;
+  S.lastLine = "";
+  S.clockOffset = 0;
+  S.medlog = [];
+  persistLog();
+  $("marks").replaceChildren();
+  clearStamp();
+  phone.reset();
+  renderHeard();
+  renderUnderstood();
+  renderEvents();
+  renderClock();
+  setCaption(idleLine());
+}
+
+/* ---------- wiring ---------- */
+
+function wire() {
+  document.querySelectorAll("[data-icon]").forEach((el) => el.replaceChildren(icon(el.dataset.icon)));
+  $("btn-stop").addEventListener("click", stopAll);
+  $("btn-repeat").addEventListener("click", repeat);
+  $("btn-help").addEventListener("click", runHelp);
+  $("btn-mic").addEventListener("click", async () => {
+    if (speech.isListening()) { speech.stopListening(); return; }
+    if (!speech.canListen()) {
+      if (S.mode === "idle") showTray("typed");
+      await say(t("noSpeech"));
+      $("tray-input")?.focus();
+      return;
+    }
+    const text = await listenOnce();
+    if (text !== null) onHeard(text, "voice");
+  });
+  $("p-typed").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = $("p-typed-input");
+    const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+    e.currentTarget.reset();
+    if (q) { hideTray(); onHeard(q, "typed"); }
+    if (stacked()) showPhone(); else input.focus();
+  });
+  $("tab-demo").addEventListener("click", () => selectTab("demo"));
+  $("tab-setup").addEventListener("click", () => selectTab("setup"));
+  for (const tab of [$("tab-demo"), $("tab-setup")]) {
+    tab.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const next = tab.id === "tab-demo" ? "setup" : "demo";
+      selectTab(next);
+      $(`tab-${next}`).focus();
+    });
+  }
+  $("lang-hi").addEventListener("click", () => applyLang("hi"));
+  $("lang-en").addEventListener("click", () => applyLang("en"));
+  $("ctl-reset").addEventListener("click", resetDemo);
+  $("ctl-setup").addEventListener("click", () => {
+    selectTab("setup");
+    $("tab-setup").focus({ preventScroll: true });
+    $("view-setup").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("ctl-reminder").addEventListener("click", runReminderNow);
+  $("ctl-skip").addEventListener("click", () => { S.clockOffset += 30 * 60000; renderClock(); checkReminders(); });
+}
+
+async function boot() {
+  S.selftest = location.hash === "#selftest";
+  if (S.selftest) speech.configure({ muted: true, timeScale: 0.01 });
+  const [intents, demoFamily, index] = await Promise.all([
+    loadShared("intents.json"), loadShared("demo-family.json"), loadShared("recipes/index.json"),
+  ]);
+  const recipes = await Promise.all(index.recipes.map((r) => loadShared(`recipes/${r.file}`)));
+  recipes.forEach((r) => { S.recipes[r.id] = r; });
+  S.order = index.recipes.map((r) => r.id);
+  S.intents = intents;
+  S.demoFamily = demoFamily;
+  S.family = normalizeFamily(S.selftest ? null : load(KEYS.family, null), demoFamily);
+  S.lang = S.family.language;
+  S.medlog = S.selftest ? [] : load(KEYS.medlog, []);
+  S.since = Number(load(KEYS.since, 0)) || Date.now();
+  if (!S.selftest) save(KEYS.since, S.since);
+  if (!Array.isArray(S.medlog)) S.medlog = [];
+
+  phone = createPhone($("phone"), { getFamily: () => S.family, getLang: () => S.lang, onChange: onPhoneChange, onTap: onUserTap });
+  overlay = createOverlay($("guide-layer"), $("phone"), { tagText: () => t("here") });
+  wire();
+  applyStatic();
+  phone.render();
+  renderPanelTasks();
+  renderHeard();
+  renderUnderstood();
+  renderEvents();
+  renderSetupView();
+  setCaption(t("idle"));
+  S.caps = speech.initSpeech(null);
+  renderProviders();
+
+  S.info = await getInfo();
+  S.caps = speech.initSpeech(S.info);
+  renderProviders();
+  setTimeout(renderProviders, 1500); // voices load late in Chrome
+  if (S.mode === "idle") setCaption(idleLine());
+
+  if (S.selftest) {
+    const { run } = await import("./selftest.js");
+    run(controller);
+  } else {
+    checkReminders();
+    setInterval(checkReminders, 15000);
+  }
+  document.body.dataset.ready = "true";
+}
+
+/** What the #selftest driver may use. It drives the user's side only. */
+const controller = {
+  S,
+  get phone() { return phone; },
+  get overlay() { return overlay; },
+  onHeard,
+  chooseTask,
+  confirmed,
+  stopAll,
+  resetDemo,
+  runReminderNow,
+  answerReminder,
+  pickEntry,
+};
+
+boot().catch((err) => {
+  document.body.dataset.selftest = location.hash === "#selftest" ? `fail:boot ${err?.message ?? err}` : "";
+  setCaption(String(err?.message ?? err));
+});
