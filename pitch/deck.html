@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saathi (साथी) - Round 2 idea deck</title>
+<meta name="viewport" content="width=1280">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#D6E6F5; --ink:#0F1E3A; --red:#C8102E; --violet:#5B3A8C;
+    --paper:#F4F9FE; --rule:#0F1E3A;
+  }
+  @page { size: 1280px 720px; margin: 0; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:#9fb4c9; }
+  body{ font-family:'Mukta','Noto Sans Devanagari',system-ui,sans-serif; color:var(--ink); font-size:22px; line-height:1.5; }
+  .slide{
+    width:1280px; height:720px; overflow:hidden; position:relative;
+    background:var(--ground); padding:44px 64px 64px 64px;
+    page-break-after:always; break-after:page; margin:0 auto 24px auto;
+  }
+  .slide:last-child{ page-break-after:auto; break-after:auto; }
+  /* postmark-style stripe, top edge of every slide */
+  .slide::before{ content:""; position:absolute; left:0; right:0; top:0; height:10px; background:var(--red); border-bottom:4px solid var(--ink); }
+  .foot{ position:absolute; left:64px; right:64px; bottom:16px; font-size:18px; line-height:1.3; color:var(--ink); display:flex; justify-content:space-between; gap:24px; align-items:flex-end; }
+  .foot .src{ flex:1; }
+  .foot .pg{ font-weight:700; color:var(--ink); white-space:nowrap; }
+  .kicker{ font-size:20px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink); margin:6px 0 2px; }
+  h1,h2,h3{ margin:0; font-weight:800; }
+  h2{ font-size:42px; line-height:1.25; margin-bottom:16px; }
+  h3{ font-size:26px; line-height:1.3; margin-bottom:6px; }
+  p{ margin:0 0 10px; }
+  ul{ margin:0; padding-left:26px; }
+  li{ margin-bottom:7px; }
+  .red{ color:var(--red); } .violet{ color:var(--violet); }
+  .hi{ font-weight:700; }
+  .cols{ display:flex; gap:28px; }
+  .col{ flex:1; }
+  .card{ background:var(--paper); border:3px solid var(--ink); border-radius:6px; padding:16px 20px; }
+  .card.red{ border-color:var(--red); color:var(--ink); }
+  .card.v{ border-color:var(--violet); }
+  .tag{ display:inline-block; background:var(--ink); color:var(--paper); font-weight:700; font-size:18px; padding:1px 10px; border-radius:3px; margin-right:8px; }
+  .tag.r{ background:var(--red); } .tag.v{ background:var(--paper); color:var(--ink); border:2px solid var(--violet); }
+  table{ border-collapse:collapse; width:100%; background:var(--paper); }
+  th,td{ border:2px solid var(--ink); padding:6px 10px; text-align:left; vertical-align:top; font-size:19px; line-height:1.3; }
+  th{ background:var(--ink); color:var(--paper); font-weight:700; }
+  .big{ font-size:30px; font-weight:700; line-height:1.4; }
+  .num{ font-size:40px; font-weight:800; line-height:1.2; color:var(--red); }
+  .step{ display:flex; align-items:center; gap:0; }
+  .box{ flex:1; background:var(--paper); border:3px solid var(--ink); border-radius:6px; padding:12px 14px; min-height:120px; align-self:stretch; }
+  .box b{ display:block; font-size:28px; line-height:1.3; }
+  .arrow{ font-size:36px; font-weight:800; color:var(--red); padding:0 8px; }
+  .ring{ display:inline-block; border:4px solid var(--red); border-radius:50%; padding:2px 18px; }
+  .title-slide{ background:var(--ground); }
+  .stamp{ position:absolute; right:70px; top:90px; width:250px; height:250px; border:8px double var(--violet); border-radius:50%; color:var(--violet); display:flex; flex-direction:column; align-items:center; justify-content:center; transform:rotate(-9deg); text-align:center; font-weight:800; }
+  .stamp .s1{ font-size:64px; line-height:1; } .stamp .s2{ font-size:20px; letter-spacing:.1em; }
+  .note{ font-size:20px; font-style:normal; }
+  @media screen{ .slide{ box-shadow:0 2px 14px rgba(15,30,58,.35); } }
+  @media print{ html,body{ background:var(--ground); } .slide{ margin:0; box-shadow:none; } }
+</style>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title-slide" id="s1">
+  <div class="stamp"><span class="s1">साथी</span><span class="s2">SAATHI</span></div>
+  <div class="kicker" style="margin-top:70px">Scaler x Wispr hackathon, Round 2 idea deck</div>
+  <h1 style="font-size:84px; line-height:1.15; margin:14px 0 18px;">Saathi (साथी)</h1>
+  <p class="big" style="max-width:820px;">A voice-first phone helper for grandparents. It speaks Hindi, shows one control at a time, and the user does every tap.</p>
+  <p style="font-size:30px; margin-top:26px;" class="red hi">Guide, don't tap.</p>
+  <p style="font-size:22px; margin-top:30px; max-width:900px;">Working name. "Saathi" is a placeholder. Prototype: a web phone simulator that runs with <b>docker compose up</b>, with no API keys needed. Long-term product: a Kotlin Android app with an Accessibility service and overlay.</p>
+  <div class="foot"><span class="src">Team: [Team name] &nbsp;|&nbsp; Members: [Names] &nbsp;|&nbsp; Contact: [Email]</span><span class="pg">1</span></div>
+</section>
+
+<!-- 2 PROBLEM -->
+<section class="slide" id="s2">
+  <div class="kicker">Problem</div>
+  <h2>Elderly relatives own smartphones and still get stuck.</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <h3>What we saw in one family</h3>
+        <p>Our grandparents have Android phones, limited English and weak eyesight. They want to <b>call a son, send a photo, turn on the torch, or book an auto to the mandir</b>. Today the answer is "call Rahul and ask".</p>
+        <p>Each stuck moment becomes a phone call to a relative. The phone does not teach them to do it next time.</p>
+      </div>
+      <p class="note" style="margin-top:14px;"><span class="tag r">Honest scope</span>This comes from one family's experience. It is not a user study. The task list is a guess until we watch real users.</p>
+    </div>
+    <div class="col">
+      <div class="card v">
+        <h3>Why existing help falls short</h3>
+        <ul>
+          <li>Menus and icons are in English and tiny.</li>
+          <li>A tutorial video is not on the screen at the moment of need.</li>
+          <li>A relative on a call cannot see the phone.</li>
+          <li>Agents that do the task <i>for</i> the user teach nothing, and a wrong guess can book or send by itself.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Source: team's own family experience (SPEC.md section 1). No survey data, testimonials or usage numbers are claimed.</span><span class="pg">2</span></div>
+</section>
+
+<!-- 3 USERS -->
+<section class="slide" id="s3">
+  <div class="kicker">Who it is for</div>
+  <h2>Two people, one setup.</h2>
+  <div class="cols">
+    <div class="col card red">
+      <h3><span class="tag r">Primary</span>The grandparent</h3>
+      <ul>
+        <li>Android phone, limited English, possibly weak eyesight.</li>
+        <li>Speaks Hindi or Hinglish with a regional accent, often in a noisy room (TV, traffic).</li>
+        <li>Needs a task done now, and ideally to learn it for next time.</li>
+        <li>Used at home or outdoors, in bright light or a dim room, hands may be unsteady.</li>
+      </ul>
+    </div>
+    <div class="col card v">
+      <h3><span class="tag v">Secondary</span>The family helper</h3>
+      <ul>
+        <li>An adult child or grandchild.</li>
+        <li>Sets the app up once on the grandparent's phone: contacts, saved places (मंदिर), language, speech speed, helper number, medicine times.</li>
+        <li>Gets a help request (मदद) only when the grandparent has agreed to it.</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:18px;" class="note"><b>Always on screen, in large text:</b> <span class="ring">रुको</span> stop &nbsp; <span class="ring">फिर से</span> repeat &nbsp; <span class="ring">मदद</span> call family</p>
+  <div class="foot"><span class="src">Source: SPEC.md sections 2, 5, 9 and PRODUCT.md. Open: phone models, Android versions, exact dialect, who the helper is.</span><span class="pg">3</span></div>
+</section>
+
+<!-- 4 SOLUTION -->
+<section class="slide" id="s4">
+  <div class="kicker">Solution</div>
+  <h2>Say it in Hindi. Saathi shows you where to tap.</h2>
+  <div class="cols">
+    <div class="col">
+      <p class="big red">Core principle: Guide, don't tap.</p>
+      <ul>
+        <li>The user says what they need, for example "मंदिर जाना है".</li>
+        <li>Saathi repeats it back and waits for "हाँ".</li>
+        <li>It highlights <b>one control at a time</b> with a postmark-style ring and speaks <b>one short line</b>.</li>
+        <li>The user's own finger does every tap. Saathi never types, clicks or submits in another app, and this is enforced in code.</li>
+      </ul>
+    </div>
+    <div class="col card">
+      <h3>v1 tasks</h3>
+      <ul>
+        <li>Call a family member</li>
+        <li>Send a photo on WhatsApp</li>
+        <li>Volume, silent mode, mobile data, aeroplane mode</li>
+        <li>Torch</li>
+        <li>Book an auto (guided, cab app stand-in)</li>
+        <li>मदद: call family for help</li>
+        <li>Medicine reminders: ले ली / बाद में</li>
+      </ul>
+      <p class="note" style="margin-top:8px;"><b>Out of scope:</b> auto-booking, payments, UPI, reading or entering OTPs or PINs, bank apps, iOS.</p>
+    </div>
+  </div>
+  <p class="note"><b>Why guide beats do:</b> the user learns the task as they do it, and a wrong guess can never complete a booking or send a message on its own.</p>
+  <div class="foot"><span class="src">Source: SPEC.md sections 3-4 and PRODUCT.md (product principles).</span><span class="pg">4</span></div>
+</section>
+
+<!-- 5 LOOP -->
+<section class="slide" id="s5">
+  <div class="kicker">How it works</div>
+  <h2>The loop: listen, confirm, highlight, verify.</h2>
+  <div class="step">
+    <div class="box"><b>1. Listen</b>Big mic button. "मंदिर जाना है". Speech to text, then intent.</div>
+    <div class="arrow">&rarr;</div>
+    <div class="box"><b>2. Confirm</b>"आप मंदिर जाना चाहते हैं?" Waits for "हाँ". Nothing starts without it.</div>
+    <div class="arrow">&rarr;</div>
+    <div class="box"><b>3. Highlight</b>One ring on one control, one short spoken line, also shown as text.</div>
+    <div class="arrow">&rarr;</div>
+    <div class="box"><b>4. Verify</b>After each tap, read the screen. Right screen: next step. Wrong screen: stop.</div>
+  </div>
+  <div class="cols" style="margin-top:22px;">
+    <div class="col card red">
+      <h3>If the screen does not match</h3>
+      <p>Saathi says so, <b>stops guiding</b>, and offers मदद. It never invents taps for an unknown screen.</p>
+    </div>
+    <div class="col card v">
+      <h3>Recipes, not free-form agents</h3>
+      <p>Each task is a versioned file of steps: expected screen, target element, spoken line, success check. The language model may only <b>pick a known task id</b> and rephrase help.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Source: SPEC.md sections 5 and 7; prototype recipes are versioned JSON shared with a later Kotlin app.</span><span class="pg">5</span></div>
+</section>
+
+<!-- 6 DEMO FLOW -->
+<section class="slide" id="s6">
+  <div class="kicker">Demo flow</div>
+  <h2>"मंदिर जाना है": guided cab booking, nine steps.</h2>
+  <table>
+    <tr><th style="width:56px">#</th><th>Saathi says or does</th><th style="width:300px">User does</th></tr>
+    <tr><td>1</td><td>Resolves "मंदिर" from saved places; asks if unclear</td><td>Confirms</td></tr>
+    <tr><td>2</td><td>Highlights the cab app icon</td><td>Taps</td></tr>
+    <tr><td>3</td><td>Guides to the destination field; shows the address in large text</td><td>Types it or picks a recent place</td></tr>
+    <tr><td>4</td><td>Asks them to check the pickup point</td><td>Confirms or moves the pin</td></tr>
+    <tr><td>5</td><td>Highlights Auto</td><td>Taps</td></tr>
+    <tr><td>6</td><td>Reads fare and destination aloud</td><td>Decides</td></tr>
+    <tr><td>7</td><td>Highlights Book</td><td>Taps</td></tr>
+    <tr><td>8</td><td>Reads driver name, vehicle number, arrival time</td><td>Listens</td></tr>
+    <tr><td>9</td><td>Reminds them to tell the ride OTP <b>only to this driver</b>; points to it without reading or storing it</td><td>Tells the driver</td></tr>
+  </table>
+  <div class="foot"><span class="src">Source: SPEC.md section 6. In the prototype the cab app is a generic mock, not Rapido. The mock UPI app is blocked by design.</span><span class="pg">6</span></div>
+</section>
+
+<!-- 7 VOICE PIPELINE -->
+<section class="slide" id="s7">
+  <div class="kicker">Voice pipeline</div>
+  <h2>Why voice-first, and how speech is handled.</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card" style="margin-bottom:14px;">
+        <h3>Why voice-first</h3>
+        <p>Typing Hindi on a small keyboard is the hard part for our users. Speaking is what they already do. Spoken output also covers weak eyesight, and every line is shown as large text too.</p>
+      </div>
+      <div class="card v">
+        <h3>Stack (all keys stay on the backend)</h3>
+        <p><span class="tag">Keyless</span>Chrome Web Speech (hi-IN) + rules intent matcher.</p>
+        <p><span class="tag">Optional</span>Sarvam AI speech-to-text and text-to-speech.</p>
+        <p><span class="tag">Optional</span>Claude (claude-haiku-5-5) as intent fallback, restricted to known task ids.</p>
+      </div>
+    </div>
+    <div class="col">
+      <table>
+        <tr><th style="width:150px">Concern</th><th>Our handling</th></tr>
+        <tr><td>Latency</td><td>Rules match runs in the browser first; the model is only a fallback. We will report measured numbers, not promise them. <b>Not yet measured.</b></td></tr>
+        <tr><td>Accent, Hinglish</td><td>Keyword and alias tables for Hindi, Devanagari and Roman spellings. Dialect testing with real users is open.</td></tr>
+        <tr><td>Noise</td><td>Always confirm intent before acting. A misheard word costs one "नहीं", not a booking.</td></tr>
+        <tr><td>Confirm before act</td><td>Repeat back, wait for "हाँ". Low confidence: ask again.</td></tr>
+        <tr><td>Speech fails</td><td>Large buttons for every task, and रुको, फिर से, मदद always visible.</td></tr>
+        <tr><td>Slow speech</td><td>Adjustable rate, default 0.85 in demo family settings.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Source: prototype and PRODUCT.md principles 3-4; shared/demo-family.json. No latency or accuracy figure is claimed.</span><span class="pg">7</span></div>
+</section>
+
+<!-- 8 SAFETY -->
+<section class="slide" id="s8">
+  <div class="kicker">Safety and privacy</div>
+  <h2>Built so a mistake cannot cost money or privacy.</h2>
+  <div class="cols">
+    <div class="col card red">
+      <h3>Safety</h3>
+      <ul>
+        <li>Never performs actions in other apps. Enforced in code.</li>
+        <li>Disabled on banking, UPI and password screens. The demo shows a mock UPI app that Saathi refuses to help on.</li>
+        <li>Never declares a message, link or caller "safe".</li>
+        <li>Never advises on medicines or doses. Reminders are an aid, not a guarantee.</li>
+        <li>Medicine reminders: family enters the name and time as prescribed; the user answers ले ली or बाद में.</li>
+      </ul>
+    </div>
+    <div class="col card v">
+      <h3>Privacy</h3>
+      <ul>
+        <li>OTP and password fields are removed on the phone before anything is sent.</li>
+        <li>Send only the minimum screen text; mask phone numbers, names and addresses where possible.</li>
+        <li>No audio or screen content kept by default.</li>
+        <li>Family sees help requests only, and only with the user's consent.</li>
+        <li>Unanswered reminder alerts family only with consent.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Source: SPEC.md section 8. All demo contacts, places and medicines are synthetic and labelled as demo data.</span><span class="pg">8</span></div>
+</section>
+
+<!-- 9 MARKET -->
+<section class="slide" id="s9">
+  <div class="kicker">Addressable market</div>
+  <h2>India is ageing fast. Digital use is the open question.</h2>
+  <div class="cols">
+    <div class="col card">
+      <p class="num">149 million</p>
+      <p>Indians aged 60+ in 2022, about <b>10.5%</b> of the population.</p>
+      <p class="num" style="margin-top:2px;">347 million</p>
+      <p>projected 60+ by 2050, <b>20.8%</b> of the population. Exceeds children (0-14) by 2046.</p>
+      
+    </div>
+    <div class="col">
+      <div class="card v" style="margin-bottom:12px;">
+        <h3>Who can use a phone helper?</h3>
+        <p>No credible smartphone-ownership figure for 60+ was found. Closest data:</p>
+        <ul>
+          <li><b>13%</b> of Indians 60+ have <i>ever used the internet</i> (NITI Aayog position paper, 2024, as quoted by ORF).</li>
+          <li>Mobile phone in <b>93.6%</b> urban and <b>84.1%</b> rural households with someone aged 45+ (LASI, 2020, as quoted by ORF).</li>
+        </ul>
+      </div>
+      <div class="card red">
+        <p><span class="tag r">Estimate</span><b>149 million x 13% = about 19 million</b> (our arithmetic). A rough floor for people who have used the internet, not a count of smartphone owners.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Sources: UNFPA India Ageing Report 2023; UNFPA India (2023); ORF citing NITI Aayog (2024) and LASI (2020). Full URLs in sources.md.</span><span class="pg">9</span></div>
+</section>
+
+<!-- 10 DEPENDENCIES -->
+<section class="slide" id="s10">
+  <div class="kicker">Third-party dependencies</div>
+  <h2>What we rely on, what it costs, what can go wrong.</h2>
+  <table>
+    <tr><th style="width:150px">Provider</th><th style="width:170px">Use</th><th style="width:300px">Cost (read 30 Nov 2026)</th><th>Availability risk</th><th style="width:230px">Fallback</th></tr>
+    <tr><td>Chrome Web Speech (hi-IN)</td><td>Keyless speech to text</td><td>Free</td><td>Chrome only (partial; Firefox off by default). Audio goes to a server-based service, no offline. No service commitment found.</td><td>Sarvam STT; large buttons</td></tr>
+    <tr><td>Sarvam AI STT</td><td>Hindi speech to text</td><td>Rs 0.49 / minute; Rs 100 free credit</td><td>Startup API. Rate limits not published on the pricing page.</td><td>Web Speech; buttons</td></tr>
+    <tr><td>Sarvam AI TTS (Bulbul)</td><td>Spoken Hindi</td><td>V3 Rs 3.00; V4 Flash Rs 2.00 per 1,000 characters</td><td>Same startup and rate-limit risk. Model names change (V3, V4 Flash).</td><td>Browser speech synthesis; on-screen text</td></tr>
+    <tr><td>Claude Haiku 5.5</td><td>Intent fallback, picks a known task id</td><td>$0.10 in / $0.50 out per MTok (prompts up to 100K tokens)</td><td>Internet and API availability; price changes.</td><td>Rules matcher</td></tr>
+    <tr><td>Cab app (Rapido, planned)</td><td>Guided target screen</td><td>Not applicable</td><td>Terms bar automated programs; see policy slide.</td><td>Mock screen demo</td></tr>
+  </table>
+  <p class="note" style="margin-top:10px;">Without any key, Saathi still works: Web Speech + rules. Keys only add accuracy and voice quality.</p>
+  <div class="foot"><span class="src">Sources: sarvam.ai/api-pricing; docs.sarvam.ai (models); platform.claude.com pricing; MDN; caniuse (all 2026 reads). Details in sources.md.</span><span class="pg">10</span></div>
+</section>
+
+<!-- 11 UNIT COST + POLICY -->
+<section class="slide" id="s11">
+  <div class="kicker">Cost per task</div>
+  <h2>A guided task costs roughly Rs 1.5 to 2.1 in speech fees.</h2>
+  <div class="cols">
+    <div class="col">
+      <table>
+        <tr><th>Line</th><th>Assumption (ours)</th><th>Cost</th></tr>
+        <tr><td>Speech to text</td><td>4 utterances x 5 s = 20 s at Rs 0.49/min</td><td>Rs 0.16</td></tr>
+        <tr><td>Text to speech, V3</td><td>8 lines x 80 chars = 640 chars at Rs 3.00/1,000</td><td>Rs 1.92</td></tr>
+        <tr><td>Text to speech, V4 Flash</td><td>same 640 chars at Rs 2.00/1,000</td><td>Rs 1.28</td></tr>
+        <tr><td>Haiku 5.5 fallback</td><td>about 600 tokens in, 40 out, only when rules fail</td><td>about $0.00008</td></tr>
+        <tr><td><b>Total, speech</b></td><td>STT + TTS</td><td><b>Rs 1.44 to 2.08</b></td></tr>
+      </table>
+    </div>
+    <div class="col card red">
+      <h3>Read this as an estimate</h3>
+      <ul>
+        <li>Prices are the providers' public list prices on our read date. The utterance, line and token counts are our assumptions, not measurements.</li>
+        <li>Hindi may use more tokens than the assumed 600.</li>
+        <li>Fixed recipe lines could be pre-generated once and cached, which would cut most TTS cost. This is a plan, not built.</li>
+        <li>Browser-only mode costs nothing in API fees.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Sources: sarvam.ai/api-pricing, platform.claude.com pricing (30 Nov 2026). Arithmetic is ours.</span><span class="pg">11</span></div>
+</section>
+
+<!-- 12 RISKS -->
+<section class="slide" id="s12">
+  <div class="kicker">Risks and open questions</div>
+  <h2>Platform and policy risks, and what we will do.</h2>
+  <table>
+    <tr><th style="width:190px">Risk</th><th>What the source says</th><th style="width:360px">Planned mitigation (not yet done)</th></tr>
+    <tr><td>Google Play: Accessibility API</td><td>Non-accessibility apps need a prominent in-app disclosure with a user tap, plus a Play Console declaration and video. Autonomous actions are prohibited. General voice assistants and automation tools are not treated as accessibility tools.</td><td>Sideload for family first. Review the policy before any release. Guide-only design never initiates actions.</td></tr>
+    <tr><td>Rapido terms</td><td>Users' terms (VI.5.6.4) bar launching "an automated program or script" and programs making multiple server requests per second. Guide-only may still be questioned.</td><td>Ask Rapido in writing before using the live app. Demo on a mock screen.</td></tr>
+    <tr><td>Web Speech</td><td>Chrome-only in practice; audio may go to a server; no offline.</td><td>Sarvam STT option; large buttons.</td></tr>
+    <tr><td>Android limits, battery</td><td>Sideloaded apps may be restricted from Accessibility; battery settings can delay reminders.</td><td>Test setup and reminders on the actual phones early.</td></tr>
+  </table>
+  <p class="note" style="margin-top:10px;"><b>Also open:</b> phone models, Android versions, dialect, internet quality, who the helper is; app updates breaking recipes (versioned, fail safely); Gemini-style automation (we focus on teaching and local language).</p>
+  <div class="foot"><span class="src">Sources: Google Play Console Help (Accessibility API policy); rapido.bike/Terms; MDN; SPEC.md section 10. We make no claim that any of these are cleared.</span><span class="pg">12</span></div>
+</section>
+
+<!-- 13 GTM -->
+<section class="slide" id="s13">
+  <div class="kicker">Go-to-market (plan)</div>
+  <h2>Start inside families. Earn trust. Then scale through partners.</h2>
+  <div class="step">
+    <div class="box" style="border-color:var(--red);"><b class="red">1. Family pilot</b>Sideload on our own relatives' phones. Observe first. Two-week trial. No partners claimed.</div>
+    <div class="arrow">&rarr;</div>
+    <div class="box" style="border-color:var(--violet);"><b class="violet">2. Local channels</b>Talk to NGOs and elder-care organisations, resident welfare associations (RWAs), and pharmacies, where the family helper and the elder already meet.</div>
+    <div class="arrow">&rarr;</div>
+    <div class="box"><b>3. Platform partners</b>Explore telecom and phone-maker (OEM) partnerships for preinstall or setup help. Needs Play policy review first.</div>
+  </div>
+  <div class="cols" style="margin-top:14px;">
+    <div class="col card">
+      <h3>Why this order</h3>
+      <ul>
+        <li>The buyer is the family helper, who sets it up once.</li>
+        <li>We need real observation before adding features.</li>
+        <li>Distribution outside Play avoids the policy question until we have evidence.</li>
+      </ul>
+    </div>
+    <div class="col card red">
+      <h3>Status</h3>
+      <p>This is a <b>plan</b>. We have no partners, no users and no traction to report. Revenue model is undecided; we will test willingness to pay with families and organisations.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Source: team plan (SPEC.md sections 10-11). Nothing on this slide is a claimed partnership.</span><span class="pg">13</span></div>
+</section>
+
+<!-- 14 ROADMAP + MEASURES -->
+<section class="slide" id="s14">
+  <div class="kicker">Roadmap and success measures</div>
+  <h2>Five milestones, four proposed targets.</h2>
+  <div class="cols">
+    <div class="col card">
+      <h3>Milestones</h3>
+      <ol style="margin:0; padding-left:28px;">
+        <li><b>Observe:</b> list what our grandparents actually get stuck on.</li>
+        <li><b>Prototype:</b> mic, one recipe (call family), highlight overlay.</li>
+        <li><b>Basic tasks:</b> call, WhatsApp photo, settings, torch, मदद, medicine reminders.</li>
+        <li><b>Cab:</b> mock cab screen first.</li>
+        <li><b>Family trial:</b> two weeks.</li>
+      </ol>
+      <p class="note" style="margin-top:8px;">Web simulator prototype exists now; Kotlin Android app comes after.</p>
+    </div>
+    <div class="col card v">
+      <h3>Success measures <span class="tag v">Proposed targets</span></h3>
+      <ul>
+        <li>Task completed without a person helping: <b>8 of 10</b> attempts.</li>
+        <li><b>Zero</b> wrong-target highlights on sensitive actions (book, send).</li>
+        <li>After one week, at least <b>two tasks</b> done without guidance.</li>
+        <li>Help calls to family <b>fall</b> versus the week before.</li>
+      </ul>
+      <p class="note">These are goals we set, not results.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Source: SPEC.md sections 11 and 12.</span><span class="pg">14</span></div>
+</section>
+
+<!-- 15 TEAM / ASK -->
+<section class="slide" id="s15">
+  <div class="kicker">Team and ask</div>
+  <h2>Who we are and what we need.</h2>
+  <div class="cols">
+    <div class="col card">
+      <h3>Team</h3>
+      <p><b>Team name:</b> [Team name]</p>
+      <p><b>Members and roles:</b> [Name, role] [Name, role] [Name, role]</p>
+      <p><b>Contact:</b> [Email or phone]</p>
+      <p><b>Live demo link:</b> [URL]</p>
+      <p><b>Code repository:</b> [URL]</p>
+      <p><b>Demo video (YouTube):</b> [URL]</p>
+    </div>
+    <div class="col card red">
+      <h3>What we are asking for</h3>
+      <ul>
+        <li>Voice-product feedback: Hindi and Hinglish latency, accent and noise handling.</li>
+        <li>Introductions to speech providers for Indic-language accuracy testing. [Edit as needed]</li>
+        <li>Access to elder-care organisations for observation. [Edit as needed]</li>
+        <li>[Team: add any other ask]</li>
+      </ul>
+      <p class="note" style="margin-top:10px;"><b>Guide, don't tap.</b> The grandparent does every tap, and learns.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Placeholders in square brackets are for the team to fill in before upload.</span><span class="pg">15</span></div>
+</section>
+
+</body>
+</html>
