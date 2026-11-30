@@ -1,0 +1,27 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700;800&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0}html,body{width:390px;height:844px;overflow:hidden}
+body{font-family:Mukta,sans-serif;background:#FFD100;color:#111111;display:flex;flex-direction:column}
+.status{height:28px;background:#111111;}
+.app{flex:1;background:#fff;padding:20px 18px;position:relative}
+.app h2{font-size:24px;color:#222;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 8px;border-bottom:1px solid #ddd;font-size:22px;color:#222}
+.av{width:48px;height:48px;border-radius:50%;background:#e3e3e3;display:grid;place-items:center;font-weight:700}
+.target{position:relative}
+.ring{position:absolute;inset:-6px -4px;border:6px solid #111;outline:6px solid #FFD100;border-radius:4px;}
+.sheet{background:#FFD100;padding:18px 18px 22px;border-top:8px solid #111;}
+.cap{font-size:30px;font-weight:800;line-height:1.25;color:#111;}
+.progress{display:flex;gap:8px;margin:10px 0 14px}.progress i{width:40px;height:10px;background:#111;display:block}
+.bar{display:flex;gap:10px;align-items:center}
+.btn{flex:1;height:64px;font-size:24px;font-weight:700;display:grid;place-items:center;background:#fff;border:3px solid #111;}
+.mic{width:84px;height:84px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;}
+.progress i.todo{background:#11111133}.btn.help{background:#0B6E3F;color:#fff;border-color:#0B6E3F}
+</style></head><body><div class="status"></div>
+<div class="app"><h2>फ़ोन · संपर्क</h2>
+<div class="row target"><span class="av">रा</span>राहुल · बेटा<span class="ring"></span></div>
+<div class="row"><span class="av">प्रि</span>प्रिया · बेटी</div>
+<div class="row"><span class="av">सु</span>सुनीता · बहू</div>
+</div>
+<div class="sheet"><p class="cap">राहुल के नाम को छुइए।</p>
+<div class="progress"><i></i><i></i><i class="now"></i><i class="todo"></i></div>
+<div class="bar"><span class="btn">रुको</span><span class="btn">फिर से</span><span class="btn help">मदद</span><span class="mic">बोलो</span></div></div>
+</body></html>

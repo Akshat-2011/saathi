@@ -1,0 +1,16 @@
+{
+  "id": "mobile_data_on", "version": "1.0.0", "app": "quick_settings",
+  "title": {"hi": "मोबाइल डेटा चालू करना", "en": "Turn on mobile data"},
+  "slots": [],
+  "confirm": {"hi": "आप इंटरनेट चालू करना चाहते हैं? हाँ बोलिए।", "en": "You want to turn on the internet. Say yes."},
+  "already": {"when": {"state": {"mobile_data": true}}, "say": {"hi": "मोबाइल डेटा पहले से चालू है।", "en": "Mobile data is already on."}},
+  "steps": [
+    {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",
+     "say": {"hi": "ऊपर पीली पट्टी को नीचे खींचिए या छुइए।", "en": "Pull down or tap the yellow bar at the top."},
+     "success": {"screen": "quick_settings"}},
+    {"id": "tap_data", "screen": "quick_settings", "target": "qs.mobile_data",
+     "say": {"hi": "मोबाइल डेटा वाले बटन को छुइए।", "en": "Tap the mobile data button."},
+     "success": {"state": {"mobile_data": true}}}
+  ],
+  "done": {"hi": "मोबाइल डेटा चालू हो गया। इंटरनेट चलने में थोड़ा समय लग सकता है।", "en": "Mobile data is on. The internet may take a moment to work."}
+}

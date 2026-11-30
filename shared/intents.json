@@ -1,0 +1,30 @@
+{
+  "threshold": 3,
+  "fillers": ["अरे", "अरे", "please", "plz", "pls", "ji", "जी", "भाई", "yaar", "यार", "zara", "ज़रा", "जरा", "mujhe", "मुझे", "mereko", "मेरे", "kripya", "कृपया", "ek", "एक", "toh", "तो", "na", "bhai", "hey", "hi", "hello", "saathi", "साथी", "uh", "um"],
+  "intents": [
+    {"id": "call_family", "recipe": "call_family", "requires": ["contact"],
+     "keywords": {"call": 3, "कॉल": 3, "काल": 3, "phone": 3, "फोन": 3, "फ़ोन": 3, "dial": 3, "lagao": 2, "lagana": 2, "laga do": 2, "लगाओ": 2, "लगा दो": 2, "लगाना": 2, "बात करनी": 2, "baat karni": 2, "baat karna": 2, "बात कराओ": 2, "baat karao": 2}},
+    {"id": "whatsapp_photo", "recipe": "whatsapp_photo", "requires": ["contact"],
+     "keywords": {"photo": 4, "photos": 4, "फोटो": 4, "फ़ोटो": 4, "foto": 4, "pic": 4, "pics": 4, "picture": 4, "तस्वीर": 4, "tasveer": 4, "whatsapp": 3, "whats app": 3, "watsapp": 3, "whatsap": 3, "व्हाट्सएप": 3, "व्हाट्सऐप": 3, "व्हाट्सअप": 3, "वाट्सएप": 3, "वाट्सऐप": 3, "वाट्सअप": 3, "व्हॉट्सएप": 3, "bhej*": 2, "भेज*": 2, "send": 2}},
+    {"id": "volume_up", "recipe": "volume_up", "requires": [],
+     "keywords": {"volume": 3, "वॉल्यूम": 3, "वाल्यूम": 3, "awaaz": 3, "awaz": 3, "avaaz": 3, "आवाज़": 3, "आवाज": 3, "sound": 3, "badhao": 2, "badha*": 2, "बढ़ा*": 2, "बढा*": 2, "तेज़": 2, "तेज": 2, "tez": 2, "kam": 1, "कम": 1, "dheemi": 2, "धीमी": 2, "sunai nahi": 3, "सुनाई नहीं": 3, "loud": 2}},
+    {"id": "silent_off", "recipe": "silent_off", "requires": [],
+     "keywords": {"silent": 4, "साइलेंट": 4, "सायलेंट": 4, "mute": 3, "म्यूट": 3, "ringtone": 3, "रिंगटोन": 3, "ghanti": 3, "घंटी": 3, "vibrate": 2, "वाइब्रेट": 2, "hatao": 1, "हटाओ": 1, "हटा दो": 1, "hata do": 1, "band karo": 1, "बंद करो": 1}},
+    {"id": "mobile_data_on", "recipe": "mobile_data_on", "requires": [],
+     "keywords": {"mobile data": 4, "मोबाइल डेटा": 4, "internet": 3, "इंटरनेट": 3, "net": 3, "नेट": 3, "data": 3, "डेटा": 3, "online": 2}},
+    {"id": "aeroplane_off", "recipe": "aeroplane_off", "requires": [],
+     "keywords": {"aeroplane": 4, "airplane": 4, "aeroplain": 4, "एयरोप्लेन": 4, "एरोप्लेन": 4, "एयरप्लेन": 4, "flight mode": 4, "फ्लाइट मोड": 4, "हवाई जहाज": 4, "hawai jahaj": 4, "network nahi": 3, "नेटवर्क नहीं": 3}},
+    {"id": "torch_on", "recipe": "torch_on", "requires": [],
+     "keywords": {"torch": 3, "tourch": 3, "टॉर्च": 3, "टार्च": 3, "flashlight": 3, "flash light": 3, "फ्लैशलाइट": 3, "jalao": 1, "jala*": 1, "जला*": 1, "light": 2, "रोशनी": 3, "roshni": 3, "andhera": 3, "अंधेरा": 3}},
+    {"id": "cab_book", "recipe": "cab_book", "requires": ["place"], "slot_bonus": {"place": 2},
+     "keywords": {"auto": 3, "ऑटो": 3, "आटो": 3, "rickshaw": 3, "रिक्शा": 3, "cab": 3, "कैब": 3, "taxi": 3, "टैक्सी": 3, "ola": 3, "uber": 3, "rapido": 3, "ride": 3, "सवारी": 3, "savari": 3, "gaadi": 2, "gadi": 2, "गाड़ी": 2, "jaana hai": 2, "jana hai": 2, "जाना है": 2, "jaana": 1, "jana": 1, "book": 2, "बुक": 2}},
+    {"id": "help", "recipe": null, "requires": [], "slots_from": "helper",
+     "keywords": {"madad": 4, "मदद": 4, "help": 4, "bachao": 4, "बचाओ": 4, "sahayata": 3, "सहायता": 3, "family ko bulao": 4, "परिवार को बुलाओ": 4}},
+    {"id": "reminders", "recipe": null, "requires": [],
+     "keywords": {"dawai": 4, "dawa": 4, "dawaai": 4, "दवाई": 4, "दवा": 4, "medicine": 4, "medicines": 4, "goli": 4, "गोली": 4, "tablet": 4, "reminder": 4, "रिमाइंडर": 4, "yaad dilao": 3, "याद दिलाओ": 3}},
+    {"id": "stop", "recipe": null, "requires": [],
+     "keywords": {"ruko": 4, "रुको": 4, "ruk jao": 4, "रुक जाओ": 4, "ruk": 3, "रुक": 3, "stop": 4, "bas": 3, "बस": 3, "cancel": 4}},
+    {"id": "repeat", "recipe": null, "requires": [],
+     "keywords": {"phir se": 4, "fir se": 4, "फिर से": 4, "dobara": 4, "दोबारा": 4, "repeat": 4, "again": 3, "kya kaha": 4, "क्या कहा": 4, "dobaara": 4}}
+  ]
+}

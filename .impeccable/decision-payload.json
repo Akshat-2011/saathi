@@ -1,0 +1,101 @@
+{
+  "title": "Saathi: choose the visual world",
+  "question": "The roll assigned the inland letter. Keep it, take an alternate, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Antardeshiya: the inland letter",
+      "kicker": "THE ROLL",
+      "lineage": "India Post inland letter cards and postmarks",
+      "thesis": "Each step arrives like a family letter in ink, and each finished step is postmarked.",
+      "palette": ["#D6E6F5", "#0F1E3A", "#C8102E", "#5B3A8C"],
+      "materials": ["inland-letter blue stock", "rubber-stamp postmark ink", "perforated fold lines"],
+      "viewport": "Phone frame with the mock app above. The Saathi sheet below is a sheet of inland blue with one big Devanagari ink caption, रुको / फिर से / मदद, and a post-red mic.",
+      "risk": "Blue stock lowers contrast if the tint creeps, and it can read nostalgic to grandchildren.",
+      "raised": [
+        {"from": "challenger-ikeda", "raise": "Captions sit as pure ink on near-white letter panes, at AAA contrast, with no grey text anywhere."},
+        {"from": "challenger-timetable", "raise": "One large type size for every Saathi line; rank comes from weight and reversal, never smaller text."},
+        {"from": "challenger-botanical", "raise": "Every step's caption holds the same place, size and ground, so the eye never searches."},
+        {"from": "challenger-goods", "raise": "Every family contact gets a fixed name plate: initial, name, relation."}
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Station board",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Indian Railways yellow station name boards",
+      "thesis": "Saathi points the way like a station board: chrome-yellow plate, heavy black Devanagari.",
+      "palette": ["#FFD100", "#111111", "#FFFFFF", "#0B6E3F"],
+      "materials": ["enamel signboard", "painted black border"],
+      "viewport": "Same shell; the Saathi sheet is a yellow board with a black rule frame, and the highlight is a yellow plate outline.",
+      "risk": "The most familiar 'Indian' visual shorthand, and large yellow fields tire the eye.",
+      "html": ".impeccable/mocks/decision/model-pick.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "challenger-wallet",
+      "kind": "challenger",
+      "catalogId": "vernacular-ephemera-jet-age-ticket-wallet",
+      "label": "Ticket wallet",
+      "verdict": "competitive",
+      "lineage": "carbon-copy ticket coupons",
+      "thesis": "A task is a coupon book: each step tears off and gets stamped as used.",
+      "palette": ["#1B2A5A", "#D7263D", "#FFFFFF", "#5A3E8C"],
+      "materials": ["coupon stock", "carbon numerals", "VOID stamp"],
+      "viewport": "The Saathi sheet is the current coupon. Used coupons stack as stubs above it.",
+      "case": "Fuses well: the coupon stub shows clear progress, but jet-age tickets are foreign to the audience.",
+      "risk": "The coupon stack eats vertical space on small phones.",
+      "html": ".impeccable/mocks/decision/challenger-wallet.html",
+      "htmlFrame": "390x844",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-jet-age-ticket-wallet-hero.webp"
+    },
+    {
+      "id": "challenger-ikeda", "kind": "challenger", "catalogId": "ikeda-datamatics", "label": "Datamatics field", "verdict": "declined",
+      "lineage": "black-and-white data art", "thesis": "Pure black and white bar fields.", "palette": ["#000000", "#FFFFFF"], "materials": ["hairline bars"],
+      "viewport": "Barcode field behind the shell.", "risk": "Strobing and density are hostile to older eyes.",
+      "case": "Loses both axes: no audience recognition, and density fights clarity.", "kept": "Total contrast commitment."
+    },
+    {
+      "id": "challenger-timetable", "kind": "challenger", "catalogId": "rw-timetable-slide-rack", "label": "Timetable slide rack", "verdict": "declined",
+      "lineage": "pocket airline timetables", "thesis": "One type size; rank by weight.", "palette": ["#D9A521", "#1E1E1E", "#F2EEDF", "#C1272D"], "materials": ["tinted glass slides"],
+      "viewport": "Raked slides of steps.", "risk": "Raked containers are hard to tap.",
+      "case": "Loses both: raked layout hurts tap accuracy.", "kept": "One type size, rank by weight."
+    },
+    {
+      "id": "challenger-botanical", "kind": "challenger", "catalogId": "editorial-sequence-montage-botanical-folio-season", "label": "Botanical folio", "verdict": "declined",
+      "lineage": "botanical plates", "thesis": "Same scale and ground through every stage.", "palette": ["#F1EBDD", "#2F5D3A", "#B3261E"], "materials": ["engraved plates"],
+      "viewport": "Stage strip of plates.", "risk": "Cream and serif default.",
+      "case": "Loses both: no tie to phone help.", "kept": "Fixed scale and ground across stages."
+    },
+    {
+      "id": "challenger-dense", "kind": "challenger", "catalogId": "japanese-high-density-web", "label": "High-density mosaic", "verdict": "declined",
+      "lineage": "Japanese portal sites", "thesis": "Pack everything on one screen.", "palette": ["#FFFFFF", "#111111", "#E60012"], "materials": ["hairline modules"],
+      "viewport": "Module mosaic.", "risk": "The opposite of one-thing-at-a-time.",
+      "case": "Loses both: density is the user's problem, not the solution.", "kept": "A strict hairline rule system."
+    },
+    {
+      "id": "challenger-goods", "kind": "challenger", "catalogId": "pop-culture-shelf-character-goods-catalog", "label": "Character catalog", "verdict": "declined",
+      "lineage": "mascot goods catalogs", "thesis": "Each character has a name plate.", "palette": ["#FCE4EC", "#FFF3C4", "#222222"], "materials": ["keylined mascots"],
+      "viewport": "Pastel roster.", "risk": "Childish to elders.",
+      "case": "Loses both: pastel mascots talk down to grandparents.", "kept": "Fixed name plates per person."
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The category standard",
+    "thesis": "A clean Material-style accessibility helper with white ground, blue accent and large type.",
+    "palette": ["#FFFFFF", "#1F1F1F", "#1A73E8"],
+    "materials": ["Material surfaces", "system sans"],
+    "viewport": "Phone shell with a white bottom sheet, blue mic FAB and a blue highlight ring.",
+    "risk": "Looks like any Android accessibility app; the warmth and language story is invisible.",
+    "html": ".impeccable/mocks/decision/canon.html",
+    "htmlFrame": "390x844"
+  },
+  "steer": true
+}

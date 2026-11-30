@@ -1,0 +1,1722 @@
+[
+ {
+  "name": "torch full flow",
+  "recipe": "torch_on",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "quick_settings",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "qs.torch",
+      "role": "button",
+      "label": "qs.torch"
+     },
+     {
+      "id": "qs.silent",
+      "role": "button",
+      "label": "qs.silent"
+     },
+     {
+      "id": "qs.mobile_data",
+      "role": "button",
+      "label": "qs.mobile_data"
+     },
+     {
+      "id": "qs.aeroplane",
+      "role": "button",
+      "label": "qs.aeroplane"
+     },
+     {
+      "id": "qs.volume_up",
+      "role": "button",
+      "label": "qs.volume_up"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "quick_settings",
+    "sensitive": false,
+    "state": {
+     "torch": true,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "qs.torch",
+      "role": "button",
+      "label": "qs.torch"
+     },
+     {
+      "id": "qs.silent",
+      "role": "button",
+      "label": "qs.silent"
+     },
+     {
+      "id": "qs.mobile_data",
+      "role": "button",
+      "label": "qs.mobile_data"
+     },
+     {
+      "id": "qs.aeroplane",
+      "role": "button",
+      "label": "qs.aeroplane"
+     },
+     {
+      "id": "qs.volume_up",
+      "role": "button",
+      "label": "qs.volume_up"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "stepId": "open_qs",
+    "target": "sys.quick_settings_handle"
+   },
+   {
+    "type": "guide",
+    "stepId": "tap_torch",
+    "target": "qs.torch"
+   },
+   {
+    "type": "done"
+   }
+  ]
+ },
+ {
+  "name": "already satisfied torch",
+  "recipe": "torch_on",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": true,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "done",
+    "say_includes": [
+     "पहले से"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "already satisfied volume",
+  "recipe": "volume_up",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 4,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "done",
+    "say_includes": [
+     "पहले से"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "volume state_min needs repeated taps",
+  "recipe": "volume_up",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "quick_settings",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "qs.torch",
+      "role": "button",
+      "label": "qs.torch"
+     },
+     {
+      "id": "qs.silent",
+      "role": "button",
+      "label": "qs.silent"
+     },
+     {
+      "id": "qs.mobile_data",
+      "role": "button",
+      "label": "qs.mobile_data"
+     },
+     {
+      "id": "qs.aeroplane",
+      "role": "button",
+      "label": "qs.aeroplane"
+     },
+     {
+      "id": "qs.volume_up",
+      "role": "button",
+      "label": "qs.volume_up"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "quick_settings",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 3,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "qs.torch",
+      "role": "button",
+      "label": "qs.torch"
+     },
+     {
+      "id": "qs.silent",
+      "role": "button",
+      "label": "qs.silent"
+     },
+     {
+      "id": "qs.mobile_data",
+      "role": "button",
+      "label": "qs.mobile_data"
+     },
+     {
+      "id": "qs.aeroplane",
+      "role": "button",
+      "label": "qs.aeroplane"
+     },
+     {
+      "id": "qs.volume_up",
+      "role": "button",
+      "label": "qs.volume_up"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "quick_settings",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 4,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "qs.torch",
+      "role": "button",
+      "label": "qs.torch"
+     },
+     {
+      "id": "qs.silent",
+      "role": "button",
+      "label": "qs.silent"
+     },
+     {
+      "id": "qs.mobile_data",
+      "role": "button",
+      "label": "qs.mobile_data"
+     },
+     {
+      "id": "qs.aeroplane",
+      "role": "button",
+      "label": "qs.aeroplane"
+     },
+     {
+      "id": "qs.volume_up",
+      "role": "button",
+      "label": "qs.volume_up"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "stepId": "tap_volume_up"
+   },
+   {
+    "type": "guide",
+    "stepId": "tap_volume_up"
+   },
+   {
+    "type": "done"
+   }
+  ]
+ },
+ {
+  "name": "silent off already satisfied",
+  "recipe": "silent_off",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": false,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "done",
+    "say_includes": [
+     "पहले से"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "start mid-flow skips done steps",
+  "recipe": "torch_on",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "quick_settings",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "qs.torch",
+      "role": "button",
+      "label": "qs.torch"
+     },
+     {
+      "id": "qs.silent",
+      "role": "button",
+      "label": "qs.silent"
+     },
+     {
+      "id": "qs.mobile_data",
+      "role": "button",
+      "label": "qs.mobile_data"
+     },
+     {
+      "id": "qs.aeroplane",
+      "role": "button",
+      "label": "qs.aeroplane"
+     },
+     {
+      "id": "qs.volume_up",
+      "role": "button",
+      "label": "qs.volume_up"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "stepId": "tap_torch"
+   }
+  ]
+ },
+ {
+  "name": "stay on previous screen guides again",
+  "recipe": "torch_on",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "quick_settings",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "qs.torch",
+      "role": "button",
+      "label": "qs.torch"
+     },
+     {
+      "id": "qs.silent",
+      "role": "button",
+      "label": "qs.silent"
+     },
+     {
+      "id": "qs.mobile_data",
+      "role": "button",
+      "label": "qs.mobile_data"
+     },
+     {
+      "id": "qs.aeroplane",
+      "role": "button",
+      "label": "qs.aeroplane"
+     },
+     {
+      "id": "qs.volume_up",
+      "role": "button",
+      "label": "qs.volume_up"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "stepId": "open_qs"
+   },
+   {
+    "type": "guide",
+    "stepId": "tap_torch"
+   },
+   {
+    "type": "guide",
+    "stepId": "tap_torch"
+   }
+  ]
+ },
+ {
+  "name": "mismatch stops guiding",
+  "recipe": "torch_on",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "wa_chats",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "wa.chat.rahul",
+      "role": "button",
+      "label": "wa.chat.rahul"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "quick_settings",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "qs.torch",
+      "role": "button",
+      "label": "qs.torch"
+     },
+     {
+      "id": "qs.silent",
+      "role": "button",
+      "label": "qs.silent"
+     },
+     {
+      "id": "qs.mobile_data",
+      "role": "button",
+      "label": "qs.mobile_data"
+     },
+     {
+      "id": "qs.aeroplane",
+      "role": "button",
+      "label": "qs.aeroplane"
+     },
+     {
+      "id": "qs.volume_up",
+      "role": "button",
+      "label": "qs.volume_up"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "stepId": "open_qs"
+   },
+   {
+    "type": "mismatch",
+    "say_includes": [
+     "मदद बटन"
+    ]
+   },
+   {
+    "type": "mismatch"
+   }
+  ]
+ },
+ {
+  "name": "mismatch when starting on wrong screen",
+  "recipe": "call_family",
+  "slots": {
+   "contact_id": "rahul",
+   "contact_name": "राहुल (बेटा)"
+  },
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "quick_settings",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "qs.torch",
+      "role": "button",
+      "label": "qs.torch"
+     },
+     {
+      "id": "qs.silent",
+      "role": "button",
+      "label": "qs.silent"
+     },
+     {
+      "id": "qs.mobile_data",
+      "role": "button",
+      "label": "qs.mobile_data"
+     },
+     {
+      "id": "qs.aeroplane",
+      "role": "button",
+      "label": "qs.aeroplane"
+     },
+     {
+      "id": "qs.volume_up",
+      "role": "button",
+      "label": "qs.volume_up"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "mismatch"
+   }
+  ]
+ },
+ {
+  "name": "blocked on sensitive",
+  "recipe": "torch_on",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "upi_home",
+    "sensitive": true,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "upi.pay",
+      "role": "button",
+      "label": "upi.pay"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "blocked",
+    "say_includes": [
+     "परिवार को बुलाइए"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "blocked beats already satisfied",
+  "recipe": "torch_on",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "upi_home",
+    "sensitive": true,
+    "state": {
+     "torch": true,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": []
+   }
+  ],
+  "expect": [
+   {
+    "type": "blocked"
+   }
+  ]
+ },
+ {
+  "name": "call family fills contact slot",
+  "recipe": "call_family",
+  "slots": {
+   "contact_id": "priya",
+   "contact_name": "प्रिया (बेटी)"
+  },
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "dialer",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "dialer.contact.rahul",
+      "role": "button",
+      "label": "dialer.contact.rahul"
+     },
+     {
+      "id": "dialer.contact.priya",
+      "role": "button",
+      "label": "dialer.contact.priya"
+     },
+     {
+      "id": "dialer.contact.sunita",
+      "role": "button",
+      "label": "dialer.contact.sunita"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "calling",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "call.end",
+      "role": "button",
+      "label": "call.end"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "stepId": "open_phone",
+    "target": "app.phone"
+   },
+   {
+    "type": "guide",
+    "stepId": "tap_contact",
+    "target": "dialer.contact.priya",
+    "say_includes": [
+     "प्रिया"
+    ]
+   },
+   {
+    "type": "done"
+   }
+  ]
+ },
+ {
+  "name": "whatsapp photo flow with sensitive send",
+  "recipe": "whatsapp_photo",
+  "slots": {
+   "contact_id": "rahul",
+   "contact_name": "राहुल (बेटा)"
+  },
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "wa_chats",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "wa.chat.rahul",
+      "role": "button",
+      "label": "wa.chat.rahul"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "wa_chat",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "wa.attach",
+      "role": "button",
+      "label": "wa.attach"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "wa_attach",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "wa.attach.gallery",
+      "role": "button",
+      "label": "wa.attach.gallery"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "wa_gallery",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "wa.photo.1",
+      "role": "button",
+      "label": "wa.photo.1"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "wa_preview",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "wa.send",
+      "role": "button",
+      "label": "wa.send"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "wa_chat",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true,
+     "wa_sent": true
+    },
+    "elements": [
+     {
+      "id": "wa.attach",
+      "role": "button",
+      "label": "wa.attach"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "target": "app.whatsapp"
+   },
+   {
+    "type": "guide",
+    "target": "wa.chat.rahul"
+   },
+   {
+    "type": "guide",
+    "target": "wa.attach"
+   },
+   {
+    "type": "guide",
+    "target": "wa.attach.gallery"
+   },
+   {
+    "type": "guide",
+    "target": "wa.photo.1"
+   },
+   {
+    "type": "guide",
+    "target": "wa.send"
+   },
+   {
+    "type": "done"
+   }
+  ]
+ },
+ {
+  "name": "sensitive action refuses without exact target",
+  "recipe": "whatsapp_photo",
+  "slots": {
+   "contact_id": "rahul",
+   "contact_name": "राहुल (बेटा)"
+  },
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "wa_preview",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "wa.cancel",
+      "role": "button",
+      "label": "wa.cancel"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "mismatch"
+   }
+  ]
+ },
+ {
+  "name": "full cab flow",
+  "recipe": "cab_book",
+  "slots": {
+   "place_id": "mandir",
+   "place_name": "मंदिर",
+   "place_address": "शिव मंदिर, गांधी रोड, डेमो नगर"
+  },
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "cab_home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.where_to",
+      "role": "button",
+      "label": "cab.where_to"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "cab_search",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.recent.mandir",
+      "role": "button",
+      "label": "cab.recent.mandir"
+     },
+     {
+      "id": "cab.recent.hospital",
+      "role": "button",
+      "label": "cab.recent.hospital"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "cab_pickup",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.pickup_confirm",
+      "role": "button",
+      "label": "cab.pickup_confirm"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "cab_vehicle",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.vehicle.auto",
+      "role": "button",
+      "label": "cab.vehicle.auto"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "cab_fare",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.fare",
+      "role": "text",
+      "label": "₹85 (मॉक किराया)"
+     },
+     {
+      "id": "cab.book",
+      "role": "button",
+      "label": "cab.book"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "cab_booked",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.driver",
+      "role": "text",
+      "label": "ड्राइवर: रमेश, गाड़ी नंबर DL1X1234, 5 मिनट में पहुँचेंगे"
+     },
+     {
+      "id": "cab.otp",
+      "role": "otp",
+      "label": "4821"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "stepId": "open_cab",
+    "target": "app.cab"
+   },
+   {
+    "type": "guide",
+    "stepId": "where_to"
+   },
+   {
+    "type": "guide",
+    "stepId": "pick_place",
+    "target": "cab.recent.mandir",
+    "say_includes": [
+     "गांधी रोड"
+    ]
+   },
+   {
+    "type": "guide",
+    "stepId": "confirm_pickup"
+   },
+   {
+    "type": "guide",
+    "stepId": "pick_auto",
+    "target": "cab.vehicle.auto"
+   },
+   {
+    "type": "guide",
+    "stepId": "book",
+    "target": "cab.book",
+    "say_includes": [
+     "₹85"
+    ]
+   },
+   {
+    "type": "guide",
+    "stepId": "otp_reminder",
+    "target": "cab.otp",
+    "pointOnly": true,
+    "final": true,
+    "say_includes": [
+     "रमेश",
+     "सिर्फ़ उसी ड्राइवर को"
+    ],
+    "say_excludes": [
+     "4821"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "point_only OTP never includes digits",
+  "recipe": "cab_book",
+  "slots": {
+   "place_id": "mandir",
+   "place_name": "मंदिर",
+   "place_address": "शिव मंदिर, गांधी रोड, डेमो नगर"
+  },
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "cab_booked",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.driver",
+      "role": "text",
+      "label": "ड्राइवर: रमेश, पाँच मिनट में पहुँचेंगे"
+     },
+     {
+      "id": "cab.otp",
+      "role": "otp",
+      "label": "4821"
+     }
+    ]
+   },
+   {
+    "app": "x",
+    "screen": "cab_booked",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.driver",
+      "role": "text",
+      "label": "ड्राइवर: रमेश"
+     },
+     {
+      "id": "cab.otp",
+      "role": "text",
+      "label": "Your OTP is 7391"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "stepId": "otp_reminder",
+    "pointOnly": true,
+    "say_no_digits": true,
+    "say_excludes": [
+     "4821"
+    ]
+   },
+   {
+    "type": "guide",
+    "stepId": "otp_reminder",
+    "pointOnly": true,
+    "say_excludes": [
+     "7391"
+    ]
+   }
+  ],
+  "index": 6
+ },
+ {
+  "name": "label never filled from otp role element",
+  "recipe": "cab_book",
+  "slots": {
+   "place_id": "mandir",
+   "place_name": "मंदिर",
+   "place_address": "शिव मंदिर, गांधी रोड, डेमो नगर"
+  },
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "cab_fare",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.fare",
+      "role": "otp",
+      "label": "9999"
+     },
+     {
+      "id": "cab.book",
+      "role": "button",
+      "label": "cab.book"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "stepId": "book",
+    "say_excludes": [
+     "9999"
+    ]
+   }
+  ],
+  "index": 5
+ },
+ {
+  "name": "english language",
+  "recipe": "torch_on",
+  "slots": {},
+  "lang": "en",
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "home",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "app.phone",
+      "role": "button",
+      "label": "app.phone"
+     },
+     {
+      "id": "app.whatsapp",
+      "role": "button",
+      "label": "app.whatsapp"
+     },
+     {
+      "id": "app.settings",
+      "role": "button",
+      "label": "app.settings"
+     },
+     {
+      "id": "app.cab",
+      "role": "button",
+      "label": "app.cab"
+     },
+     {
+      "id": "app.upi",
+      "role": "button",
+      "label": "app.upi"
+     },
+     {
+      "id": "app.camera_gallery",
+      "role": "button",
+      "label": "app.camera_gallery"
+     },
+     {
+      "id": "sys.quick_settings_handle",
+      "role": "button",
+      "label": "sys.quick_settings_handle"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "say_includes": [
+     "yellow bar"
+    ]
+   }
+  ]
+ }
+]

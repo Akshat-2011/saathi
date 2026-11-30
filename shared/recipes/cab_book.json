@@ -1,0 +1,30 @@
+{
+  "id": "cab_book", "version": "1.0.0", "app": "cab",
+  "title": {"hi": "ऑटो बुक करना", "en": "Book an auto"},
+  "slots": ["place"],
+  "confirm": {"hi": "आप {place_name} जाने के लिए ऑटो बुक करना चाहते हैं? हाँ बोलिए।", "en": "You want to book an auto to {place_name}. Say yes."},
+  "steps": [
+    {"id": "open_cab", "screen": "home", "target": "app.cab",
+     "say": {"hi": "सवारी वाले आइकन को छुइए।", "en": "Tap the Savari icon."},
+     "success": {"screen": "cab_home"}},
+    {"id": "where_to", "screen": "cab_home", "target": "cab.where_to",
+     "say": {"hi": "\"कहाँ जाना है\" वाली पट्टी को छुइए।", "en": "Tap the \"Where to\" bar."},
+     "success": {"screen": "cab_search"}},
+    {"id": "pick_place", "screen": "cab_search", "target": "cab.recent.{place_id}",
+     "say": {"hi": "{place_name} चुनिए। पता है: {place_address}।", "en": "Pick {place_name}. The address is: {place_address}."},
+     "success": {"screen": "cab_pickup"}},
+    {"id": "confirm_pickup", "screen": "cab_pickup", "target": "cab.pickup_confirm",
+     "say": {"hi": "देख लीजिए कि आप सही जगह पर हैं। ठीक हो तो इस बटन को छुइए।", "en": "Check that the pickup point is right. If it is, tap this button."},
+     "success": {"screen": "cab_vehicle"}},
+    {"id": "pick_auto", "screen": "cab_vehicle", "target": "cab.vehicle.auto",
+     "say": {"hi": "ऑटो को छुइए।", "en": "Tap Auto."},
+     "success": {"screen": "cab_fare"}},
+    {"id": "book", "screen": "cab_fare", "target": "cab.book", "sensitive_action": true,
+     "say": {"hi": "किराया है {label:cab.fare}। ठीक लगे तो बुक वाले बटन को छुइए।", "en": "The fare is {label:cab.fare}. If it looks fine, tap the Book button."},
+     "success": {"screen": "cab_booked"}},
+    {"id": "otp_reminder", "screen": "cab_booked", "target": "cab.otp", "point_only": true, "final": true,
+     "say": {"hi": "आपका ऑटो आ रहा है। {label:cab.driver}। ड्राइवर आने पर यह कोड सिर्फ़ उसी ड्राइवर को बताइए। मैं इसे नहीं पढ़ूँगा।", "en": "Your auto is coming. {label:cab.driver}. When the driver arrives, tell this code only to that driver. I will not read it out."},
+     "success": {"never": true}}
+  ],
+  "done": {"hi": "आपका ऑटो बुक हो गया।", "en": "Your auto is booked."}
+}

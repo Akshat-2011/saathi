@@ -1,0 +1,16 @@
+{
+  "id": "volume_up", "version": "1.0.0", "app": "quick_settings",
+  "title": {"hi": "आवाज़ बढ़ाना", "en": "Turn up the volume"},
+  "slots": [],
+  "confirm": {"hi": "आप फ़ोन की आवाज़ बढ़ाना चाहते हैं? हाँ बोलिए।", "en": "You want to turn up the volume. Say yes."},
+  "already": {"when": {"state_min": {"volume": 4}}, "say": {"hi": "आवाज़ पहले से काफ़ी तेज़ है।", "en": "The volume is already high."}},
+  "steps": [
+    {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",
+     "say": {"hi": "ऊपर पीली पट्टी को नीचे खींचिए या छुइए।", "en": "Pull down or tap the yellow bar at the top."},
+     "success": {"screen": "quick_settings"}},
+    {"id": "tap_volume_up", "screen": "quick_settings", "target": "qs.volume_up",
+     "say": {"hi": "आवाज़ बढ़ाने वाले बटन को छुइए। आवाज़ तेज़ होने तक छूते रहिए।", "en": "Tap the volume up button. Keep tapping until the sound is loud."},
+     "success": {"state_min": {"volume": 4}}}
+  ],
+  "done": {"hi": "आवाज़ तेज़ हो गई।", "en": "The volume is up."}
+}

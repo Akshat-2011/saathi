@@ -1,0 +1,15 @@
+{
+  "id": "call_family", "version": "1.0.0", "app": "phone",
+  "title": {"hi": "परिवार को फ़ोन करना", "en": "Call a family member"},
+  "slots": ["contact"],
+  "confirm": {"hi": "आप {contact_name} को फ़ोन करना चाहते हैं? हाँ बोलिए।", "en": "You want to call {contact_name}. Say yes."},
+  "steps": [
+    {"id": "open_phone", "screen": "home", "target": "app.phone",
+     "say": {"hi": "फ़ोन वाले आइकन को छुइए।", "en": "Tap the phone icon."},
+     "success": {"screen": "dialer"}},
+    {"id": "tap_contact", "screen": "dialer", "target": "dialer.contact.{contact_id}",
+     "say": {"hi": "{contact_name} के नाम को छुइए।", "en": "Tap the name {contact_name}."},
+     "success": {"screen": "calling"}}
+  ],
+  "done": {"hi": "फ़ोन लग रहा है। बात होने के बाद लाल बटन छुइए।", "en": "The call is connecting. Tap the red button when you finish."}
+}

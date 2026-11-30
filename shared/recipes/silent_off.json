@@ -1,0 +1,16 @@
+{
+  "id": "silent_off", "version": "1.0.0", "app": "quick_settings",
+  "title": {"hi": "साइलेंट बंद करना", "en": "Turn off silent mode"},
+  "slots": [],
+  "confirm": {"hi": "आप फ़ोन की घंटी चालू करना चाहते हैं? हाँ बोलिए।", "en": "You want the phone to ring again. Say yes."},
+  "already": {"when": {"state": {"silent": false}}, "say": {"hi": "साइलेंट पहले से बंद है। फ़ोन की घंटी चालू है।", "en": "Silent mode is already off. The ringer is on."}},
+  "steps": [
+    {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",
+     "say": {"hi": "ऊपर पीली पट्टी को नीचे खींचिए या छुइए।", "en": "Pull down or tap the yellow bar at the top."},
+     "success": {"screen": "quick_settings"}},
+    {"id": "tap_silent", "screen": "quick_settings", "target": "qs.silent",
+     "say": {"hi": "साइलेंट वाले बटन को छुइए।", "en": "Tap the silent button."},
+     "success": {"state": {"silent": false}}}
+  ],
+  "done": {"hi": "साइलेंट बंद हो गया। अब फ़ोन की घंटी बजेगी।", "en": "Silent mode is off. The phone will ring now."}
+}

@@ -1,0 +1,16 @@
+{
+  "id": "aeroplane_off", "version": "1.0.0", "app": "quick_settings",
+  "title": {"hi": "एयरोप्लेन मोड बंद करना", "en": "Turn off aeroplane mode"},
+  "slots": [],
+  "confirm": {"hi": "आप एयरोप्लेन मोड बंद करना चाहते हैं? हाँ बोलिए।", "en": "You want to turn off aeroplane mode. Say yes."},
+  "already": {"when": {"state": {"aeroplane": false}}, "say": {"hi": "एयरोप्लेन मोड पहले से बंद है।", "en": "Aeroplane mode is already off."}},
+  "steps": [
+    {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",
+     "say": {"hi": "ऊपर पीली पट्टी को नीचे खींचिए या छुइए।", "en": "Pull down or tap the yellow bar at the top."},
+     "success": {"screen": "quick_settings"}},
+    {"id": "tap_aeroplane", "screen": "quick_settings", "target": "qs.aeroplane",
+     "say": {"hi": "हवाई जहाज़ वाले बटन को छुइए।", "en": "Tap the aeroplane button."},
+     "success": {"state": {"aeroplane": false}}}
+  ],
+  "done": {"hi": "एयरोप्लेन मोड बंद हो गया। नेटवर्क आने में थोड़ा समय लग सकता है।", "en": "Aeroplane mode is off. The network may take a moment to return."}
+}

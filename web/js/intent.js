@@ -1,0 +1,89 @@
+// Keyword intent detection. Pure, no DOM. Mirrored in Python (backend) and pinned by
+// shared/test-cases/intents.json, so keep the algorithm simple and deterministic.
+
+/** Lowercase, strip nukta and punctuation, collapse spaces, hां->हाँ, drop filler words. */
+export function normalize(text, fillers = []) {
+  let s = String(text ?? "").normalize("NFD").replace(/़/g, "").normalize("NFC").toLowerCase();
+  s = s.replace(/[​-‍]/g, "").replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ");
+  const drop = new Set(fillers.map(baseWord));
+  return s.split(/\s+/).filter(Boolean).map((w) => (w === "हां" ? "हाँ" : w)).filter((w) => !drop.has(baseWord(w))).join(" ");
+}
+
+const baseWord = (w) => normalize1(w);
+function normalize1(w) {
+  return String(w).normalize("NFD").replace(/़/g, "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+}
+
+/** Matching form: ignore chandrabindu/anusvara and chandra-vowel (ऑ/ॉ) spelling differences. */
+function fold(s) {
+  return s.replace(/ँ/g, "ं").replace(/ॉ/g, "ा").replace(/ऑ/g, "आ");
+}
+const norm = (s, fillers) => fold(normalize(s, fillers));
+
+const esc = (s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+/** Phrase regex on token boundaries; a trailing/inner "*" matches any word suffix. */
+function phraseRe(phrase) {
+  return new RegExp(`(?:^|\\s)${esc(phrase).replace(/\*/g, "\\S*")}(?=\\s|$)`, "u");
+}
+const hasPhrase = (text, phrase) => phraseRe(phrase).test(text);
+
+function findAlias(text, entries, idKey) {
+  let best = null;
+  for (const e of entries ?? []) {
+    for (const a of e.aliases ?? []) {
+      const alias = norm(a);
+      if (alias && hasPhrase(text, alias) && (!best || alias.length > best.len)) best = { e, len: alias.length };
+    }
+  }
+  return best ? best.e : null;
+}
+
+function contactSlots(c) { return c ? { contact_id: c.id, contact_name: c.name } : {}; }
+function placeSlots(p) { return p ? { place_id: p.id, place_name: p.name, place_address: p.address } : {}; }
+
+export function detectIntent(text, family, intents) {
+  const t = norm(text, intents.fillers);
+  const none = { intent: null, slots: {}, confidence: 0, missing: [] };
+  if (!t) return none;
+  const contact = findAlias(t, family?.contacts);
+  const place = findAlias(t, family?.places);
+  const found = { contact: !!contact, place: !!place };
+
+  let best = null;
+  for (const it of intents.intents) {
+    // Spelling variants that normalize to the same phrase (फोन / फ़ोन) count once (max weight).
+    const kws = new Map();
+    for (const [kw, w] of Object.entries(it.keywords)) {
+      const k = norm(kw);
+      kws.set(k, Math.max(kws.get(k) ?? 0, w));
+    }
+    let score = 0;
+    for (const [k, w] of kws) if (hasPhrase(t, k)) score += w;
+    if (score > 0) for (const [slot, bonus] of Object.entries(it.slot_bonus ?? {})) if (found[slot]) score += bonus;
+    if (score >= intents.threshold && (!best || score > best.score)) best = { it, score };
+  }
+  if (!best) return none;
+
+  const { it, score } = best;
+  let slots = {};
+  const req = it.requires ?? [];
+  if (req.includes("contact")) slots = { ...slots, ...contactSlots(contact) };
+  if (req.includes("place")) slots = { ...slots, ...placeSlots(place) };
+  if (it.slots_from === "helper") {
+    slots = contactSlots((family?.contacts ?? []).find((c) => c.id === family.helper_contact_id));
+  }
+  const missing = req.filter((r) => !found[r]);
+  return { intent: it.id, slots, confidence: Math.min(1, score / 6), missing };
+}
+
+const YES = ["हाँ", "हां", "हा", "haan", "han", "ha", "haa", "ji", "जी", "yes", "yeah", "yep", "ok", "okay", "ठीक", "theek", "thik", "सही", "sahi"];
+const NO = ["नहीं", "नही", "nahi", "nahin", "na", "ना", "no", "nope", "mat", "मत"];
+const yesSet = new Set(YES.map((w) => norm(w)));
+const noSet = new Set(NO.map((w) => norm(w)));
+const tokens = (s) => norm(s).split(" ").filter(Boolean);
+
+export function isNo(text) { return tokens(text).some((w) => noSet.has(w)); }
+export function isYes(text) {
+  const tk = tokens(text);
+  return tk.some((w) => yesSet.has(w)) && !tk.some((w) => noSet.has(w));
+}

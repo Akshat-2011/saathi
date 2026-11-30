@@ -1,0 +1,12 @@
+{
+  "recipes": [
+    {"id": "call_family", "file": "call_family.json"},
+    {"id": "whatsapp_photo", "file": "whatsapp_photo.json"},
+    {"id": "volume_up", "file": "volume_up.json"},
+    {"id": "silent_off", "file": "silent_off.json"},
+    {"id": "mobile_data_on", "file": "mobile_data_on.json"},
+    {"id": "aeroplane_off", "file": "aeroplane_off.json"},
+    {"id": "torch_on", "file": "torch_on.json"},
+    {"id": "cab_book", "file": "cab_book.json"}
+  ]
+}
