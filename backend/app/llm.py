@@ -48,12 +48,28 @@ def _tool(family: dict, intents: dict) -> dict:
     }
 
 
+def _meaning(it: dict) -> str:
+    """One line on what an intent means: its `about`, else its recipe's English title."""
+    if it.get("about"):
+        return it["about"]
+    if it.get("recipe"):
+        try:
+            return config.recipe(it["recipe"])["title"]["en"]
+        except Exception:  # noqa: BLE001 - a missing title only makes the prompt shorter
+            pass
+    return it["id"].replace("_", " ")
+
+
 def classify(text: str, family: dict, intents: dict) -> dict | None:
     try:
         contacts = "; ".join(f'{c["id"]} = {c["name"]}' for c in family.get("contacts", []))
         places = "; ".join(f'{p["id"]} = {p["name"]}' for p in family.get("places", []))
+        meanings = "; ".join(f'{i["id"]} = {_meaning(i)}' for i in intents["intents"])
         system = (
             "You map one short utterance from an elderly Hindi/Hinglish speaker to a known intent id. "
+            "If they describe a problem (something not working), pick the matching complaint intent, "
+            "not a fix: the app checks the phone itself to find the cause. "
+            f"Intents: {meanings}. "
             f"Call the {TOOL_NAME} tool exactly once. Use intent null when nothing clearly fits. "
             "Set contact_id / place_id only if the speaker named that person or place, else null. "
             f"Contacts: {contacts}. Places: {places}. Never invent ids."

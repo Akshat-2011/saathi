@@ -40,6 +40,8 @@ Tap the mic and say (or type in the panel):
 | "राहुल को फ़ोन लगाओ" | "हाँ". The ring goes to the Phone app, then to Rahul's name. |
 | "torch jala do" | "haan". One tap in quick settings. |
 | "mandir jaana hai" | "हाँ". Cab flow: fare is read out, you decide, OTP step. |
+| "awaaz nahi aa rahi" | A complaint, not a command. Saathi checks the phone: it is on silent, so it says so and offers the fix. After that fix it checks again: the volume is low too, so it offers that next. |
+| "call nahi lag rahi" | Saathi checks for aeroplane mode. On the demo phone it is off, so Saathi says the settings are fine and the network may be weak. |
 | "kal ka alarm band kardo" | "हाँ". The ring goes to the घड़ी (Clock) app, then to the 5:00 AM alarm switch. Ask again and you get "पहले से" (already done) with no ring. |
 | (tap the पेमेंट app yourself) | A payment screen: Saathi says it cannot help here and stays off. |
 | "मदद" | Calls the family helper (demo) and logs a help message. |

@@ -9,12 +9,15 @@
 //  4. TIE-BREAK: on equal score prefer the intent whose required slots are all found (or that
 //     requires none). If still tied, the earlier intent in the file wins.
 
-/** Lowercase, strip nukta and punctuation, collapse spaces, hां->हाँ, drop filler words. */
+/** Spellings of "not" that speech engines and people use; one form each per script. */
+const NEG = { nahin: "nahi", nhi: "nahi", nahee: "nahi", nai: "nahi", "नही": "नहीं" };
+
+/** Lowercase, strip nukta and punctuation, collapse spaces, hां->हाँ, one spelling of नहीं, drop filler words. */
 export function normalize(text, fillers = []) {
   let s = String(text ?? "").normalize("NFD").replace(/़/g, "").normalize("NFC").toLowerCase();
   s = s.replace(/[​-‍]/g, "").replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ");
   const drop = new Set(fillers.map(baseWord));
-  return s.split(/\s+/).filter(Boolean).map((w) => (w === "हां" ? "हाँ" : w)).filter((w) => !drop.has(baseWord(w))).join(" ");
+  return s.split(/\s+/).filter(Boolean).map((w) => (w === "हां" ? "हाँ" : NEG[w] ?? w)).filter((w) => !drop.has(baseWord(w))).join(" ");
 }
 
 const baseWord = (w) => normalize1(w);

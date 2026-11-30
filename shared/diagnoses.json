@@ -1,0 +1,29 @@
+{
+  "_about": "Complaint → possible causes, checked in order against the phone's own settings (state). A cause counts only if the phone really is in that state; its fix is an existing recipe. Claude never adds causes or fixes: at most it maps messy words to one of these symptom intents.",
+  "offer": {"hi": "ठीक करना सिखाऊँ? हाँ बोलिए।", "en": "Shall I show you how to fix it? Say yes.", "hl": "Theek karna sikhaun? Haan boliye."},
+  "next": {"hi": "एक और बात।", "en": "One more thing.", "hl": "Ek aur baat."},
+  "causes": {
+    "aeroplane_on": {"when": {"state": {"aeroplane": true}}, "recipe": "aeroplane_off",
+      "explain": {"hi": "फ़ोन एयरोप्लेन मोड पर है। इसमें कॉल और इंटरनेट दोनों बंद रहते हैं।", "en": "The phone is in aeroplane mode. Calls and internet are both off in it.", "hl": "Phone aeroplane mode par hai. Ismein call aur internet dono band rehte hain."}},
+    "data_off": {"when": {"state": {"mobile_data": false, "aeroplane": false}}, "recipe": "mobile_data_on",
+      "explain": {"hi": "मोबाइल डेटा बंद है, इसलिए इंटरनेट नहीं चल रहा।", "en": "Mobile data is off, so the internet is not working.", "hl": "Mobile data band hai, isliye internet nahin chal raha."}},
+    "silent_on": {"when": {"state": {"silent": true}}, "recipe": "silent_off",
+      "explain": {"hi": "फ़ोन साइलेंट पर है, इसलिए घंटी नहीं बजती।", "en": "The phone is on silent, so it does not ring.", "hl": "Phone silent par hai, isliye ghanti nahin bajti."}},
+    "volume_low": {"when": {"state_max": {"volume": 2}}, "recipe": "volume_up",
+      "explain": {"hi": "फ़ोन की आवाज़ बहुत कम है।", "en": "The phone's volume is very low.", "hl": "Phone ki awaaz bahut kam hai."}},
+    "alarm_on": {"when": {"state": {"alarm": true}}, "recipe": "alarm_off",
+      "explain": {"hi": "रोज़ सुबह 5 बजे का अलार्म लगा है। वही बजता है।", "en": "An alarm is set for 5 AM every day. That is what rings.", "hl": "Roz subah 5 baje ka alarm laga hai. Wahi bajta hai."}}
+  },
+  "symptoms": {
+    "call_fail": {"causes": ["aeroplane_on"],
+      "none": {"hi": "फ़ोन की सेटिंग ठीक है। शायद यहाँ नेटवर्क कमज़ोर है। थोड़ी देर बाद, या खुली जगह से फिर कोशिश कीजिए।", "en": "The phone's settings are fine. The network may be weak here. Try again in a while, or from an open spot.", "hl": "Phone ki setting theek hai. Shayad yahan network kamzor hai. Thodi der baad, ya khuli jagah se phir koshish kijiye."}},
+    "no_ring": {"causes": ["aeroplane_on", "silent_on", "volume_low"],
+      "none": {"hi": "फ़ोन की घंटी की सेटिंग ठीक है। मदद चाहिए तो मदद बोलिए।", "en": "The ringer settings are fine. Say help if you need family.", "hl": "Phone ki ghanti ki setting theek hai. Madad chahiye to madad boliye."}},
+    "no_sound": {"causes": ["silent_on", "volume_low"],
+      "none": {"hi": "फ़ोन की आवाज़ की सेटिंग ठीक है। मदद चाहिए तो मदद बोलिए।", "en": "The sound settings are fine. Say help if you need family.", "hl": "Phone ki awaaz ki setting theek hai. Madad chahiye to madad boliye."}},
+    "no_internet": {"causes": ["aeroplane_on", "data_off"],
+      "none": {"hi": "इंटरनेट की सेटिंग ठीक है। शायद नेटवर्क कमज़ोर है। थोड़ी देर बाद फिर कोशिश कीजिए।", "en": "The internet settings are fine. The network may be weak. Try again in a while.", "hl": "Internet ki setting theek hai. Shayad network kamzor hai. Thodi der baad phir koshish kijiye."}},
+    "early_alarm": {"causes": ["alarm_on"],
+      "none": {"hi": "फ़ोन में कोई अलार्म चालू नहीं है।", "en": "No alarm is on in the phone.", "hl": "Phone mein koi alarm chalu nahin hai."}}
+  }
+}

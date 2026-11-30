@@ -192,3 +192,15 @@ def test_api_tts_502_on_malformed_response(client, monkeypatch):
     monkeypatch.setenv("SARVAM_API_KEY", "sk")
     _patch_httpx(monkeypatch, lambda req: httpx.Response(200, json={"audios": []}))
     assert client.post("/api/tts", json={"text": "a", "lang": "hi"}).status_code == 502
+
+
+def test_llm_sees_what_each_intent_means(monkeypatch):
+    from app import config
+    fc, calls = _fake_client({"intent": "no_sound", "contact_id": None, "place_id": None})
+    monkeypatch.setattr(llm, "_client", lambda: fc)
+    out = llm.classify("phone bilkul chup hai", config.family(), config.intents())
+    assert out["intent"] == "no_sound" and out["slots"] == {}
+    system = calls["system"]
+    assert "no_sound = Complaint: no sound" in system  # a complaint intent's `about`
+    assert "torch_on = Turn on torch" in system  # a fix intent's recipe title
+    assert "complaint intent, not a fix" in system

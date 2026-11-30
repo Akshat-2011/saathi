@@ -108,6 +108,34 @@ export async function run(ctl) {
     await until(() => !S.session && S.mode === "idle" && ctl.stamped(), "alarm done");
     check(ctl.phone.state.alarm === false, "alarm is off");
 
+    // 3c. Complaint: "awaaz nahi aa rahi" → the phone is on silent (offer that fix) → after it,
+    //     the volume is still low (offer that too). Causes come from the phone, not a guess.
+    step("diagnose");
+    ctl.resetDemo();
+    await ctl.onHeard("awaaz nahi aa rahi", "typed");
+    await until(() => S.mode === "confirm", "complaint offer");
+    check(S.understood?.intent === "no_sound", `complaint intent was ${S.understood?.intent}`);
+    check(S.pending?.recipe.id === "silent_off" && S.understood?.cause === "silent_on", `first cause ${S.understood?.cause}`);
+    check(/साइलेंट/.test(S.lastLine?.say ?? ""), `explains silent: ${S.lastLine?.say}`);
+    ctl.onHeard("हाँ", "typed");
+    await guidedTo("sys.quick_settings_handle");
+    userTap("sys.quick_settings_handle");
+    await guidedTo("qs.silent");
+    userTap("qs.silent");
+    await until(() => S.mode === "confirm" && S.pending?.recipe.id === "volume_up", "second cause offered");
+    check(/एक और बात/.test(S.lastLine?.say ?? ""), `second offer line: ${S.lastLine?.say}`);
+    ctl.onHeard("हाँ", "typed");
+    await until(() => ctl.overlay.visible, "ring for the volume fix");
+    if (ctl.overlay.target === "nav.home") { userTap("nav.home"); await guidedTo("sys.quick_settings_handle"); }
+    if (ctl.overlay.target === "sys.quick_settings_handle") { userTap("sys.quick_settings_handle"); }
+    await guidedTo("qs.volume_up");
+    for (let i = 0; i < 3; i++) userTap("qs.volume_up");
+    await until(() => !S.session && S.mode === "idle" && ctl.phone.state.volume >= 4, "volume fixed");
+    check(ctl.phone.state.silent === false, "silent is off");
+    await ctl.onHeard("call nahi lag rahi", "typed");
+    await until(() => S.understood?.intent === "call_fail" && S.understood?.cause === "none" && /नेटवर्क/.test(S.lastLine?.say ?? ""), "no cause found: says so");
+    check(!ctl.overlay.visible && S.mode === "idle", "nothing to fix, no ring");
+
     // 4. Cab: place from speech, seven steps, the code is never spoken.
     step("cab");
     ctl.resetDemo();

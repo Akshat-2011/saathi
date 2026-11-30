@@ -2,6 +2,7 @@
 // Saathi reads the phone (screen.js), decides (engine.js), points (guide-overlay.js) and speaks
 // (speech.js). The user's finger does every tap.
 import { detectIntent, isYes, isNo } from "./intent.js";
+import { findCauses } from "./diagnose.js";
 import { createSession, nextAction } from "./engine.js";
 import { fill, pick, slotsFor, spokenLang } from "./i18n.js";
 import { redactText } from "./redact.js";
@@ -376,12 +377,49 @@ function handleIntent(res) {
   if (id === "help") return runHelp();
   if (id === "reminders") return tellReminders();
   const def = intentDef(id);
+  if (def?.diagnose) return diagnose(def.diagnose);
   const recipe = S.recipes[def?.recipe];
   if (!recipe) { notUnderstood(); return; }
   quietStop();
   S.pending = { intent: id, recipe, slots: enrichSlots(res.slots ?? {}), missing: [...(res.missing ?? [])] };
   if (S.pending.missing.length) return askPick(false);
   return askConfirm();
+}
+
+/* ---------- complaints: find the cause on the phone, then offer its fix ---------- */
+
+/** Three-language line built from catalogue parts (each {hi, en, hl}). */
+const joinLine = (...parts) => line((l) => parts.map((p) => pick(p, l)).join(" "));
+
+/**
+ * A complaint ("awaaz nahi aa rahi"): check the phone's settings for this symptom's causes, in
+ * order. A cause counts only if the phone really is in that state. Offer the first one's fix; after
+ * that fix, `afterFix` checks again and offers the next. `again` marks that follow-up check.
+ */
+async function diagnose(symptomId, again = false) {
+  const cat = S.diagnoses;
+  quietStop();
+  const causes = findCauses(symptomId, phone.state, cat);
+  if (S.understood) { S.understood.cause = causes[0]?.id ?? "none"; renderUnderstood(); }
+  if (!causes.length) {
+    if (again) return; // the last fix was the whole problem; its done line has been said
+    S.sticky = true;
+    await say(joinLine(cat.symptoms[symptomId].none));
+    return;
+  }
+  const cause = causes[0];
+  const recipe = S.recipes[cause.recipe];
+  const intent = S.intents.intents.find((i) => i.recipe === cause.recipe)?.id ?? cause.recipe;
+  S.diagSymptom = symptomId;
+  S.pending = { intent, recipe, slots: {}, missing: [] };
+  return askConfirm(again ? joinLine(cat.next, cause.explain, cat.offer) : joinLine(cause.explain, cat.offer));
+}
+
+/** After a fix that came from a complaint, look for a second cause of the same complaint. */
+function afterFix() {
+  const sym = S.diagSymptom;
+  S.diagSymptom = null;
+  if (sym && S.mode === "idle" && !S.session && !S.reminder) return diagnose(sym, true);
 }
 
 async function notUnderstood() {
@@ -426,10 +464,10 @@ function pickEntry(entry) {
   return askConfirm();
 }
 
-async function askConfirm() {
+async function askConfirm(question) {
   S.mode = "confirm";
   showTray("yesno");
-  const ok = await say(recipeLine(S.pending.recipe.confirm, S.pending.slots));
+  const ok = await say(question ?? recipeLine(S.pending.recipe.confirm, S.pending.slots));
   if (ok && S.mode === "confirm") autoListen();
 }
 
@@ -442,6 +480,7 @@ function confirmed() {
 async function declined() {
   stopEars();
   S.pending = null;
+  S.diagSymptom = null;
   S.mode = "idle";
   showTray("tasks");
   await say(tl("confirmNo"));
@@ -523,7 +562,8 @@ async function finish(sess, line) {
   renderMarks({ total: sess.recipe.steps.length, done: sess.recipe.steps.length });
   endSession();
   showStamp();
-  await say(line);
+  const ok = await say(line);
+  if (ok) await afterFix();
 }
 
 function endSession() {
@@ -544,6 +584,7 @@ function quietStop() {
   hideTray();
   helpAttention(false);
   S.pending = null;
+  S.diagSymptom = null;
   S.start = null;
   S.beforeReminder = null;
   S.holdReminders = false;
@@ -876,12 +917,15 @@ function renderUnderstood() {
     row(t("slots"), slotText),
     row(t("source"), src),
     row(t("confidence"), typeof u.confidence === "number" ? u.confidence.toFixed(2) : "—", true),
+    ...(u.cause ? [row(t("cause"), u.cause, true)] : []),
     ...(a ? [row(t("engine"), `${a.type}${a.target ? ` → ${a.target}` : ""}`, true)] : []));
 }
 
+/** The Services list is for judges and developers: always English, whatever the UI language. */
 function renderProviders() {
   const dl = $("p-providers");
   const c = S.caps ?? {};
+  const t = (k) => STR.en[k];
   const keyNote = (has) => (has ? "" : ` (${t("keyNotSet")})`);
   const sttName = c.stt === "sarvam" ? "Sarvam" : c.stt === "web" ? "Chrome Web Speech" : t("sttTyped");
   const ttsName = c.tts === "sarvam" ? "Sarvam" : c.tts === "web" ? `Web Speech${c.hindiVoice ? " hi-IN" : ""}` : t("ttsCaptions");
@@ -1055,6 +1099,7 @@ async function boot() {
   const [intents, demoFamily, index] = await Promise.all([
     loadShared("intents.json"), loadShared("demo-family.json"), loadShared("recipes/index.json"),
   ]);
+  S.diagnoses = await loadShared("diagnoses.json");
   const recipes = await Promise.all(index.recipes.map((r) => loadShared(`recipes/${r.file}`)));
   recipes.forEach((r) => { S.recipes[r.id] = r; });
   S.order = index.recipes.map((r) => r.id);

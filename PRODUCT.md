@@ -36,6 +36,7 @@ Saathi is a voice-first phone helper. The user says what they need ("मंद�
 ## Capabilities and Constraints
 
 - v1 tasks: call a family member; send a photo on WhatsApp; fix volume, silent mode, mobile data, aeroplane mode; torch; turn off tomorrow's alarm (added 2026-11-30); guided auto booking; "call for help" (Madad); medicine reminders ("ले ली" / "बाद में").
+- Complaints, not only commands: elderly users say "call nahi lag rahi" or "awaaz nahi aa rahi", not "aeroplane mode band karo". Saathi maps a complaint to a symptom, checks the phone's settings for that symptom's known causes (shared/diagnoses.json), and offers the fix for a cause that is really present, one at a time. Claude may only map words to a symptom; it never invents a cause or a fix. Added 2026-11-30.
 - Always visible: **रुको** (stop), **फिर से** (repeat), **मदद** (call family).
 - Out of scope: auto-booking, payments, UPI, reading or entering OTPs/PINs, bank apps, iOS, Play Store.
 - Never declare a message, link or caller "safe". Never advise on medicines or doses.

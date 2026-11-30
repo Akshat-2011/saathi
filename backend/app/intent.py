@@ -15,6 +15,10 @@ def _normalize1(w: str) -> str:
     return "".join(ch for ch in s if unicodedata.category(ch)[0] in "LMN")
 
 
+# Spellings of "not" that speech engines and people use; one form each per script.
+_NEG = {"nahin": "nahi", "nhi": "nahi", "nahee": "nahi", "nai": "nahi", "नही": "नहीं"}
+
+
 def normalize(text, fillers=()) -> str:
     s = _strip_nukta("" if text is None else str(text)).lower()
     s = _ZW.sub("", s)
@@ -24,6 +28,7 @@ def normalize(text, fillers=()) -> str:
     for w in s.split():
         if w == "हां":
             w = "हाँ"
+        w = _NEG.get(w, w)
         if _normalize1(w) not in drop:
             out.append(w)
     return " ".join(out)

@@ -36,3 +36,7 @@ def intents() -> dict:
 
 def family() -> dict:
     return _load(str(root() / "shared" / "demo-family.json"))
+
+
+def recipe(recipe_id: str) -> dict:
+    return _load(str(root() / "shared" / "recipes" / f"{recipe_id}.json"))
