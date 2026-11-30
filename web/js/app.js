@@ -1,7 +1,7 @@
-// Orchestrator: mic → listen → understand → confirm (हाँ / नहीं) → guide one step at a time.
+// Orchestrator: mic → listen → understand → announce → do it, or guide one step at a time.
 // Saathi reads the phone (screen.js), decides (engine.js), points (guide-overlay.js) and speaks
 // (speech.js). The user's finger does every tap.
-import { detectIntent, isYes, isNo } from "./intent.js";
+import { detectIntent, isNo } from "./intent.js";
 import { findCauses } from "./diagnose.js";
 import { createSession, nextAction } from "./engine.js";
 import { fill, pick, slotsFor, spokenLang } from "./i18n.js";
@@ -34,9 +34,9 @@ const S = {
   order: [],
   info: null,
   caps: null,
-  mode: "idle", // idle | confirm | pick | prestep | guiding | reminder
-  pending: null, // { intent, recipe, slots, missing[] } while asking
-  start: null, // { recipe, slots } between हाँ and the first step
+  mode: "idle", // idle | pick | announce | prestep | guiding | reminder
+  pending: null, // { intent, recipe, slots, missing[] } while asking for a name/place or announcing
+  start: null, // { recipe, slots } between the announcement and the first step
   session: null,
   lastAction: null,
   lastStepId: null,
@@ -173,7 +173,7 @@ function relayout() {
 /** A tap anywhere outside the card: dismiss a finished or stopped card, or an open picker. */
 function onOutsidePointer(e) {
   if (!ui?.open || $("card").contains(e.target) || $("bubble").contains(e.target) || $("reminder").contains(e.target)) return;
-  const picker = !$("tray").hidden && $("tray").dataset.kind !== "yesno";
+  const picker = !$("tray").hidden;
   if (picker && (S.mode === "pick" || S.mode === "idle")) {
     quietStop();
     ui.hide();
@@ -250,7 +250,7 @@ function setMic(on) {
   if (on && !asking()) setCaption(t("listening"));
 }
 
-const asking = () => ["confirm", "pick", "reminder"].includes(S.mode);
+const asking = () => ["pick", "reminder"].includes(S.mode);
 
 /** The user answered by touch: drop any listening still running for that question. */
 function stopEars() {
@@ -289,9 +289,8 @@ async function listenOnce() {
   return text ?? "";
 }
 
-/** After a question, open the mic by itself (nobody should need to tap to answer). If the
- *  turn ends with silence, ask once more and listen again before resting on the buttons. */
-async function autoListen(tries = 2) {
+/** After a question (which name, which place, a reminder), open the mic by itself. */
+async function autoListen() {
   if (S.selftest || S.micBlocked || !speech.canListen()) return;
   const mode = S.mode;
   // Let the speaker's last syllable die away so the mic does not hear Saathi's own voice.
@@ -300,12 +299,7 @@ async function autoListen(tries = 2) {
   const text = await listenOnce();
   if (text === null || S.mode !== mode) return;
   if (!text) {
-    if (tries > 1 && mode === "confirm") {
-      const ok = await say(tl("askYesNo"), { log: false });
-      if (ok && S.mode === mode) return autoListen(tries - 1);
-      return;
-    }
-    setCaption(mode === "reminder" ? t("medSay", medSlots(S.reminder)) : t("askYesNo"));
+    if (mode === "reminder") setCaption(t("medSay", medSlots(S.reminder)));
     return;
   }
   onHeard(text, "voice");
@@ -347,7 +341,6 @@ async function onHeard(raw, via = "voice") {
   if (quick.intent === "help") return runHelp();
   if (S.mode === "reminder") return reminderVoice(text);
   if (!text) {
-    if (S.mode === "confirm") { const ok = await say(tl("askYesNo")); if (ok && S.mode === "confirm") autoListen(1); return; }
     if (S.mode === "pick") return askPick(true);
     // A ring is live: never cover it with the task tray, just say the step again.
     if ((S.mode === "guiding" || S.mode === "prestep") && S.lastLine) return say(S.lastLine, { log: false });
@@ -355,13 +348,9 @@ async function onHeard(raw, via = "voice") {
     return showTray("tasks");
   }
 
-  if (S.mode === "confirm") {
-    if (isYes(text)) return confirmed();
-    // "internet nahi chal raha" while another question is open is a new request, not a "no".
-    const other = quick.intent && quick.intent !== S.pending?.intent;
-    if (isNo(text) && !other) return declined();
-    if (!quick.intent || quick.intent === S.pending?.intent) { await say(tl("askYesNo")); return autoListen(); }
-  }
+  // "नहीं" while Saathi is saying what it is about to do cancels it, like रुको. A sentence that
+  // is a different request ("internet nahi chal raha") starts that request instead.
+  if (S.mode === "announce" && isNo(text) && (!quick.intent || quick.intent === S.pending?.intent)) return stopAll();
   if (S.mode === "pick") {
     const kind = S.pending.missing[0];
     const entry = matchEntry(text, kind === "contact" ? S.family.contacts : S.family.places);
@@ -386,7 +375,7 @@ function handleIntent(res) {
   quietStop();
   S.pending = { intent: id, recipe, slots: enrichSlots(res.slots ?? {}), missing: [...(res.missing ?? [])] };
   if (S.pending.missing.length) return askPick(false);
-  return askConfirm();
+  return announce();
 }
 
 /* ---------- complaints: find the cause on the phone, then offer its fix ---------- */
@@ -415,8 +404,8 @@ async function diagnose(symptomId, again = false) {
   const intent = S.intents.intents.find((i) => i.recipe === cause.recipe)?.id ?? cause.recipe;
   S.diagSymptom = symptomId;
   S.pending = { intent, recipe, slots: {}, missing: [] };
-  const offer = recipe.mode === "do" ? cat.offer_do : cat.offer;
-  return askConfirm(again ? joinLine(cat.next, cause.explain, offer) : joinLine(cause.explain, offer));
+  const act = recipe.mode === "do" ? cat.act_do : cat.act_guide;
+  return announce(again ? joinLine(cat.next, cause.explain, act) : joinLine(cause.explain, act));
 }
 
 /** After a fix that came from a complaint, look for a second cause of the same complaint. */
@@ -439,7 +428,7 @@ function showPhone() {
   $("device").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
 
-/** A task button: same ask-and-confirm path as speech. */
+/** A task button: same path as speech. */
 function chooseTask(intentId) {
   const def = intentDef(intentId);
   const res = { intent: intentId, slots: {}, confidence: 1, missing: [...(def?.requires ?? [])], source: "button" };
@@ -465,23 +454,26 @@ function pickEntry(entry) {
   Object.assign(S.pending.slots, kind === "contact" ? contactSlots(entry) : placeSlots(entry));
   if (S.understood) { S.understood.slots = { ...S.pending.slots }; S.understood.missing = [...S.pending.missing]; renderUnderstood(); }
   if (S.pending.missing.length) return askPick(false);
-  return askConfirm();
+  return announce();
 }
 
-async function askConfirm(question) {
-  S.mode = "confirm";
-  showTray("yesno");
-  const ok = await say(question ?? recipeLine(S.pending.recipe.confirm, S.pending.slots));
-  if (ok && S.mode === "confirm") autoListen();
-}
-
-function confirmed() {
+/**
+ * No yes/no question: say what is about to happen ("राहुल बेटा को फ़ोन लगा रहा हूँ।"), then
+ * do it. रुको or "नहीं" while the line is spoken cancels it; a reminder that cuts in resumes it
+ * afterwards. "Already done" and money screens skip the announcement and say so directly.
+ */
+async function announce(lineObj) {
+  const mine = S.pending;
   stopEars();
   hideTray();
-  startTask();
+  const trial = nextAction(createSession(mine.recipe, mine.slots, S.lang), snap());
+  if (trial.type === "done" || trial.type === "blocked") return startTask();
+  S.mode = "announce";
+  await say(lineObj ?? recipeLine(mine.recipe.announce, mine.slots));
+  if (S.pending === mine && S.mode === "announce") startTask();
 }
 
-/** After हाँ: a "do" task Saathi carries out itself; anything else is guided step by step. */
+/** A "do" task Saathi carries out itself; anything else is guided step by step. */
 function startTask() {
   if (S.pending?.recipe?.mode === "do") return doTask();
   beginGuide();
@@ -527,15 +519,6 @@ async function doTask() {
   showStamp();
   const ok = await say(recipeLine(recipe.done, slots));
   if (ok) await afterFix();
-}
-
-async function declined() {
-  stopEars();
-  S.pending = null;
-  S.diagSymptom = null;
-  S.mode = "idle";
-  showTray("tasks");
-  await say(tl("confirmNo"));
 }
 
 /* ---------- guiding ---------- */
@@ -659,7 +642,7 @@ async function repeat() {
   if (overlay.visible) overlay.restamp();
   const mode = S.mode;
   const ok = await say(S.lastLine, { log: false });
-  if (ok && (mode === "confirm" || mode === "pick" || mode === "reminder") && S.mode === mode) autoListen();
+  if (ok && (mode === "pick" || mode === "reminder") && S.mode === mode) autoListen();
 }
 
 async function runHelp() {
@@ -778,10 +761,10 @@ async function answerReminder(kind) {
   S.mode = modeAfterReminder(S.beforeReminder, { pending: S.pending, start: S.start, session: S.session });
   S.beforeReminder = null;
   if (S.mode === "idle") { S.pending = null; S.start = null; }
-  if (S.mode === "confirm") showTray("yesno");
   if (S.mode === "pick") showTray(S.pending.missing[0] === "contact" ? "contacts" : "places");
   await say(kind === "taken" ? tl("takenSay") : tl("laterSay"));
-  if (S.mode === "guiding" && S.session) { S.lastStepId = null; advance(); }
+  if (S.mode === "announce" && S.pending) startTask();
+  else if (S.mode === "guiding" && S.session) { S.lastStepId = null; advance(); }
   else if (S.mode === "prestep") {
     if (phone.screen === "home") startSession();
     else { overlay.show("nav.home"); say(tl("homeFirst")); }
@@ -850,11 +833,7 @@ function typedForm() {
 function showTray(kind) {
   const tray = $("tray");
   let body;
-  if (kind === "yesno") {
-    body = h("div", { class: "tray-yesno" },
-      h("button", { type: "button", class: "yn is-yes", id: "tray-yes", onclick: () => { addHeard("you", t("yes"), "tap"); confirmed(); } }, icon("check"), t("yes")),
-      h("button", { type: "button", class: "yn", id: "tray-no", onclick: () => { addHeard("you", t("no"), "tap"); declined(); } }, icon("close"), t("no")));
-  } else if (kind === "contacts") {
+  if (kind === "contacts") {
     body = h("div", { class: "tray-plates" }, localizeFamily(S.family, S.lang).contacts.map((c) => plate(c, S.family.contacts.find((x) => x.id === c.id))));
   } else if (kind === "places") {
     body = h("div", { class: "tray-plates" }, localizeFamily(S.family, S.lang).places.map((p) => placePlate(p, S.family.places.find((x) => x.id === p.id))));
@@ -865,13 +844,12 @@ function showTray(kind) {
       typed ? typedForm() : null,
       h("div", { class: "tray-tasks", role: "group", "aria-label": t("tasksLabel") }, taskButtons("task")));
   }
-  tray.setAttribute("aria-label", kind === "yesno" ? `${t("yes")} / ${t("no")}` : kind === "contacts" ? t("askContact") : kind === "places" ? t("askPlace") : t("tasksLabel"));
+  tray.setAttribute("aria-label", kind === "contacts" ? t("askContact") : kind === "places" ? t("askPlace") : t("tasksLabel"));
   tray.dataset.kind = kind;
   tray.replaceChildren(body);
   tray.hidden = false;
-  const picker = kind !== "yesno";
-  $("phone-area").classList.toggle("has-scrim", picker);
-  $("card").classList.toggle("is-picker", picker);
+  $("phone-area").classList.add("has-scrim");
+  $("card").classList.add("is-picker");
   openCard();
   ui?.dock();
 }
@@ -1216,7 +1194,6 @@ const controller = {
   stamped,
   onHeard,
   chooseTask,
-  confirmed,
   stopAll,
   resetDemo,
   runReminderNow,

@@ -2,7 +2,7 @@
 
 ## What this is
 
-Saathi: a Hindi voice helper for elderly phone users. After हाँ it does small system-API jobs itself (torch, volume, silent off, placing a call; recipes with `"mode": "do"`) and guides everything else (ring plus one spoken line). It never taps inside another app. This repo is a browser phone simulator (`web/`), an optional FastAPI backend (`backend/`), and shared contracts (`shared/`) that a future Android app will reuse. Specs: `SPEC.md`, `PRODUCT.md`, `docs/superpowers/plans/`.
+Saathi: a Hindi voice helper for elderly phone users. It says what it is about to do (no yes/no question; रुको or "नहीं" cancels), then does small system-API jobs itself (torch, volume, silent off, placing a call; recipes with `"mode": "do"`) and guides everything else (ring plus one spoken line). It never taps inside another app. This repo is a browser phone simulator (`web/`), an optional FastAPI backend (`backend/`), and shared contracts (`shared/`) that a future Android app will reuse. Specs: `SPEC.md`, `PRODUCT.md`, `docs/superpowers/plans/`.
 
 ## Layout
 

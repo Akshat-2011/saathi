@@ -23,8 +23,8 @@ test("mode after reminder: a running session resumes guiding", () => {
 });
 
 test("mode after reminder: a question resumes only if its state still exists", () => {
-  assert.equal(modeAfterReminder("confirm", { pending: { missing: [] } }), "confirm");
-  assert.equal(modeAfterReminder("confirm", { pending: null }), "idle");
+  assert.equal(modeAfterReminder("announce", { pending: { missing: [] } }), "announce");
+  assert.equal(modeAfterReminder("announce", { pending: null }), "idle");
   assert.equal(modeAfterReminder("pick", { pending: { missing: ["place"] } }), "pick");
   assert.equal(modeAfterReminder("pick", { pending: { missing: [] } }), "idle");
   assert.equal(modeAfterReminder("pick", {}), "idle");

@@ -1,8 +1,8 @@
 {
-  "id": "aeroplane_off", "version": "1.3.0", "mode": "guide", "app": "quick_settings",
+  "id": "aeroplane_off", "version": "1.4.0", "mode": "guide", "app": "quick_settings",
   "title": {"hi": "एयरोप्लेन मोड बंद करना", "en": "Turn off aeroplane mode", "hl": "Aeroplane mode band karna"},
   "slots": [],
-  "confirm": {"hi": "आप एयरोप्लेन मोड बंद करना चाहते हैं?", "en": "You want to turn off aeroplane mode?", "hl": "Aap aeroplane mode band karna chahte hain?"},
+  "announce": {"hi": "चलिए, एयरोप्लेन मोड बंद करना सिखाता हूँ।", "en": "Let me show you how to turn off aeroplane mode.", "hl": "Chaliye, aeroplane mode band karna sikhata hoon."},
   "already": {"when": {"state": {"aeroplane": false}}, "say": {"hi": "एयरोप्लेन मोड पहले से बंद है।", "en": "Aeroplane mode is already off.", "hl": "Aeroplane mode pehle se band hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",

@@ -34,7 +34,7 @@ test("each do spec only sets allowed system state, or places a call", () => {
       assert.ok(ALLOWED[k]?.includes(v), `${r.id}: ${k}=${v} not allowed`);
     }
     if (r.do.call) assert.equal(r.do.call, "{contact_id}", r.id);
-    for (const l of [r.confirm, r.done]) {
+    for (const l of [r.announce, r.done]) {
       assert.ok(l.hi && l.en && l.hl && !DEV.test(l.hl), `${r.id}: lines in hi/en/hl`);
     }
     assert.ok(r.steps.length, `${r.id} keeps its guide steps for later "teach me"`);
@@ -50,4 +50,9 @@ test("app code never acts on an app's elements; the do path goes through the pho
   // system() changes state only; it must not run a control's tap handler.
   const sys = phone.slice(phone.indexOf("system(patch)"), phone.indexOf("startCall("));
   assert.doesNotMatch(sys, /handlers|onTap|activate/);
+});
+
+test("no yes/no step is left in the app", () => {
+  const app = fs.readFileSync(path.join(root, "web/js/app.js"), "utf8");
+  assert.doesNotMatch(app, /askConfirm|confirmed\(|declined\(|"yesno"|askYesNo/);
 });

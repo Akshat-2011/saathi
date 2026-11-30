@@ -1,8 +1,8 @@
 {
-  "id": "torch_on", "version": "1.2.0", "mode": "do", "app": "quick_settings",
+  "id": "torch_on", "version": "1.3.0", "mode": "do", "app": "quick_settings",
   "title": {"hi": "टॉर्च जलाना", "en": "Turn on torch", "hl": "Torch jalana"},
   "slots": [],
-  "confirm": {"hi": "टॉर्च जला दूँ?", "en": "Shall I turn on the torch?", "hl": "Torch jala doon?"},
+  "announce": {"hi": "टॉर्च जला रहा हूँ।", "en": "Turning on the torch.", "hl": "Torch jala raha hoon."},
   "already": {"when": {"state": {"torch": true}}, "say": {"hi": "टॉर्च पहले से जल रही है।", "en": "The torch is already on.", "hl": "Torch pehle se jal rahi hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",

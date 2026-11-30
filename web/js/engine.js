@@ -5,7 +5,7 @@
 // tap-free steps. Instead the text is folded into the adjacent step's `say` using
 // {label:<element id>} placeholders that the engine fills from the snapshot element's label
 // (fare is read in the Book step, driver details in the OTP reminder step). Step 1 is the
-// recipe `confirm` line. Elements with role otp/password/pin are never used to fill text,
+// recipe `announce` line. Elements with role otp/password/pin are never used to fill text,
 // and a point_only step never reads its own target. So the cab flow has 7 steps, not 9.
 //
 // Languages: hi, en and hl (Roman Hinglish). Every action carries `say` (the line to show, in

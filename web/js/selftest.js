@@ -70,25 +70,26 @@ export async function run(ctl) {
     await until(() => !ctl.ui.open && document.getElementById("card").hidden, "tap outside folds the card");
     ctl.resetDemo();
 
-    // 3. Torch is a "do" task: speech → confirm → Saathi turns it on itself (system API, no tap).
+    // 3. Torch is a "do" task: speech → Saathi says what it is doing → does it (system API, no tap).
+    //    There is no yes/no question.
     step("torch");
     await ctl.onHeard("torch jala do", "typed");
-    await until(() => S.mode === "confirm", "torch confirm");
     check(S.understood?.intent === "torch_on", `torch intent was ${S.understood?.intent}`);
-    ctl.onHeard("हाँ", "typed");
     await until(() => ctl.phone.state.torch === true && ctl.stamped() && S.mode === "idle", "torch done by Saathi");
     check(S.lastAction?.type === "did", `last action ${S.lastAction?.type}`);
     check(!ctl.overlay.visible && !S.session, "no ring, no guide for a do task");
     check(S.userTaps === 0 && document.getElementById("tap-saathi").textContent === "0", "no taps by anyone");
     check(document.getElementById("did-saathi").textContent === "1", "counted as done by Saathi");
+    check(S.spoken.includes("टॉर्च जला रहा हूँ।"), "announced before doing it");
+    check(document.getElementById("tray").hidden, "no yes/no buttons");
     await until(() => /जला दी/.test(S.lastLine?.say ?? ""), "says what it did");
 
     // 3. Already satisfied: no highlight, "पहले से".
     step("already");
+    const said = S.spoken.length;
     await ctl.onHeard("टॉर्च जलाओ", "typed");
-    await until(() => S.mode === "confirm", "second torch confirm");
-    ctl.onHeard("haan", "typed");
     await until(() => S.lastAction?.type === "done" && !S.session, "already done");
+    check(!S.spoken.slice(said).includes("टॉर्च जला रहा हूँ।"), "no 'turning it on' when it is already on");
     check(/पहले से|already/.test(S.lastAction.say), "already line");
     check(!ctl.overlay.visible, "no ring when already done");
 
@@ -96,9 +97,7 @@ export async function run(ctl) {
     step("alarm");
     ctl.resetDemo();
     await ctl.onHeard("kal ka alarm band kardo", "typed");
-    await until(() => S.mode === "confirm", "alarm confirm");
     check(S.understood?.intent === "alarm_off", `alarm intent was ${S.understood?.intent}`);
-    ctl.onHeard("हाँ", "typed");
     await guidedTo("app.clock");
     userTap("app.clock");
     await guidedTo("clock.alarm.morning");
@@ -111,17 +110,11 @@ export async function run(ctl) {
     step("diagnose");
     ctl.resetDemo();
     await ctl.onHeard("awaaz nahi aa rahi", "typed");
-    await until(() => S.mode === "confirm", "complaint offer");
     check(S.understood?.intent === "no_sound", `complaint intent was ${S.understood?.intent}`);
-    check(S.pending?.recipe.id === "silent_off" && S.understood?.cause === "silent_on", `first cause ${S.understood?.cause}`);
-    check(/साइलेंट/.test(S.lastLine?.say ?? ""), `explains silent: ${S.lastLine?.say}`);
-    check(/ठीक कर दूँ/.test(S.lastLine?.say ?? ""), `a do-fix is offered as "ठीक कर दूँ": ${S.lastLine?.say}`);
-    ctl.onHeard("हाँ", "typed");
-    await until(() => S.mode === "confirm" && S.pending?.recipe.id === "volume_up", "second cause offered");
-    check(ctl.phone.state.silent === false, "Saathi turned silent off itself");
-    check(/एक और बात/.test(S.lastLine?.say ?? ""), `second offer line: ${S.lastLine?.say}`);
-    ctl.onHeard("हाँ", "typed");
-    await until(() => !S.session && S.mode === "idle" && ctl.phone.state.volume >= 4, "volume fixed");
+    await until(() => !S.session && S.mode === "idle" && ctl.phone.state.volume >= 4 && !speechBusy(), "both causes fixed");
+    const heard = S.spoken.join(" | ");
+    check(/साइलेंट पर है.*मैं ठीक कर देता हूँ/.test(heard), `explains silent, then fixes it: ${heard}`);
+    check(/एक और बात।.*आवाज़ बहुत कम है/.test(heard), `then the low volume: ${heard}`);
     check(S.userTaps === 0, "both fixes without a tap");
     check(ctl.phone.state.silent === false, "silent is off");
     await ctl.onHeard("call nahi lag rahi", "typed");
@@ -132,9 +125,7 @@ export async function run(ctl) {
     step("cab");
     ctl.resetDemo();
     await ctl.onHeard("mandir jaana hai", "typed");
-    await until(() => S.mode === "confirm", "cab confirm");
-    check(S.pending?.slots?.place_id === "mandir", "place slot mandir");
-    ctl.onHeard("हाँ जी", "typed");
+    check(S.understood?.slots?.place_id === "mandir", "place slot mandir");
     for (const id of ["app.cab", "cab.where_to", "cab.recent.mandir", "cab.pickup_confirm", "cab.vehicle.auto", "cab.book"]) {
       await guidedTo(id);
       userTap(id);
@@ -153,8 +144,6 @@ export async function run(ctl) {
     // 5. A guided task from another app: first guided to the home button, then the task.
     step("prestep");
     await ctl.onHeard("mobile data chalu karo", "typed");
-    await until(() => S.mode === "confirm", "data confirm (prestep)");
-    ctl.onHeard("हाँ", "typed");
     await until(() => S.mode === "prestep" && ctl.overlay.target === "nav.home" && ctl.overlay.visible && ctl.ui.open, "ring on the home button");
     noOverlap("nav.home");
     userTap("nav.home");
@@ -168,8 +157,6 @@ export async function run(ctl) {
     step("mismatch");
     ctl.resetDemo();
     await ctl.onHeard("internet nahi chal raha", "typed");
-    await until(() => S.mode === "confirm", "data confirm");
-    ctl.onHeard("हाँ", "typed");
     await guidedTo("sys.quick_settings_handle");
     userTap("app.whatsapp");
     await until(() => S.lastAction?.type === "mismatch" && !S.session, "mismatch");
@@ -180,16 +167,12 @@ export async function run(ctl) {
     step("blocked");
     ctl.resetDemo();
     await ctl.onHeard("mobile data chalu karo", "typed");
-    await until(() => S.mode === "confirm", "data confirm (blocked)");
-    ctl.onHeard("हाँ", "typed");
     await guidedTo("sys.quick_settings_handle");
     userTap("app.upi");
     await until(() => S.lastAction?.type === "blocked" && !S.session, "blocked");
     check(!ctl.overlay.visible, "no ring on a blocked screen");
     check(S.userTaps === 1, `one user tap counted since reset, got ${S.userTaps}`);
     await ctl.onHeard("rahul ko phone lagao", "typed");
-    await until(() => S.mode === "confirm", "call confirm on the money screen");
-    ctl.onHeard("हाँ", "typed");
     await until(() => S.lastAction?.type === "blocked" && S.mode === "idle", "do task blocked on a money screen");
     check(ctl.phone.screen === "upi_home", "no call placed from a money screen");
     check(document.getElementById("did-saathi").textContent === "0", "nothing done by Saathi there");
@@ -198,8 +181,6 @@ export async function run(ctl) {
     step("reminder-during-guide");
     ctl.resetDemo();
     await ctl.onHeard("mobile data chalu karo", "typed");
-    await until(() => S.mode === "confirm", "data confirm (reminder)");
-    ctl.onHeard("हाँ", "typed");
     await guidedTo("sys.quick_settings_handle");
     ctl.runReminderNow();
     await until(() => S.mode === "reminder" && !ctl.overlay.visible, "reminder over the guide");
@@ -229,10 +210,10 @@ export async function run(ctl) {
     // 10. रुको during a reminder, then answer: no stale question comes back, nothing throws.
     step("stop-during-reminder");
     ctl.resetDemo();
-    await ctl.onHeard("torch jala do", "typed");
-    await until(() => S.mode === "confirm", "confirm before stale stop");
+    await ctl.onHeard("phone lagao", "typed");
+    await until(() => S.mode === "pick", "which-name question before stale stop");
     ctl.runReminderNow();
-    await until(() => S.mode === "reminder", "reminder over confirm");
+    await until(() => S.mode === "reminder", "reminder over the question");
     ctl.stopAll();
     check(S.mode === "reminder" && !document.getElementById("reminder").hidden, "रुको keeps the reminder");
     await ctl.answerReminder("later");
@@ -246,22 +227,16 @@ export async function run(ctl) {
     ctl.resetDemo();
     ctl.applyLang("hl");
     await ctl.onHeard("torch jala do", "typed");
-    await until(() => S.mode === "confirm", "hl torch confirm");
-    check(!DEV.test(capText()) && /torch/i.test(capText()), `hl confirm caption is Roman: ${capText()}`);
-    check(DEV.test(lastAudio()), `hl confirm is spoken in Devanagari: ${lastAudio()}`);
-    ctl.onHeard("haan", "typed");
     await until(() => !S.session && ctl.stamped() && ctl.phone.state.torch === true, "hl torch done");
+    check(S.spoken.includes("Torch jala raha hoon.") && S.audio.includes("टॉर्च जला रहा हूँ।"), "hl announcement: Roman caption, Devanagari speech");
     await until(() => !speechBusy(), "hl done line");
     check(!DEV.test(capText()) && DEV.test(lastAudio()), "hl done: Roman caption, Devanagari speech");
     // A contact name comes out Roman on screen and Devanagari in the voice.
     ctl.resetDemo();
     await ctl.onHeard("rahul ko phone lagao", "typed");
-    await until(() => S.mode === "confirm", "hl call confirm");
-    check(/Rahul beta/.test(capText()) && /राहुल बेटा/.test(lastAudio()), `hl contact line: ${capText()} / ${lastAudio()}`);
-    ctl.onHeard("haan", "typed");
     await until(() => ctl.phone.screen === "calling" && ctl.stamped(), "hl call placed");
     await until(() => !speechBusy(), "hl call line");
-    check(/Rahul beta/.test(capText()) && /राहुल बेटा/.test(lastAudio()), `hl call line: ${capText()} / ${lastAudio()}`);
+    check(S.spoken.includes("Rahul beta ko phone laga raha hoon.") && S.audio.includes("राहुल बेटा को फ़ोन लगा रहा हूँ।"), `hl contact line: Roman caption, Devanagari speech`);
     check(!DEV.test(ctl.phone.root.textContent), "hl calling screen is Roman");
     ctl.applyLang("hi");
 

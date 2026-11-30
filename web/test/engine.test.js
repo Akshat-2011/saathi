@@ -74,7 +74,7 @@ test("every recipe is well formed and bilingual", () => {
     const r = recipe(file.replace(".json", ""));
     assert.equal(r.id, id);
     assert.ok(r.steps.length >= 2, id);
-    const strings = [r.title, r.confirm, r.done, r.already?.say, ...r.steps.map((s) => s.say)].filter(Boolean);
+    const strings = [r.title, r.announce, r.done, r.already?.say, ...r.steps.map((s) => s.say)].filter(Boolean);
     for (const t of strings) {
       assert.match(t.hi, /[ऀ-ॿ]/, `${id} hi is Devanagari`);
       assert.ok(t.en && t.en.length > 2, `${id} has en`);

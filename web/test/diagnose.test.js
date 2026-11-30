@@ -57,7 +57,7 @@ test("catalogue contract: recipes exist, state keys are real, symptoms match int
 });
 
 test("catalogue lines: hi, en and Roman hl everywhere", () => {
-  const lines = [cat.offer, cat.next, ...Object.values(cat.causes).map((c) => c.explain), ...Object.values(cat.symptoms).map((s) => s.none)];
+  const lines = [cat.act_do, cat.act_guide, cat.next, ...Object.values(cat.causes).map((c) => c.explain), ...Object.values(cat.symptoms).map((s) => s.none)];
   for (const l of lines) {
     assert.ok(l.hi && l.en && l.hl, JSON.stringify(l));
     assert.ok(!DEV.test(l.hl) && !DEV.test(l.en), `Roman only: ${l.hl}`);

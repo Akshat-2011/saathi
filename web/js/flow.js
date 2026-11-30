@@ -6,7 +6,7 @@
  */
 export function modeAfterReminder(before, { pending = null, start = null, session = null } = {}) {
   if (session?.status === "running") return "guiding";
-  if (before === "confirm" && pending) return "confirm";
+  if (before === "announce" && pending) return "announce";
   if (before === "pick" && pending?.missing?.length) return "pick";
   if (before === "prestep" && start) return "prestep";
   return "idle";

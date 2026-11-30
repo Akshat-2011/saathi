@@ -1,8 +1,8 @@
 {
-  "id": "call_family", "version": "1.2.0", "mode": "do", "app": "phone",
+  "id": "call_family", "version": "1.3.0", "mode": "do", "app": "phone",
   "title": {"hi": "परिवार को फ़ोन करना", "en": "Call a family member", "hl": "Parivar ko phone karna"},
   "slots": ["contact"],
-  "confirm": {"hi": "{contact_spoken} को फ़ोन लगा दूँ?", "en": "Shall I call {contact_spoken}?", "hl": "{contact_spoken} ko phone laga doon?"},
+  "announce": {"hi": "{contact_spoken} को फ़ोन लगा रहा हूँ।", "en": "Calling {contact_spoken}.", "hl": "{contact_spoken} ko phone laga raha hoon."},
   "steps": [
     {"id": "open_phone", "screen": "home", "target": "app.phone",
      "say": {"hi": "फ़ोन वाले निशान को छुइए।", "en": "Tap the phone icon.", "hl": "Phone wale nishan ko chhuiye."},
@@ -12,5 +12,5 @@
      "success": {"screen": "calling"}}
   ],
   "do": {"call": "{contact_id}"},
-  "done": {"hi": "{contact_spoken} को फ़ोन लग रहा है।", "en": "Calling {contact_spoken}.", "hl": "{contact_spoken} ko phone lag raha hai."}
+  "done": {"hi": "फ़ोन लग रहा है।", "en": "The call is ringing.", "hl": "Phone lag raha hai."}
 }

@@ -1,8 +1,8 @@
 {
-  "id": "silent_off", "version": "1.2.0", "mode": "do", "app": "quick_settings",
+  "id": "silent_off", "version": "1.3.0", "mode": "do", "app": "quick_settings",
   "title": {"hi": "साइलेंट बंद करना", "en": "Turn off silent mode", "hl": "Silent band karna"},
   "slots": [],
-  "confirm": {"hi": "फ़ोन की घंटी चालू कर दूँ?", "en": "Shall I turn the ringer back on?", "hl": "Phone ki ghanti chalu kar doon?"},
+  "announce": {"hi": "फ़ोन की घंटी चालू कर रहा हूँ।", "en": "Turning the ringer back on.", "hl": "Phone ki ghanti chalu kar raha hoon."},
   "already": {"when": {"state": {"silent": false}}, "say": {"hi": "साइलेंट पहले से बंद है। फ़ोन की घंटी चालू है।", "en": "Silent mode is already off. The ringer is on.", "hl": "Silent pehle se band hai. Phone ki ghanti chalu hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",

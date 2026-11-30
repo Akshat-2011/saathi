@@ -1,7 +1,7 @@
 {
   "_about": "Complaint → possible causes, checked in order against the phone's own settings (state). A cause counts only if the phone really is in that state; its fix is an existing recipe. Claude never adds causes or fixes: at most it maps messy words to one of these symptom intents.",
-  "offer": {"hi": "ठीक करना सिखाऊँ? हाँ बोलिए।", "en": "Shall I show you how to fix it? Say yes.", "hl": "Theek karna sikhaun? Haan boliye."},
-  "offer_do": {"hi": "ठीक कर दूँ? हाँ बोलिए।", "en": "Shall I fix it? Say yes.", "hl": "Theek kar doon? Haan boliye."},
+  "act_guide": {"hi": "चलिए, ठीक करना सिखाता हूँ।", "en": "Let me show you how to fix it.", "hl": "Chaliye, theek karna sikhata hoon."},
+  "act_do": {"hi": "मैं ठीक कर देता हूँ।", "en": "I will fix it.", "hl": "Main theek kar deta hoon."},
   "next": {"hi": "एक और बात।", "en": "One more thing.", "hl": "Ek aur baat."},
   "causes": {
     "aeroplane_on": {"when": {"state": {"aeroplane": true}}, "recipe": "aeroplane_off",

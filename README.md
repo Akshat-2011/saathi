@@ -1,6 +1,6 @@
 # Saathi (साथी)
 
-Saathi is a voice-first phone helper for elderly Hindi speakers. You say what you want ("राहुल को फ़ोन लगाओ"), Saathi confirms it. Small safe jobs that Android lets any app do (torch, volume, turning off silent mode, placing a call) Saathi then does itself. Everything inside another app, and the settings Android locks (aeroplane mode, mobile data), it teaches: one ring around the next control and one short spoken line, and the person does the tap. **Saathi does what is safe, teaches the rest, and never touches your money.** Saathi never taps, types or submits inside another app, and tests enforce it.
+Saathi is a voice-first phone helper for elderly Hindi speakers. You say what you want ("राहुल को फ़ोन लगाओ"). Saathi says what it is about to do, with no yes/no question (रुको or "नहीं" while it speaks cancels). Small safe jobs that Android lets any app do (torch, volume, turning off silent mode, placing a call) Saathi then does itself. Everything inside another app, and the settings Android locks (aeroplane mode, mobile data), it teaches: one ring around the next control and one short spoken line, and the person does the tap. **Saathi does what is safe, teaches the rest, and never touches your money.** Saathi never taps, types or submits inside another app, and tests enforce it.
 
 This repo is a web simulator: a phone in the browser with mock apps, plus an optional FastAPI backend. It is not the Android app.
 
@@ -37,12 +37,12 @@ Tap the mic and say (or type in the panel):
 
 | Say | Then |
 |---|---|
-| "राहुल को फ़ोन लगाओ" | "हाँ". Saathi places the call itself (a real app can, with the call permission). |
-| "torch jala do" | "haan". Saathi turns the torch on itself; no ring, no tap. |
-| "mandir jaana hai" | "हाँ". Cab flow: fare is read out, you decide, OTP step. |
-| "awaaz nahi aa rahi" | A complaint, not a command. Saathi checks the phone: it is on silent, so it says so and offers to fix it ("ठीक कर दूँ?"). After that it checks again: the volume is low too, so it offers that next. |
+| "राहुल को फ़ोन लगाओ" | "राहुल बेटा को फ़ोन लगा रहा हूँ।" Saathi places the call itself (a real app can, with the call permission). |
+| "torch jala do" | Saathi turns the torch on itself; no ring, no tap. |
+| "mandir jaana hai" | Cab flow, guided: fare is read out, you decide, OTP step. |
+| "awaaz nahi aa rahi" | A complaint, not a command. Saathi checks the phone: it is on silent, so it says so and fixes it ("मैं ठीक कर देता हूँ।"). Then it checks again: the volume is low too, so it fixes that next. |
 | "call nahi lag rahi" | Saathi checks for aeroplane mode. On the demo phone it is off, so Saathi says the settings are fine and the network may be weak. |
-| "kal ka alarm band kardo" | "हाँ". The ring goes to the घड़ी (Clock) app, then to the 5:00 AM alarm switch. Ask again and you get "पहले से" (already done) with no ring. |
+| "kal ka alarm band kardo" | The ring goes to the घड़ी (Clock) app, then to the 5:00 AM alarm switch. Ask again and you get "पहले से" (already done) with no ring. |
 | (tap the पेमेंट app yourself) | A payment screen: Saathi says it cannot help here and stays off. |
 | "मदद" | Saathi calls the family helper itself (demo) and logs a help message. |
 

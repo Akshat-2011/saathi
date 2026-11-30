@@ -72,7 +72,7 @@ test("engine: hl label fill uses the label on screen; the spoken line uses label
 });
 
 test("every recipe string has a Roman hl version with no Devanagari", () => {
-  const lines = (r) => [r.title, r.confirm, r.already?.say, r.done, ...r.steps.flatMap((s) => [s.say, s.say_fallback])].filter(Boolean);
+  const lines = (r) => [r.title, r.announce, r.already?.say, r.done, ...r.steps.flatMap((s) => [s.say, s.say_fallback])].filter(Boolean);
   for (const r of recipes) {
     for (const obj of lines(r)) {
       assert.ok(obj.hl, `${r.id}: missing hl for "${obj.hi}"`);
@@ -84,12 +84,9 @@ test("every recipe string has a Roman hl version with no Devanagari", () => {
   }
 });
 
-test("confirm questions end on the question, so the mic opens the moment it is asked", () => {
-  // A trailing "हाँ बोलिए।" kept the mic shut while the person was already answering "हाँ".
+test("no yes/no question: every recipe announces what happens next, as a statement", () => {
   for (const r of recipes) {
-    for (const l of ["hi", "en", "hl"]) {
-      const c = r.confirm[l];
-      assert.match(c.trim(), /\?$/, `${r.id} confirm.${l} must end with the question: ${c}`);
-    }
+    assert.equal(r.confirm, undefined, `${r.id} still has a confirm question`);
+    for (const l of ["hi", "en", "hl"]) assert.doesNotMatch(r.announce[l].trim(), /\?$/, `${r.id} announce.${l}`);
   }
 });
