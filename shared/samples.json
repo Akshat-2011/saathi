@@ -1,0 +1,45 @@
+{
+  "_note": "Sample lines for the demo panel: one per capability, in the order a demo tells the story. 'intent' is what the rules matcher must find for 'say' in every language (pinned by web/test/samples.test.js). 'kind' is do (Saathi does it itself), guide (Saathi shows the taps), complaint (Saathi finds the cause on the phone) or help.",
+  "samples": [
+    {
+      "id": "call", "intent": "call_family", "kind": "do",
+      "say": {"hi": "राहुल को फ़ोन लगाओ", "hl": "Rahul ko phone lagao", "en": "Call Rahul"},
+      "shows": {"hi": "खुद कॉल लगाता है", "hl": "Khud call lagata hai", "en": "Places the call itself"}
+    },
+    {
+      "id": "torch", "intent": "torch_on", "kind": "do",
+      "say": {"hi": "टॉर्च जला दो", "hl": "Torch jala do", "en": "Turn on the torch"},
+      "shows": {"hi": "फ़ोन की सेटिंग खुद बदलता है", "hl": "Phone ki setting khud badalta hai", "en": "Changes a phone setting itself"}
+    },
+    {
+      "id": "cab", "intent": "cab_book", "kind": "guide",
+      "say": {"hi": "मंदिर जाना है", "hl": "Mandir jana hai", "en": "Book an auto to the temple"},
+      "shows": {"hi": "दूसरे ऐप में हर टैप दिखाता है, किराया पढ़ता है, OTP नहीं", "hl": "Doosre app mein har tap dikhata hai, kiraya padhta hai, OTP nahin", "en": "Shows each tap in another app, reads the fare, never the OTP"}
+    },
+    {
+      "id": "aeroplane", "intent": "aeroplane_off", "kind": "guide",
+      "say": {"hi": "एयरोप्लेन मोड बंद करो", "hl": "Aeroplane mode band karo", "en": "Turn off aeroplane mode"},
+      "shows": {"hi": "जो Android ऐप को नहीं करने देता, वह सिखाता है", "hl": "Jo Android app ko nahin karne deta, woh sikhata hai", "en": "Teaches what Android does not let an app do"}
+    },
+    {
+      "id": "no-sound", "intent": "no_sound", "kind": "complaint",
+      "say": {"hi": "आवाज़ नहीं आ रही", "hl": "Awaaz nahi aa rahi", "en": "I can't hear anything"},
+      "shows": {"hi": "शिकायत सुनकर फ़ोन में कारण ढूँढता है", "hl": "Shikayat sunkar phone mein kaaran dhoondhta hai", "en": "Hears a complaint, finds the cause on the phone"}
+    },
+    {
+      "id": "early-alarm", "intent": "early_alarm", "kind": "complaint",
+      "say": {"hi": "सुबह सुबह फ़ोन बजता है", "hl": "Subah subah phone bajta hai", "en": "My phone rings early every morning"},
+      "shows": {"hi": "कारण अलार्म है: बंद करना सिखाता है", "hl": "Kaaran alarm hai: band karna sikhata hai", "en": "Finds the alarm and teaches how to turn it off"}
+    },
+    {
+      "id": "photo", "intent": "whatsapp_photo", "kind": "guide",
+      "say": {"hi": "राहुल को फ़ोटो भेजो", "hl": "Rahul ko photo bhejo", "en": "Send a photo to Rahul"},
+      "shows": {"hi": "गलत ऐप छुएँ: अंदाज़ा नहीं लगाता, रुककर मदद देता है", "hl": "Galat app chhuein: andaaza nahin lagata, rukkar madad deta hai", "en": "Tap the wrong app: it stops and offers help, never guesses"}
+    },
+    {
+      "id": "help", "intent": "help", "kind": "help",
+      "say": {"hi": "मदद चाहिए", "hl": "Madad chahiye", "en": "I need help"},
+      "shows": {"hi": "परिवार को कॉल लगाता है", "hl": "Parivar ko call lagata hai", "en": "Calls the family helper"}
+    }
+  ]
+}

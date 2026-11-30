@@ -32,6 +32,7 @@ const S = {
   intents: null,
   recipes: {},
   order: [],
+  samples: [], // demo sample lines, shared/samples.json
   info: null,
   caps: null,
   mode: "idle", // idle | pick | announce | prestep | guiding | reminder
@@ -992,6 +993,20 @@ function renderPanelTasks() {
   $("p-tasks").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (stacked()) showPhone(); }));
 }
 
+/** Sample lines for the demo (shared/samples.json): what to say, and what each one shows.
+ *  Tapping one sends it as typed text, through the same path as the typed box. */
+function renderSamples() {
+  const kindKey = { do: "kindDo", guide: "kindGuide", complaint: "kindComplaint", help: "kindHelp" };
+  $("p-samples").replaceChildren(...S.samples.map((s) => h("li", {},
+    h("button", { type: "button", class: `p-sample is-${s.kind}`, "data-sample": s.id, lang: htmlLang(), onclick: () => {
+      hideTray();
+      onHeard(pick(s.say, S.lang), "typed");
+      if (stacked()) showPhone();
+    } },
+    h("span", { class: "p-sample-say" }, pick(s.say, S.lang)),
+    h("span", { class: "p-sample-meta" }, h("span", { class: "p-kind" }, t(kindKey[s.kind])), h("span", {}, pick(s.shows, S.lang)))))));
+}
+
 function renderSetupView(status = "") {
   renderSetup($("view-setup"), S.family, {
     lang: S.lang,
@@ -1008,6 +1023,7 @@ function renderSetupView(status = "") {
       }
       phone.render();
       renderPanelTasks();
+  renderSamples();
       return ok;
     },
     onRestore() {
@@ -1051,6 +1067,7 @@ function applyLang(lang, { keepSetupStatus = false } = {}) {
   applyStatic();
   phone.render();
   renderPanelTasks();
+  renderSamples();
   renderHeard();
   renderUnderstood();
   renderProviders();
@@ -1132,6 +1149,7 @@ async function boot() {
     loadShared("intents.json"), loadShared("demo-family.json"), loadShared("recipes/index.json"),
   ]);
   S.diagnoses = await loadShared("diagnoses.json");
+  S.samples = (await loadShared("samples.json"))?.samples ?? [];
   const recipes = await Promise.all(index.recipes.map((r) => loadShared(`recipes/${r.file}`)));
   recipes.forEach((r) => { S.recipes[r.id] = r; });
   S.order = index.recipes.map((r) => r.id);
@@ -1160,6 +1178,7 @@ async function boot() {
   applyStatic();
   phone.render();
   renderPanelTasks();
+  renderSamples();
   renderHeard();
   renderUnderstood();
   renderEvents();

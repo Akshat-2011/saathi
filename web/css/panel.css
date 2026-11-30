@@ -122,3 +122,22 @@
   .f-row { grid-template-columns: minmax(0, 1fr); }
   .p-fact { grid-template-columns: 112px minmax(0, 1fr); }
 }
+
+/* Sample lines: what to say for the demo, one per capability. */
+.p-samples { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.p-sample {
+  display: grid; gap: 4px; width: 100%; padding: 10px 12px; text-align: left;
+  border: 2px solid var(--ink); border-radius: 10px; background: var(--pane); color: var(--ink);
+}
+.p-sample:hover { background: var(--stock-soft); }
+.p-sample:active { transform: translateY(1px); }
+.p-sample-say { font-size: 19px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.p-sample-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 15px; line-height: 1.3; }
+.p-kind {
+  padding: 3px 10px; border-radius: 999px; font-size: 13px; line-height: 1.2; font-weight: 800; white-space: nowrap;
+  border: 1.5px solid var(--ink);
+}
+.p-sample.is-do .p-kind { background: var(--ink); color: var(--pane); }
+.p-sample.is-complaint .p-kind { border-color: var(--violet); color: var(--violet-deep); }
+.p-sample.is-help .p-kind { border-color: var(--post); color: var(--post-deep); }
+.p-novoice { margin-top: 10px; }
