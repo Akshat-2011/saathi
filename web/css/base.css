@@ -60,6 +60,13 @@ a { color: var(--ink); text-underline-offset: 0.2em; text-decoration-thickness: 
 }
 
 /* ---------- page layout ---------- */
+/* Language switch: first thing on the page, at every width. */
+.topbar {
+  display: flex; justify-content: flex-end; align-items: center;
+  max-width: calc(390px + 40px + 560px); margin: 0 auto; padding: 16px 24px 0;
+}
+@media (max-width: 1023px) { .topbar { justify-content: center; } }
+@media (max-width: 500px) { .topbar { padding: 12px 16px 0; } .topbar .p-seg button { padding: 0 12px; } }
 .stage {
   display: grid;
   grid-template-columns: 390px minmax(0, 560px);

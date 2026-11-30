@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>साथी · Saathi</title>
-<meta name="description" content="Saathi: a voice-first phone helper. Say what you need in Hindi or Hinglish; Saathi highlights one button at a time and you do every tap.">
+<meta name="description" content="Saathi: a voice-first phone helper. Say what you need, or what is wrong, in Hindi, Hinglish or English. Saathi does small safe jobs itself and teaches the rest one button at a time.">
 <meta name="theme-color" content="#D6E6F5">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -16,6 +16,16 @@
 <link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
+<header class="topbar">
+  <div class="p-lang">
+    <span id="lang-l" class="p-lang-l" data-t="language">भाषा</span>
+    <div class="p-seg" role="group" aria-labelledby="lang-l">
+      <button type="button" id="lang-hi" aria-pressed="true" lang="hi">हिंदी</button>
+      <button type="button" id="lang-hl" aria-pressed="false" lang="hi-Latn">Hinglish</button>
+      <button type="button" id="lang-en" aria-pressed="false" lang="en">English</button>
+    </div>
+  </div>
+</header>
 <main class="stage">
   <div class="device-col">
     <section class="device" id="device" aria-label="डेमो फ़ोन">
@@ -116,14 +126,6 @@
       <section class="p-sec" aria-labelledby="h-controls">
         <h2 id="h-controls" data-t="controls">डेमो नियंत्रण</h2>
         <div class="p-controls">
-          <div class="p-lang">
-            <span id="lang-l" class="p-lang-l" data-t="language">भाषा</span>
-            <div class="p-seg" role="group" aria-labelledby="lang-l">
-              <button type="button" id="lang-hi" aria-pressed="true" lang="hi">हिंदी</button>
-              <button type="button" id="lang-hl" aria-pressed="false" lang="hi-Latn">Hinglish</button>
-              <button type="button" id="lang-en" aria-pressed="false" lang="en">English</button>
-            </div>
-          </div>
           <button type="button" class="p-btn" id="ctl-reset" data-t="reset">डेमो फिर से शुरू</button>
           <button type="button" class="p-btn" id="ctl-setup" data-t="openSetup">परिवार सेटअप खोलें</button>
           <button type="button" class="p-btn" id="ctl-reminder" data-t="reminderNow">अभी रिमाइंडर चलाओ</button>
