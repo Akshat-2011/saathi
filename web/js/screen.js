@@ -27,7 +27,11 @@ export function snapshot(root, state = {}) {
     if (isHidden(el)) continue;
     const role = attr(el, "data-role") || "button";
     const secret = SECRET_ROLES.has(role);
-    elements.push({ id: attr(el, "data-a11y"), role, label: secret ? "" : labelOf(el) });
+    const item = { id: attr(el, "data-a11y"), role, label: secret ? "" : labelOf(el) };
+    // Hinglish screens carry a Devanagari copy of a read-aloud label for the spoken line.
+    const hi = attr(el, "data-label-hi");
+    if (hi && !secret) item.label_hi = hi.replace(/\s+/g, " ").trim();
+    elements.push(item);
   }
   const picked = {};
   for (const k of STATE_KEYS) if (k in state) picked[k] = state[k];

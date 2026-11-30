@@ -3,7 +3,7 @@
 // (speech.js). The user's finger does every tap.
 import { detectIntent, isYes, isNo } from "./intent.js";
 import { createSession, nextAction } from "./engine.js";
-import { fill, pick } from "./i18n.js";
+import { fill, pick, slotsFor, spokenLang } from "./i18n.js";
 import { redactText } from "./redact.js";
 import { snapshot } from "./screen.js";
 import { createOverlay } from "./guide-overlay.js";
@@ -14,7 +14,7 @@ import { createPhone } from "./phone.js";
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
 import { STR, TASK_ICONS } from "./strings.js";
-import { baseName, initialOf, matchEntry, reminderReply, splitSentences, timeLabel } from "./text.js";
+import { baseName, initialOf, localeOf, localizeFamily, matchEntry, reminderReply, splitSentences, timeLabel } from "./text.js";
 import * as R from "./reminders.js";
 import { normalizeFamily, renderSetup, setupMessage } from "./setup.js";
 import { modeAfterReminder } from "./flow.js";
@@ -52,10 +52,21 @@ const S = {
   selftest: false,
   micBlocked: false,
   holdReminders: false, // true while a मदद call is being set up and guided
-  spoken: [], // every line Saathi said, for the self-test's OTP check
+  spoken: [], // every line Saathi showed, for the self-test's OTP check
+  audio: [], // every line Saathi spoke (Devanagari in Hinglish mode)
 };
 
-const t = (k, slots) => fill(STR[S.lang]?.[k] ?? STR.hi[k] ?? k, slots);
+/** UI text in one language. `slots` may be a function of the language (e.g. a time label). */
+const tIn = (lang, k, slots) => fill(STR[lang]?.[k] ?? STR.hi[k] ?? k, slotsFor((typeof slots === "function" ? slots(lang) : slots) ?? {}, lang));
+const t = (k, slots) => tIn(S.lang, k, slots);
+/** A spoken line: `say` is shown in S.lang, `speak` is what the voice reads (hi for Hinglish). */
+function line(make) {
+  const shown = make(S.lang);
+  const sp = spokenLang(S.lang);
+  return { say: shown, speak: sp === S.lang ? shown : make(sp) };
+}
+const tl = (k, slots) => line((l) => tIn(l, k, slots));
+const recipeLine = (obj, slots) => line((l) => fill(pick(obj, l), slotsFor(slots, l)));
 /** The self-test never writes to this browser's storage. */
 const store = (key, value) => (S.selftest ? true : save(key, value));
 const unstore = (key) => { if (!S.selftest) remove(key); };
@@ -65,8 +76,20 @@ let overlay;
 
 /* ---------- slots ---------- */
 
-const contactSlots = (c) => (c ? { contact_id: c.id, contact_name: c.name, contact_spoken: c.spoken_name || baseName(c.name) } : {});
-const placeSlots = (p) => (p ? { place_id: p.id, place_name: p.name, place_address: p.address } : {});
+/** Slots for a contact or place, with Roman "@hl" twins for Hinglish when the family gave them. */
+const contactSlots = (c) => (c ? {
+  contact_id: c.id, contact_name: c.name, contact_spoken: c.spoken_name || baseName(c.name),
+  "contact_name@hl": c.name_hl || "", "contact_spoken@hl": c.spoken_name_hl || baseName(c.name_hl ?? ""),
+} : {});
+const placeSlots = (p) => (p ? {
+  place_id: p.id, place_name: p.name, place_address: p.address, "place_name@hl": p.name_hl || "", "place_address@hl": p.address_hl || "",
+} : {});
+/** detectIntent gives ids and Devanagari names; add the @hl twins from this browser's family. */
+function enrichSlots(slots = {}) {
+  const c = S.family.contacts.find((x) => x.id === slots.contact_id);
+  const p = S.family.places.find((x) => x.id === slots.place_id);
+  return { ...slots, ...contactSlots(c), ...placeSlots(p) };
+}
 const intentDef = (id) => S.intents.intents.find((i) => i.id === id);
 
 /* ---------- caption and speech ---------- */
@@ -92,14 +115,19 @@ function followSentence(i) {
   if (el) $("caption").scrollTo({ top: Math.max(0, el.offsetTop - 4), behavior: "smooth" });
 }
 
-async function say(text, { log = true } = {}) {
-  if (!text) return true;
-  S.lastLine = text;
-  S.spoken.push(text);
-  if (log) addHeard("saathi", text);
-  $("caption-live").textContent = text;
-  setCaption(text, 0);
-  const ok = await speech.speak(text, { lang: S.lang, rate: S.family.speech_rate, onSentence: followSentence });
+/** Show and speak one line: a {say, speak} pair (from tl, recipeLine or an engine action). */
+async function say(ln, { log = true } = {}) {
+  const shown = typeof ln === "string" ? ln : ln?.say;
+  const spoken = typeof ln === "string" ? ln : ln?.speak ?? shown;
+  if (!shown) return true;
+  S.lastLine = { say: shown, speak: spoken };
+  S.spoken.push(shown);
+  S.audio.push(spoken);
+  if (log) addHeard("saathi", shown);
+  $("caption-live").textContent = shown;
+  setCaption(shown, 0);
+  // Sentences are counted on the spoken line; the caption follows the same index.
+  const ok = await speech.speak(spoken, { lang: spokenLang(S.lang), rate: S.family.speech_rate, onSentence: followSentence });
   if (ok) {
     const spans = sentenceSpans();
     spans.forEach((s) => s.classList.add("is-now"));
@@ -140,15 +168,15 @@ async function listenOnce() {
     // Keep any question on screen (हाँ / नहीं, names, places); stop listening by itself from now on.
     S.micBlocked = true;
     if (S.mode === "idle") showTray("typed");
-    await say(t("micDenied"));
+    await say(tl("micDenied"));
     return null;
   }
   S.micBlocked = false;
-  if (error === "stt-failed") { await say(t("sttFailed")); return null; }
+  if (error === "stt-failed") { await say(tl("sttFailed")); return null; }
   if (error === "network") {
     S.micBlocked = true;
     if (S.mode === "idle") showTray("typed");
-    await say(t("sttNetwork"));
+    await say(tl("sttNetwork"));
     return null;
   }
   return text ?? "";
@@ -172,7 +200,7 @@ async function understand(text, via) {
   // The server runs the same rules; only when they find nothing can it add Claude. So ask it
   // only then, and keep slots from this browser's family (the server only knows the demo family).
   if (S.info?.claude && !local.intent) {
-    const srv = await apiPost("api/intent", { text: redactText(text), lang: S.lang }, 6000);
+    const srv = await apiPost("api/intent", { text: redactText(text), lang: spokenLang(S.lang) }, 6000);
     if (srv?.intent && srv.source === "claude") {
       const it = intentDef(srv.intent);
       const c = S.family.contacts.find((x) => x.id === srv.slots?.contact_id);
@@ -200,18 +228,18 @@ async function onHeard(raw, via = "voice") {
   if (quick.intent === "help") return runHelp();
   if (S.mode === "reminder") return reminderVoice(text);
   if (!text) {
-    if (S.mode === "confirm") return say(t("askYesNo"));
+    if (S.mode === "confirm") return say(tl("askYesNo"));
     if (S.mode === "pick") return askPick(true);
     // A ring is live: never cover it with the task tray, just say the step again.
     if ((S.mode === "guiding" || S.mode === "prestep") && S.lastLine) return say(S.lastLine, { log: false });
-    await say(t("heardNothing"));
+    await say(tl("heardNothing"));
     return showTray("tasks");
   }
 
   if (S.mode === "confirm") {
     if (isYes(text)) return confirmed();
     if (isNo(text)) return declined();
-    if (!quick.intent || quick.intent === S.pending?.intent) { await say(t("askYesNo")); return autoListen(); }
+    if (!quick.intent || quick.intent === S.pending?.intent) { await say(tl("askYesNo")); return autoListen(); }
   }
   if (S.mode === "pick") {
     const kind = S.pending.missing[0];
@@ -234,7 +262,7 @@ function handleIntent(res) {
   const recipe = S.recipes[def?.recipe];
   if (!recipe) { notUnderstood(); return; }
   quietStop();
-  S.pending = { intent: id, recipe, slots: { ...(res.slots ?? {}) }, missing: [...(res.missing ?? [])] };
+  S.pending = { intent: id, recipe, slots: enrichSlots(res.slots ?? {}), missing: [...(res.missing ?? [])] };
   if (S.pending.missing.length) return askPick(false);
   return askConfirm();
 }
@@ -242,7 +270,7 @@ function handleIntent(res) {
 async function notUnderstood() {
   quietStop();
   showTray("tasks");
-  await say(t("notUnderstood"));
+  await say(tl("notUnderstood"));
 }
 
 /** Narrow layouts stack the panel under the phone: bring the phone back into view. */
@@ -268,7 +296,7 @@ async function askPick(again) {
   const kind = S.pending.missing[0];
   showTray(kind === "contact" ? "contacts" : "places");
   const key = kind === "contact" ? (again ? "pickAgainContact" : "askContact") : (again ? "pickAgainPlace" : "askPlace");
-  const ok = await say(t(key));
+  const ok = await say(tl(key));
   if (ok && S.mode === "pick") autoListen();
 }
 
@@ -284,7 +312,7 @@ function pickEntry(entry) {
 async function askConfirm() {
   S.mode = "confirm";
   showTray("yesno");
-  const ok = await say(fill(pick(S.pending.recipe.confirm, S.lang), S.pending.slots));
+  const ok = await say(recipeLine(S.pending.recipe.confirm, S.pending.slots));
   if (ok && S.mode === "confirm") autoListen();
 }
 
@@ -299,7 +327,7 @@ async function declined() {
   S.pending = null;
   S.mode = "idle";
   showTray("tasks");
-  await say(t("confirmNo"));
+  await say(tl("confirmNo"));
 }
 
 /* ---------- guiding ---------- */
@@ -319,7 +347,7 @@ function beginGuide() {
     if (S.reminder) { S.beforeReminder = "prestep"; return; } // resumes after ले ली / बाद में
     S.mode = "prestep";
     overlay.show("nav.home");
-    say(t("homeFirst"));
+    say(tl("homeFirst"));
     return;
   }
   startSession();
@@ -355,20 +383,20 @@ async function advance() {
       endSession();
       showStamp();
       const seq = ++S.guideSeq;
-      const ok = await say(a.say);
-      if (ok && seq === S.guideSeq) await say(fill(pick(sess.recipe.done, sess.lang), sess.slots));
+      const ok = await say(a);
+      if (ok && seq === S.guideSeq) await say(recipeLine(sess.recipe.done, sess.slots));
       return;
     }
     S.guideSeq++;
-    await say(a.say);
+    await say(a);
     return;
   }
   S.guideSeq++;
   overlay.clear();
-  if (a.type === "done") return finish(sess, a.say);
+  if (a.type === "done") return finish(sess, a);
   endSession();
   if (a.type === "mismatch") helpAttention(true);
-  await say(a.say);
+  await say(a);
 }
 
 async function finish(sess, line) {
@@ -429,13 +457,13 @@ async function runHelp() {
   addEvent(t("evHelp"));
   apiPost("api/help", { reason: "madad" }, 4000); // demo only; failure is fine
   const c = S.family.contacts.find((x) => x.id === S.family.helper_contact_id);
-  if (!c) { S.holdReminders = false; await say(t("noHelper")); return; }
+  if (!c) { S.holdReminders = false; await say(tl("noHelper")); return; }
   S.understood = { text: t("help"), via: "button", intent: "help", slots: contactSlots(c), missing: [], source: "button" };
   renderUnderstood();
   const mine = { intent: "call_family", recipe: S.recipes.call_family, slots: contactSlots(c), missing: [] };
   S.pending = mine;
   S.holdReminders = true;
-  await say(t("helpStart", contactSlots(c)));
+  await say(tl("helpStart", contactSlots(c)));
   // Start even if the line was cut short; only रुको (which clears pending) cancels the call.
   if (S.pending === mine) beginGuide();
 }
@@ -454,7 +482,7 @@ function onPhoneChange() {
     const sensitive = snap().sensitive;
     if (sensitive) {
       // Speak the block once per entry into the screen, not on every snapshot.
-      if (!S.blockedSpoken) { S.blockedSpoken = true; say(t("blockedIdle")); }
+      if (!S.blockedSpoken) { S.blockedSpoken = true; say(tl("blockedIdle")); }
     } else {
       S.blockedSpoken = false;
       if ($("caption").textContent.trim() === t("blockedIdle").trim()) setCaption(idleLine());
@@ -469,7 +497,8 @@ function onUserTap() {
 
 /* ---------- reminders ---------- */
 
-const medSlots = (e) => ({ name: e?.name ?? "", time: timeLabel(e?.time ?? "", S.lang) });
+/** Reminder slots per language: the name exactly as entered, the time in that language. */
+const medSlots = (e) => (lang) => ({ name: e?.name ?? "", time: timeLabel(e?.time ?? "", lang) });
 
 function persistLog() { store(KEYS.medlog, S.medlog); }
 
@@ -508,14 +537,14 @@ async function showReminder(entry) {
   box.replaceChildren(h("div", { class: "rem-card" },
     h("span", { class: "rem-mark", "aria-hidden": "true" }, icon("bell")),
     h("h2", { class: "rem-name", id: "rem-title" }, shown.name),
-    h("p", { class: "rem-time" }, `${m.time} · ${t("medTitle")}`),
+    h("p", { class: "rem-time" }, `${m(S.lang).time} · ${t("medTitle")}`),
     h("div", { class: "rem-actions" },
       h("button", { type: "button", class: "rem-btn is-taken", id: "rem-taken", onclick: () => answerReminder("taken") }, icon("check"), t("taken")),
       h("button", { type: "button", class: "rem-btn", id: "rem-later", onclick: () => answerReminder("later") }, icon("clock"), t("later"))),
     h("p", { class: "rem-demo" }, t("medDemo"))));
   box.hidden = false;
   $("rem-taken").focus({ preventScroll: true });
-  const ok = await say(t("medSay", m));
+  const ok = await say(tl("medSay", m));
   if (ok && S.mode === "reminder") autoListen();
 }
 
@@ -535,11 +564,11 @@ async function answerReminder(kind) {
   if (S.mode === "idle") { S.pending = null; S.start = null; }
   if (S.mode === "confirm") showTray("yesno");
   if (S.mode === "pick") showTray(S.pending.missing[0] === "contact" ? "contacts" : "places");
-  await say(kind === "taken" ? t("takenSay") : t("laterSay"));
+  await say(kind === "taken" ? tl("takenSay") : tl("laterSay"));
   if (S.mode === "guiding" && S.session) { S.lastStepId = null; advance(); }
   else if (S.mode === "prestep") {
     if (phone.screen === "home") startSession();
-    else { overlay.show("nav.home"); say(t("homeFirst")); }
+    else { overlay.show("nav.home"); say(tl("homeFirst")); }
   }
   checkReminders();
 }
@@ -547,12 +576,12 @@ async function answerReminder(kind) {
 function reminderVoice(text) {
   const r = reminderReply(text);
   if (r) return answerReminder(r);
-  return say(t("medSay", medSlots(S.reminder)));
+  return say(tl("medSay", medSlots(S.reminder)));
 }
 
 function runReminderNow() {
   const med = S.family.medicines[0];
-  if (!med) { say(t("noMeds")); return; }
+  if (!med) { say(tl("noMeds")); return; }
   if (S.reminder) return;
   const n = now();
   const d = new Date(n);
@@ -563,20 +592,21 @@ function runReminderNow() {
 function tellReminders() {
   quietStop();
   const next = R.nextScheduled(S.family.medicines, now());
-  say(next ? t("nextMed", { name: next.name, time: timeLabel(next.time, S.lang) }) : t("noMeds"));
+  say(next ? tl("nextMed", (l) => ({ name: next.name, time: timeLabel(next.time, l) })) : tl("noMeds"));
 }
 
 /* ---------- tray: yes/no, name plates, places, task buttons ---------- */
 
-function plate(c) {
-  return h("button", { type: "button", class: "plate", onclick: () => { addHeard("you", c.name, "tap"); pickEntry(c); } },
+/** A name plate: shows the name in the UI language, picks the family entry itself. */
+function plate(c, entry = c) {
+  return h("button", { type: "button", class: "plate", onclick: () => { addHeard("you", c.name, "tap"); pickEntry(entry); } },
     h("span", { class: "plate-initial", "aria-hidden": "true" }, initialOf(c.name)),
     h("span", { class: "plate-name" }, baseName(c.name)),
     c.relation ? h("span", { class: "plate-rel" }, c.relation) : null);
 }
 
-function placePlate(p) {
-  return h("button", { type: "button", class: "plate is-place", onclick: () => { addHeard("you", p.name, "tap"); pickEntry(p); } },
+function placePlate(p, entry = p) {
+  return h("button", { type: "button", class: "plate is-place", onclick: () => { addHeard("you", p.name, "tap"); pickEntry(entry); } },
     h("span", { class: "plate-initial", "aria-hidden": "true" }, icon("pin")),
     h("span", { class: "plate-text" }, h("span", { class: "plate-name" }, p.name), h("span", { class: "plate-rel" }, p.address)));
 }
@@ -590,7 +620,7 @@ function taskButtons(cls) {
 }
 
 function typedForm() {
-  const input = h("input", { type: "text", id: "tray-input", name: "q", autocomplete: "off", "aria-label": t("typeLabel"), placeholder: t("typePlaceholder"), lang: S.lang });
+  const input = h("input", { type: "text", id: "tray-input", name: "q", autocomplete: "off", "aria-label": t("typeLabel"), placeholder: t("typePlaceholder"), lang: htmlLang() });
   const form = h("form", { class: "tray-typed" }, input, h("button", { type: "submit" }, t("send")));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -609,9 +639,9 @@ function showTray(kind) {
       h("button", { type: "button", class: "yn is-yes", id: "tray-yes", onclick: () => { addHeard("you", t("yes"), "tap"); confirmed(); } }, icon("check"), t("yes")),
       h("button", { type: "button", class: "yn", id: "tray-no", onclick: () => { addHeard("you", t("no"), "tap"); declined(); } }, icon("close"), t("no")));
   } else if (kind === "contacts") {
-    body = h("div", { class: "tray-plates" }, S.family.contacts.map(plate));
+    body = h("div", { class: "tray-plates" }, localizeFamily(S.family, S.lang).contacts.map((c) => plate(c, S.family.contacts.find((x) => x.id === c.id))));
   } else if (kind === "places") {
-    body = h("div", { class: "tray-plates" }, S.family.places.map(placePlate));
+    body = h("div", { class: "tray-plates" }, localizeFamily(S.family, S.lang).places.map((p) => placePlate(p, S.family.places.find((x) => x.id === p.id))));
   } else {
     const typed = kind === "typed" || !speech.canListen();
     body = h("div", { class: "tray-tasks-wrap" },
@@ -631,7 +661,7 @@ function hideTray() { $("tray").hidden = true; $("tray").replaceChildren(); }
 
 function renderMarks({ total, done }) {
   const ol = $("marks");
-  ol.setAttribute("aria-label", S.lang === "en" ? `Step ${Math.min(done + 1, total)} of ${total}` : `${total} में से कदम ${Math.min(done + 1, total)}`);
+  ol.setAttribute("aria-label", t("stepOf", { n: Math.min(done + 1, total), total }));
   ol.replaceChildren(...Array.from({ length: total }, (_, i) => {
     const state = i < done ? "is-done" : i === done ? "is-now" : "is-todo";
     return h("li", { class: `mark ${state}` }, i < done ? icon("check") : null);
@@ -663,7 +693,7 @@ function postmark(word, legend) {
 
 function showStamp() {
   const s = stampEl();
-  const time = new Date(now()).toLocaleTimeString(S.lang === "en" ? "en-IN" : "hi-IN", { hour: "numeric", minute: "2-digit" });
+  const time = new Date(now()).toLocaleTimeString(localeOf(S.lang), { hour: "numeric", minute: "2-digit" });
   s.replaceChildren(postmark(t("doneStamp"), `${t("saathi")} · ${time}`));
   s.setAttribute("aria-label", t("doneStamp"));
   s.hidden = false;
@@ -701,31 +731,32 @@ function renderUnderstood() {
   if (!u) { dl.replaceChildren(h("div", { class: "p-empty" }, t("understoodEmpty"))); return; }
   const def = intentDef(u.intent);
   const title = def?.recipe ? pick(S.recipes[def.recipe].title, S.lang) : u.intent ?? "—";
-  const slotText = [u.slots?.contact_name, u.slots?.place_name].filter(Boolean).join(" · ") || (u.missing?.length ? `— (${u.missing.join(", ")}?)` : "—");
-  const src = u.source === "claude" ? t("claude") : u.source === "button" ? (S.lang === "en" ? "button" : "बटन") : t("rules");
+  const shownSlots = slotsFor(u.slots ?? {}, S.lang);
+  const slotText = [shownSlots.contact_name, shownSlots.place_name].filter(Boolean).join(" · ") || (u.missing?.length ? `— (${u.missing.join(", ")}?)` : "—");
+  const src = u.source === "claude" ? t("claude") : u.source === "button" ? t("srcButton") : t("rules");
   const a = S.lastAction;
   const row = (k, v, mono) => h("div", { class: "p-fact" }, h("dt", {}, k), h("dd", { class: mono ? "is-code" : "" }, v));
   dl.replaceChildren(
-    row(t("intent"), u.intent ? `${title}` : (S.lang === "en" ? "not understood" : "समझ नहीं आया")),
+    row(t("intent"), u.intent ? `${title}` : t("notUnderstoodShort")),
     row("id", u.intent ?? "null", true),
     row(t("slots"), slotText),
     row(t("source"), src),
     row(t("confidence"), typeof u.confidence === "number" ? u.confidence.toFixed(2) : "—", true),
-    ...(a ? [row(S.lang === "en" ? "Engine" : "इंजन", `${a.type}${a.target ? ` → ${a.target}` : ""}`, true)] : []));
+    ...(a ? [row(t("engine"), `${a.type}${a.target ? ` → ${a.target}` : ""}`, true)] : []));
 }
 
 function renderProviders() {
   const dl = $("p-providers");
   const c = S.caps ?? {};
   const keyNote = (has) => (has ? "" : ` (${t("keyNotSet")})`);
-  const sttName = c.stt === "sarvam" ? "Sarvam" : c.stt === "web" ? "Chrome Web Speech" : (S.lang === "en" ? "typed (this browser cannot listen)" : "लिखकर (यह ब्राउज़र सुन नहीं सकता)");
-  const ttsName = c.tts === "sarvam" ? "Sarvam" : c.tts === "web" ? `Web Speech${c.hindiVoice ? " hi-IN" : ""}` : (S.lang === "en" ? "captions only" : "सिर्फ़ लिखा हुआ");
+  const sttName = c.stt === "sarvam" ? "Sarvam" : c.stt === "web" ? "Chrome Web Speech" : t("sttTyped");
+  const ttsName = c.tts === "sarvam" ? "Sarvam" : c.tts === "web" ? `Web Speech${c.hindiVoice ? " hi-IN" : ""}` : t("ttsCaptions");
   const row = (k, v) => h("div", { class: "p-fact" }, h("dt", {}, k), h("dd", {}, v));
   dl.replaceChildren(
     row(t("server"), S.info ? `${t("serverOn")} · v${S.info.version ?? "?"}` : t("serverOff")),
     row(t("speechIn"), S.info ? `${sttName}${c.stt === "sarvam" ? "" : ` · Sarvam${keyNote(S.info.sarvam)}`}` : sttName),
     row(t("speechOut"), ttsName),
-    row(t("intentProvider"), S.info ? `${t("rules")} · Claude${S.info.claude ? ` (${S.info.model ?? "on"})` : keyNote(false)}` : `${t("rules")} (${S.lang === "en" ? "in the browser" : "ब्राउज़र में"})`));
+    row(t("intentProvider"), S.info ? `${t("rules")} · Claude${S.info.claude ? ` (${S.info.model ?? "on"})` : keyNote(false)}` : `${t("rules")} (${t("inBrowser")})`));
 }
 
 function addEvent(text) {
@@ -737,7 +768,7 @@ function renderEvents() {
   const ol = $("p-events");
   if (!S.events.length) { ol.replaceChildren(h("li", { class: "p-empty" }, t("eventsEmpty"))); return; }
   ol.replaceChildren(...S.events.slice(-10).map((e) => h("li", { class: "p-line" },
-    h("span", { class: "p-who is-time" }, e.at.toLocaleTimeString(S.lang === "en" ? "en-IN" : "hi-IN", { hour: "numeric", minute: "2-digit" })),
+    h("span", { class: "p-who is-time" }, e.at.toLocaleTimeString(localeOf(S.lang), { hour: "numeric", minute: "2-digit" })),
     h("span", { class: "p-said" }, e.text))));
 }
 
@@ -793,19 +824,21 @@ function selectTab(which) {
 
 const idleLine = () => (speech.canListen() || !S.caps ? t("idle") : t("idleTyped"));
 
+/** BCP 47 tag for the page: Hinglish is Hindi in Latin script. */
+const htmlLang = () => (S.lang === "hl" ? "hi-Latn" : S.lang);
+
 function applyStatic() {
-  document.documentElement.lang = S.lang;
+  document.documentElement.lang = htmlLang();
   document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
-  $("device").setAttribute("aria-label", S.lang === "en" ? "Demo phone" : "डेमो फ़ोन");
+  $("device").setAttribute("aria-label", t("demoPhone"));
   $("sheet").setAttribute("aria-label", t("saathi"));
-  $("lang-hi").setAttribute("aria-pressed", String(S.lang === "hi"));
-  $("lang-en").setAttribute("aria-pressed", String(S.lang === "en"));
+  for (const l of ["hi", "hl", "en"]) $(`lang-${l}`).setAttribute("aria-pressed", String(S.lang === l));
   $("p-typed-input").setAttribute("placeholder", t("typePlaceholder"));
-  $("p-typed-input").setAttribute("lang", S.lang);
+  $("p-typed-input").setAttribute("lang", htmlLang());
 }
 
 function applyLang(lang, { keepSetupStatus = false } = {}) {
-  S.lang = lang === "en" ? "en" : "hi";
+  S.lang = ["en", "hl"].includes(lang) ? lang : "hi";
   if (S.family.language !== S.lang) { S.family.language = S.lang; store(KEYS.family, S.family); }
   applyStatic();
   phone.render();
@@ -830,7 +863,7 @@ function resetDemo() {
   S.events = [];
   S.understood = null;
   S.lastAction = null;
-  S.lastLine = "";
+  S.lastLine = null;
   S.clockOffset = 0;
   S.medlog = [];
   persistLog();
@@ -855,7 +888,7 @@ function wire() {
     if (speech.isListening()) { speech.stopListening(); return; }
     if (!speech.canListen()) {
       if (S.mode === "idle") showTray("typed");
-      await say(t("noSpeech"));
+      await say(tl("noSpeech"));
       $("tray-input")?.focus();
       return;
     }
@@ -880,8 +913,7 @@ function wire() {
       $(`tab-${next}`).focus();
     });
   }
-  $("lang-hi").addEventListener("click", () => applyLang("hi"));
-  $("lang-en").addEventListener("click", () => applyLang("en"));
+  for (const l of ["hi", "hl", "en"]) $(`lang-${l}`).addEventListener("click", () => applyLang(l));
   $("ctl-reset").addEventListener("click", resetDemo);
   $("ctl-setup").addEventListener("click", () => {
     selectTab("setup");
@@ -960,6 +992,7 @@ const controller = {
   repeat,
   runHelp,
   checkReminders,
+  applyLang,
 };
 
 boot().catch((err) => {

@@ -5,6 +5,7 @@ import { h } from "./dom.js";
 import { icon } from "./icons.js";
 import { SCREENS } from "./apps/index.js";
 import { DEFAULT_STATE } from "./phone-state.js";
+import { localizeFamily } from "./text.js";
 
 export function createPhone(root, { getFamily, getLang, onChange, onTap }) {
   let state = { ...DEFAULT_STATE };
@@ -13,8 +14,9 @@ export function createPhone(root, { getFamily, getLang, onChange, onTap }) {
   let cleanups = [];
 
   const top = () => stack[stack.length - 1];
-  const L = (hi, en) => (getLang() === "en" ? en : hi);
-  const timeText = () => new Date().toLocaleTimeString(getLang() === "en" ? "en-IN" : "hi-IN", { hour: "numeric", minute: "2-digit" });
+  /** Mock-app text: Hindi, English, or Roman Hinglish (falls back to Hindi). */
+  const L = (hi, en, hl) => { const l = getLang(); return l === "en" ? en : l === "hl" ? (hl ?? hi) : hi; };
+  const timeText = () => new Date().toLocaleTimeString(getLang() === "hi" ? "hi-IN" : "en-IN", { hour: "numeric", minute: "2-digit" });
 
   function button(id, opts = {}, ...kids) {
     const el = h("button", {
@@ -40,7 +42,7 @@ export function createPhone(root, { getFamily, getLang, onChange, onTap }) {
       screen: t.screen,
       params: t.params,
       state,
-      family: getFamily(),
+      family: localizeFamily(getFamily(), getLang()),
       lang: getLang(),
       L,
       button,
@@ -64,21 +66,21 @@ export function createPhone(root, { getFamily, getLang, onChange, onTap }) {
   function statusBar() {
     const s = state;
     const marks = [
-      s.torch && ["torch", L("टॉर्च चालू", "Torch on")],
-      s.silent && ["bellOff", L("साइलेंट", "Silent")],
-      s.aeroplane && ["plane", L("एयरोप्लेन मोड", "Aeroplane mode")],
-      s.mobile_data && !s.aeroplane && ["data", L("मोबाइल डेटा", "Mobile data")],
+      s.torch && ["torch", L("टॉर्च चालू", "Torch on", "Torch chalu")],
+      s.silent && ["bellOff", L("साइलेंट", "Silent", "Silent")],
+      s.aeroplane && ["plane", L("एयरोप्लेन मोड", "Aeroplane mode", "Aeroplane mode")],
+      s.mobile_data && !s.aeroplane && ["data", L("मोबाइल डेटा", "Mobile data", "Mobile data")],
     ].filter(Boolean);
-    return h("div", { class: "sb", role: "status", "aria-label": marks.map((m) => m[1]).join(", ") || L("फ़ोन की स्थिति", "Phone status") },
+    return h("div", { class: "sb", role: "status", "aria-label": marks.map((m) => m[1]).join(", ") || L("फ़ोन की स्थिति", "Phone status", "Phone ki sthiti") },
       h("span", { class: "sb-time" }, timeText()),
       h("span", { class: "sb-icons", "aria-hidden": "true" }, marks.map((m) => icon(m[0])), icon("signal"), icon("battery")));
   }
 
   function navBar(ctx) {
-    return h("nav", { class: "nb", "aria-label": L("फ़ोन के बटन", "Phone buttons") },
-      button("nav.back", { class: "nb-btn", label: L("पीछे", "Back"), onTap: () => ctx.back() }, icon("navBack")),
-      button("nav.home", { class: "nb-btn", label: L("होम (गोल बटन)", "Home (round button)"), onTap: () => ctx.home() }, icon("navHome")),
-      button("nav.recents", { class: "nb-btn", label: L("हाल के ऐप", "Recent apps") }, icon("navRecents")));
+    return h("nav", { class: "nb", "aria-label": L("फ़ोन के बटन", "Phone buttons", "Phone ke button") },
+      button("nav.back", { class: "nb-btn", label: L("पीछे", "Back", "Peeche"), onTap: () => ctx.back() }, icon("navBack")),
+      button("nav.home", { class: "nb-btn", label: L("होम (गोल बटन)", "Home (round button)", "Home (gol button)"), onTap: () => ctx.home() }, icon("navHome")),
+      button("nav.recents", { class: "nb-btn", label: L("हाल के ऐप", "Recent apps", "Haal ke app") }, icon("navRecents")));
   }
 
   function render(reason = "render") {

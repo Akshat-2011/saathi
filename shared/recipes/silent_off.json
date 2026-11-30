@@ -1,16 +1,16 @@
 {
-  "id": "silent_off", "version": "1.0.0", "app": "quick_settings",
-  "title": {"hi": "साइलेंट बंद करना", "en": "Turn off silent mode"},
+  "id": "silent_off", "version": "1.1.0", "app": "quick_settings",
+  "title": {"hi": "साइलेंट बंद करना", "en": "Turn off silent mode", "hl": "Silent band karna"},
   "slots": [],
-  "confirm": {"hi": "आप फ़ोन की घंटी चालू करना चाहते हैं? हाँ बोलिए।", "en": "You want the phone to ring again. Say yes."},
-  "already": {"when": {"state": {"silent": false}}, "say": {"hi": "साइलेंट पहले से बंद है। फ़ोन की घंटी चालू है।", "en": "Silent mode is already off. The ringer is on."}},
+  "confirm": {"hi": "आप फ़ोन की घंटी चालू करना चाहते हैं? हाँ बोलिए।", "en": "You want the phone to ring again. Say yes.", "hl": "Aap phone ki ghanti chalu karna chahte hain? Haan boliye."},
+  "already": {"when": {"state": {"silent": false}}, "say": {"hi": "साइलेंट पहले से बंद है। फ़ोन की घंटी चालू है।", "en": "Silent mode is already off. The ringer is on.", "hl": "Silent pehle se band hai. Phone ki ghanti chalu hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",
-     "say": {"hi": "ऊपर पीली पट्टी को नीचे खींचिए या छुइए।", "en": "Pull down or tap the yellow bar at the top."},
+     "say": {"hi": "ऊपर पीली पट्टी को नीचे खींचिए या छुइए।", "en": "Pull down or tap the yellow bar at the top.", "hl": "Upar peeli patti ko neeche kheenchiye ya chhuiye."},
      "success": {"screen": "quick_settings"}},
     {"id": "tap_silent", "screen": "quick_settings", "target": "qs.silent",
-     "say": {"hi": "साइलेंट वाले बटन को छुइए।", "en": "Tap the silent button."},
+     "say": {"hi": "साइलेंट वाले बटन को छुइए।", "en": "Tap the silent button.", "hl": "Silent wale button ko chhuiye."},
      "success": {"state": {"silent": false}}}
   ],
-  "done": {"hi": "साइलेंट बंद हो गया। अब फ़ोन की घंटी बजेगी।", "en": "Silent mode is off. The phone will ring now."}
+  "done": {"hi": "साइलेंट बंद हो गया। अब फ़ोन की घंटी बजेगी।", "en": "Silent mode is off. The phone will ring now.", "hl": "Silent band ho gaya. Ab phone ki ghanti bajegi."}
 }

@@ -1,16 +1,16 @@
 {
-  "id": "torch_on", "version": "1.0.0", "app": "quick_settings",
-  "title": {"hi": "टॉर्च जलाना", "en": "Turn on torch"},
+  "id": "torch_on", "version": "1.1.0", "app": "quick_settings",
+  "title": {"hi": "टॉर्च जलाना", "en": "Turn on torch", "hl": "Torch jalana"},
   "slots": [],
-  "confirm": {"hi": "आप टॉर्च जलाना चाहते हैं? हाँ बोलिए।", "en": "You want to turn on the torch. Say yes."},
-  "already": {"when": {"state": {"torch": true}}, "say": {"hi": "टॉर्च पहले से जल रही है।", "en": "The torch is already on."}},
+  "confirm": {"hi": "आप टॉर्च जलाना चाहते हैं? हाँ बोलिए।", "en": "You want to turn on the torch. Say yes.", "hl": "Aap torch jalana chahte hain? Haan boliye."},
+  "already": {"when": {"state": {"torch": true}}, "say": {"hi": "टॉर्च पहले से जल रही है।", "en": "The torch is already on.", "hl": "Torch pehle se jal rahi hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",
-     "say": {"hi": "ऊपर पीली पट्टी को नीचे खींचिए या छुइए।", "en": "Pull down or tap the yellow bar at the top."},
+     "say": {"hi": "ऊपर पीली पट्टी को नीचे खींचिए या छुइए।", "en": "Pull down or tap the yellow bar at the top.", "hl": "Upar peeli patti ko neeche kheenchiye ya chhuiye."},
      "success": {"screen": "quick_settings"}},
     {"id": "tap_torch", "screen": "quick_settings", "target": "qs.torch",
-     "say": {"hi": "टॉर्च वाले बटन को छुइए।", "en": "Tap the torch button."},
+     "say": {"hi": "टॉर्च वाले बटन को छुइए।", "en": "Tap the torch button.", "hl": "Torch wale button ko chhuiye."},
      "success": {"state": {"torch": true}}}
   ],
-  "done": {"hi": "टॉर्च जल गई। बंद करने के लिए यही बटन फिर से छुइए।", "en": "The torch is on. Tap the same button again to turn it off."}
+  "done": {"hi": "टॉर्च जल गई। बंद करने के लिए यही बटन फिर से छुइए।", "en": "The torch is on. Tap the same button again to turn it off.", "hl": "Torch jal gayi. Band karne ke liye yahi button phir se chhuiye."}
 }

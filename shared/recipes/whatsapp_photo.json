@@ -1,27 +1,27 @@
 {
-  "id": "whatsapp_photo", "version": "1.0.0", "app": "whatsapp",
-  "title": {"hi": "व्हाट्सएप पर फ़ोटो भेजना", "en": "Send a photo on WhatsApp"},
+  "id": "whatsapp_photo", "version": "1.1.0", "app": "whatsapp",
+  "title": {"hi": "व्हाट्सएप पर फ़ोटो भेजना", "en": "Send a photo on WhatsApp", "hl": "WhatsApp par photo bhejna"},
   "slots": ["contact"],
-  "confirm": {"hi": "आप {contact_spoken} को व्हाट्सएप पर फ़ोटो भेजना चाहते हैं? हाँ बोलिए।", "en": "You want to send a photo to {contact_spoken} on WhatsApp. Say yes."},
+  "confirm": {"hi": "आप {contact_spoken} को व्हाट्सएप पर फ़ोटो भेजना चाहते हैं? हाँ बोलिए।", "en": "You want to send a photo to {contact_spoken} on WhatsApp. Say yes.", "hl": "Aap {contact_spoken} ko WhatsApp par photo bhejna chahte hain? Haan boliye."},
   "steps": [
     {"id": "open_whatsapp", "screen": "home", "target": "app.whatsapp",
-     "say": {"hi": "हरे रंग के व्हाट्सएप निशान को छुइए।", "en": "Tap the green WhatsApp icon."},
+     "say": {"hi": "हरे रंग के व्हाट्सएप निशान को छुइए।", "en": "Tap the green WhatsApp icon.", "hl": "Hare rang ke WhatsApp nishan ko chhuiye."},
      "success": {"screen": "wa_chats"}},
     {"id": "open_chat", "screen": "wa_chats", "target": "wa.chat.{contact_id}",
-     "say": {"hi": "{contact_spoken} के नाम को छुइए।", "en": "Tap the name {contact_spoken}."},
+     "say": {"hi": "{contact_spoken} के नाम को छुइए।", "en": "Tap the name {contact_spoken}.", "hl": "{contact_spoken} ke naam ko chhuiye."},
      "success": {"screen": "wa_chat"}},
     {"id": "tap_attach", "screen": "wa_chat", "target": "wa.attach",
-     "say": {"hi": "नीचे क्लिप वाले निशान को छुइए।", "en": "Tap the paperclip sign at the bottom."},
+     "say": {"hi": "नीचे क्लिप वाले निशान को छुइए।", "en": "Tap the paperclip sign at the bottom.", "hl": "Neeche clip wale nishan ko chhuiye."},
      "success": {"screen": "wa_attach"}},
     {"id": "tap_gallery", "screen": "wa_attach", "target": "wa.attach.gallery",
-     "say": {"hi": "गैलरी को छुइए।", "en": "Tap Gallery."},
+     "say": {"hi": "गैलरी को छुइए।", "en": "Tap Gallery.", "hl": "Gallery ko chhuiye."},
      "success": {"screen": "wa_gallery"}},
     {"id": "pick_photo", "screen": "wa_gallery", "target": "wa.photo.1",
-     "say": {"hi": "जो फ़ोटो भेजनी है, उसे छुइए।", "en": "Tap the photo you want to send."},
+     "say": {"hi": "जो फ़ोटो भेजनी है, उसे छुइए।", "en": "Tap the photo you want to send.", "hl": "Jo photo bhejni hai, use chhuiye."},
      "success": {"screen": "wa_preview"}},
     {"id": "tap_send", "screen": "wa_preview", "target": "wa.send", "sensitive_action": true,
-     "say": {"hi": "भेजने के लिए हरे तीर को छुइए।", "en": "Tap the green arrow to send."},
+     "say": {"hi": "भेजने के लिए हरे तीर को छुइए।", "en": "Tap the green arrow to send.", "hl": "Bhejne ke liye hare teer ko chhuiye."},
      "success": {"screen": "wa_chat", "state": {"wa_sent": true}}}
   ],
-  "done": {"hi": "फ़ोटो भेज दी गई।", "en": "The photo has been sent."}
+  "done": {"hi": "फ़ोटो भेज दी गई।", "en": "The photo has been sent.", "hl": "Photo bhej di gayi."}
 }

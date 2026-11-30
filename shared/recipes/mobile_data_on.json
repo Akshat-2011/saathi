@@ -1,16 +1,16 @@
 {
-  "id": "mobile_data_on", "version": "1.0.0", "app": "quick_settings",
-  "title": {"hi": "मोबाइल डेटा चालू करना", "en": "Turn on mobile data"},
+  "id": "mobile_data_on", "version": "1.1.0", "app": "quick_settings",
+  "title": {"hi": "मोबाइल डेटा चालू करना", "en": "Turn on mobile data", "hl": "Mobile data chalu karna"},
   "slots": [],
-  "confirm": {"hi": "आप इंटरनेट चालू करना चाहते हैं? हाँ बोलिए।", "en": "You want to turn on the internet. Say yes."},
-  "already": {"when": {"state": {"mobile_data": true}}, "say": {"hi": "मोबाइल डेटा पहले से चालू है।", "en": "Mobile data is already on."}},
+  "confirm": {"hi": "आप इंटरनेट चालू करना चाहते हैं? हाँ बोलिए।", "en": "You want to turn on the internet. Say yes.", "hl": "Aap internet chalu karna chahte hain? Haan boliye."},
+  "already": {"when": {"state": {"mobile_data": true}}, "say": {"hi": "मोबाइल डेटा पहले से चालू है।", "en": "Mobile data is already on.", "hl": "Mobile data pehle se chalu hai."}},
   "steps": [
     {"id": "open_qs", "screen": "home", "target": "sys.quick_settings_handle",
-     "say": {"hi": "ऊपर पीली पट्टी को नीचे खींचिए या छुइए।", "en": "Pull down or tap the yellow bar at the top."},
+     "say": {"hi": "ऊपर पीली पट्टी को नीचे खींचिए या छुइए।", "en": "Pull down or tap the yellow bar at the top.", "hl": "Upar peeli patti ko neeche kheenchiye ya chhuiye."},
      "success": {"screen": "quick_settings"}},
     {"id": "tap_data", "screen": "quick_settings", "target": "qs.mobile_data",
-     "say": {"hi": "मोबाइल डेटा वाले बटन को छुइए।", "en": "Tap the mobile data button."},
+     "say": {"hi": "मोबाइल डेटा वाले बटन को छुइए।", "en": "Tap the mobile data button.", "hl": "Mobile data wale button ko chhuiye."},
      "success": {"state": {"mobile_data": true}}}
   ],
-  "done": {"hi": "मोबाइल डेटा चालू हो गया। इंटरनेट चलने में थोड़ा समय लग सकता है।", "en": "Mobile data is on. The internet may take a moment to work."}
+  "done": {"hi": "मोबाइल डेटा चालू हो गया। इंटरनेट चलने में थोड़ा समय लग सकता है।", "en": "Mobile data is on. The internet may take a moment to work.", "hl": "Mobile data chalu ho gaya. Internet chalne mein thoda samay lag sakta hai."}
 }

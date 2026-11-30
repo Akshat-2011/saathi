@@ -181,7 +181,41 @@ export async function run(ctl) {
     await ctl.answerReminder("later");
     check(S.mode === "idle" && document.getElementById("tray").hidden, "back to idle, no stale tray");
 
-    // 11. Reminder takeover and बाद में.
+    // 11. Hinglish: Roman on screen and in captions, Devanagari spoken.
+    step("hinglish");
+    const DEV = /[\u0900-\u097F]/;
+    const capText = () => [...document.querySelectorAll("#caption > .cap-s")].map((e) => e.textContent).join(" ");
+    const lastAudio = () => S.audio[S.audio.length - 1] ?? "";
+    ctl.resetDemo();
+    ctl.applyLang("hl");
+    await ctl.onHeard("torch jala do", "typed");
+    await until(() => S.mode === "confirm", "hl torch confirm");
+    check(!DEV.test(capText()) && /torch/i.test(capText()), `hl confirm caption is Roman: ${capText()}`);
+    check(DEV.test(lastAudio()), `hl confirm is spoken in Devanagari: ${lastAudio()}`);
+    ctl.onHeard("haan", "typed");
+    await guidedTo("sys.quick_settings_handle");
+    check(!DEV.test(capText()) && DEV.test(lastAudio()), "hl step 1: Roman caption, Devanagari speech");
+    userTap("sys.quick_settings_handle");
+    await guidedTo("qs.torch");
+    check(!DEV.test(ctl.phone.root.textContent), "hl quick settings screen is Roman");
+    check(!DEV.test(capText()) && DEV.test(lastAudio()), "hl step 2: Roman caption, Devanagari speech");
+    userTap("qs.torch");
+    await until(() => !S.session && ctl.stamped() && ctl.phone.state.torch === true, "hl torch done");
+    await until(() => !speechBusy(), "hl done line");
+    check(!DEV.test(capText()) && DEV.test(lastAudio()), "hl done: Roman caption, Devanagari speech");
+    // A contact name comes out Roman on screen and Devanagari in the voice.
+    ctl.resetDemo();
+    await ctl.onHeard("rahul ko phone lagao", "typed");
+    await until(() => S.mode === "confirm", "hl call confirm");
+    ctl.onHeard("haan", "typed");
+    await guidedTo("app.phone");
+    userTap("app.phone");
+    await guidedTo("dialer.contact.rahul");
+    check(/Rahul beta/.test(capText()) && /राहुल बेटा/.test(lastAudio()), `hl contact line: ${capText()} / ${lastAudio()}`);
+    check(!DEV.test(ctl.phone.root.textContent), "hl dialer is Roman");
+    ctl.applyLang("hi");
+
+    // 12. Reminder takeover and बाद में.
     step("reminder");
     ctl.resetDemo();
     ctl.runReminderNow();

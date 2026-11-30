@@ -31,6 +31,10 @@ export function timeLabel(hhmm, lang = "hi") {
   if (Number.isNaN(h)) return String(hhmm);
   const mm = String(m || 0).padStart(2, "0");
   if (lang === "en") return `${((h + 11) % 12) + 1}:${mm} ${h < 12 ? "am" : "pm"}`;
+  if (lang === "hl") {
+    const partHl = h < 4 ? "raat" : h < 12 ? "subah" : h < 16 ? "dopahar" : h < 19 ? "shaam" : "raat";
+    return `${partHl} ${((h + 11) % 12) + 1}:${mm}`;
+  }
   const part = h < 4 ? "रात" : h < 12 ? "सुबह" : h < 16 ? "दोपहर" : h < 19 ? "शाम" : "रात";
   return `${part} ${((h + 11) % 12) + 1}:${mm}`;
 }
@@ -66,3 +70,18 @@ export function reminderReply(text) {
   if (has(TAKEN)) return "taken";
   return null;
 }
+
+/** The family as shown in one language: in Hinglish, Roman names (name_hl, …) where the family gave them. */
+export function localizeFamily(family, lang) {
+  if (lang !== "hl" || !family) return family;
+  return {
+    ...family,
+    contacts: (family.contacts ?? []).map((c) => ({
+      ...c, name: c.name_hl || c.name, relation: c.relation_hl || c.relation, spoken_name: c.spoken_name_hl || c.spoken_name,
+    })),
+    places: (family.places ?? []).map((p) => ({ ...p, name: p.name_hl || p.name, address: p.address_hl || p.address })),
+  };
+}
+
+/** Locale for dates and times: Devanagari digits and words for hi, Roman for en and hl. */
+export const localeOf = (lang) => (lang === "hi" ? "hi-IN" : "en-IN");

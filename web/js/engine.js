@@ -8,15 +8,31 @@
 // recipe `confirm` line. Elements with role otp/password/pin are never used to fill text,
 // and a point_only step never reads its own target. So the cab flow has 7 steps, not 9.
 //
+// Languages: hi, en and hl (Roman Hinglish). Every action carries `say` (the line to show, in
+// session.lang) and `speak` (the line to speak: the hi line for hl, see i18n.spokenLang). A
+// recipe string without hl falls back to hi. Slot keys "x@hl" override "x" in Hinglish, and an
+// element's `label_hi` is used for the spoken line when present.
+//
 // A step with `"final": true` is the last thing to show: the guide action carries `final: true`
 // and the app ends the session after speaking it (its `success` is {never:true}).
 import { stripSensitive } from "./redact.js";
-import { fill, pick } from "./i18n.js";
+import { fill, pick, slotsFor, spokenLang } from "./i18n.js";
 
 export const MISMATCH_SAY = "यह स्क्रीन अलग है। मैं यहाँ रुक रहा हूँ। मदद चाहिए तो मदद वाला बटन छुइए।";
 export const BLOCKED_SAY = "यह पैसे या पासवर्ड वाली स्क्रीन है। यहाँ मैं मदद नहीं कर सकता। ज़रूरत हो तो परिवार को बुलाइए।";
 const MISMATCH_SAY_EN = "This screen is different. I am stopping here. Tap the Help button if you need help.";
 const BLOCKED_SAY_EN = "This is a money or password screen. I cannot help here. Call your family if needed.";
+const STOP_LINES = {
+  mismatch: { hi: MISMATCH_SAY, en: MISMATCH_SAY_EN, hl: "Yeh screen alag hai. Main yahan ruk raha hoon. Madad chahiye to Madad wala button chhuiye." },
+  blocked: { hi: BLOCKED_SAY, en: BLOCKED_SAY_EN, hl: "Yeh paise ya password wali screen hai. Yahan main madad nahin kar sakta. Zaroorat ho to parivar ko bulaiye." },
+};
+
+/** Both lines for one language-dependent text: shown (session.lang) and spoken. */
+function lines(session, make) {
+  const say = make(session.lang);
+  const sp = spokenLang(session.lang);
+  return { say, speak: sp === session.lang ? say : make(sp) };
+}
 
 export function createSession(recipe, slots = {}, lang = "hi") {
   return { recipe, slots, lang, index: 0, status: "running" };
@@ -40,9 +56,10 @@ export function matches(cond, snap) {
   });
 }
 
-function slotMap(session, snap, step) {
-  const map = { ...session.slots };
-  for (const e of snap.elements) map[`label:${e.id}`] = e.label ?? "";
+function slotMap(session, snap, step, lang) {
+  const map = slotsFor(session.slots, lang);
+  const spoken = lang !== session.lang; // building the spoken (hi) line of an hl session
+  for (const e of snap.elements) map[`label:${e.id}`] = (spoken ? e.label_hi : null) ?? e.label ?? "";
   // A point_only step never reads its own target.
   if (step?.point_only) delete map[`label:${fill(step.target, session.slots)}`];
   return map;
@@ -50,35 +67,36 @@ function slotMap(session, snap, step) {
 
 // Fill {label:id} from the snapshot. If any referenced label is missing (or was stripped as
 // sensitive), use the step's say_fallback line instead (empty fill if the step has none).
-function sayFor(session, snap, step) {
-  const map = slotMap(session, snap, step);
-  const text = pick(step.say, session.lang);
+function sayFor(session, snap, step, lang) {
+  const map = slotMap(session, snap, step, lang);
+  const text = pick(step.say, lang);
   const refs = [...text.matchAll(/\{(label:[\w.-]+)\}/g)].map((m) => m[1]);
   const missing = refs.some((k) => !map[k]);
-  const line = missing && step.say_fallback ? pick(step.say_fallback, session.lang) : text;
+  const line = missing && step.say_fallback ? pick(step.say_fallback, lang) : text;
   return fill(line, map);
 }
 
 function stop(session, type) {
   session.status = "stopped";
-  const en = session.lang === "en";
-  return { type, say: type === "blocked" ? (en ? BLOCKED_SAY_EN : BLOCKED_SAY) : (en ? MISMATCH_SAY_EN : MISMATCH_SAY) };
+  return { type, ...lines(session, (l) => pick(STOP_LINES[type], l)) };
 }
 
+const recipeLine = (session, obj) => lines(session, (l) => fill(pick(obj, l), slotsFor(session.slots, l)));
+
 export function nextAction(session, snapshot) {
-  const { recipe, lang } = session;
-  if (session.status === "done") return { type: "done", say: fill(pick(recipe.done, lang), session.slots) };
+  const { recipe } = session;
+  if (session.status === "done") return { type: "done", ...recipeLine(session, recipe.done) };
   if (snapshot?.sensitive) return stop(session, "blocked");
   if (session.status === "stopped") return stop(session, "mismatch");
 
   const snap = stripSensitive(snapshot ?? {});
-  const done = (say) => { session.status = "done"; return { type: "done", say: fill(say, session.slots) }; };
+  const done = (obj) => { session.status = "done"; return { type: "done", ...recipeLine(session, obj) }; };
 
   if (session.index === 0 && recipe.already && matches(recipe.already.when, snap)) {
-    return done(pick(recipe.already.say, lang));
+    return done(recipe.already.say);
   }
   while (session.index < recipe.steps.length && matches(recipe.steps[session.index].success, snap)) session.index++;
-  if (session.index >= recipe.steps.length) return done(pick(recipe.done, lang));
+  if (session.index >= recipe.steps.length) return done(recipe.done);
 
   let step = recipe.steps[session.index];
   const prev = session.index > 0 ? recipe.steps[session.index - 1] : null;
@@ -96,7 +114,7 @@ export function nextAction(session, snapshot) {
     type: "guide",
     stepId: step.id,
     target,
-    say: sayFor(session, snap, step),
+    ...lines(session, (l) => sayFor(session, snap, step, l)),
     pointOnly: !!step.point_only,
   };
   if (step.final) action.final = true;

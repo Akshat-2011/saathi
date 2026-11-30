@@ -14,7 +14,7 @@
 /* ---------- sheet ---------- */
 .sheet {
   position: relative; flex: none; z-index: 7;
-  padding: 14px 14px 14px;
+  padding: 14px 12px 14px;
   background: var(--stock);
   box-shadow: 0 -8px 18px -14px rgb(0 0 0 / 0.6);
 }
@@ -60,7 +60,9 @@
 .mark.is-done { border: 5px double var(--violet); background: var(--pane); }
 .mark.is-done .ic { stroke-width: 3; }
 
-.bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 84px; gap: 8px; align-items: center; }
+.bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 84px; gap: 6px; align-items: center; }
+/* Roman labels (English, Hinglish) run wider than Devanagari: tighten them a touch, same size. */
+:root:is(:lang(en), :lang(hi-Latn)) .sbtn, :root:is(:lang(en), :lang(hi-Latn)) .mic-label { letter-spacing: -0.015em; }
 .sbtn {
   height: 64px; padding: 2px 2px 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;

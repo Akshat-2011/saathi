@@ -15,9 +15,11 @@ const T = {
     consent: "दवा का जवाब 30 मिनट तक न मिले तो परिवार को सूचना भेजें (डेमो)",
     contacts: "परिवार के नाम",
     name: "नाम", relation: "रिश्ता", spoken: "साथी कैसे बोले", aliases: "दूसरे नाम (कॉमा से अलग)",
+    nameHl: "रोमन में नाम (Hinglish)", spokenHl: "रोमन में कैसे बोले",
     addContact: "नाम जोड़ें",
     places: "जगहें",
     address: "पता",
+    addressHl: "रोमन में पता (Hinglish)",
     addPlace: "जगह जोड़ें",
     meds: "दवा के समय",
     medName: "दवा का नाम (जैसा घर में बोलते हैं)",
@@ -32,6 +34,35 @@ const T = {
     badTime: "समय ऐसे लिखें: 09:00, 21:00",
     needName: "हर पंक्ति में नाम लिखें, या पंक्ति हटाएँ।",
   },
+  hl: {
+    intro: "Yeh demo data hai. Yahan likhi har cheez sirf isi browser mein rehti hai.",
+    general: "Saamanya",
+    language: "Bhasha",
+    rate: "Bolne ki raftaar",
+    slow: "dheere", fast: "tez",
+    helper: "Madad button kise phone kare",
+    consent: "Dawai ka jawab 30 minute tak na mile to parivar ko soochna bhejein (demo)",
+    contacts: "Parivar ke naam",
+    name: "Naam", relation: "Rishta", spoken: "Saathi kaise bole", aliases: "Doosre naam (comma se alag)",
+    nameHl: "Roman mein naam", spokenHl: "Roman mein kaise bole",
+    addContact: "Naam jodein",
+    places: "Jagahein",
+    address: "Pata",
+    addressHl: "Roman mein pata",
+    addPlace: "Jagah jodein",
+    meds: "Dawai ke samay",
+    medName: "Dawai ka naam (jaisa ghar mein bolte hain)",
+    times: "Samay (jaise 09:00, 21:00)",
+    addMed: "Dawai jodein",
+    remove: "Hatayein",
+    save: "Save karein",
+    reset: "Demo data wapas laayein",
+    saved: "Save ho gaya.",
+    savedNoStore: "Save ho gaya, par yeh browser yaad nahin rakhega.",
+    restored: "Demo data wapas aa gaya.",
+    badTime: "Samay aise likhein: 09:00, 21:00",
+    needName: "Har line mein naam likhein, ya line hatayein.",
+  },
   en: {
     intro: "This is demo data. Everything here stays in this browser only.",
     general: "General",
@@ -42,9 +73,11 @@ const T = {
     consent: "Tell the family if a medicine reminder gets no answer for 30 minutes (demo)",
     contacts: "Family names",
     name: "Name", relation: "Relation", spoken: "How Saathi says it", aliases: "Other names (comma separated)",
+    nameHl: "Name in Roman (Hinglish)", spokenHl: "How to say it, in Roman",
     addContact: "Add a name",
     places: "Places",
     address: "Address",
+    addressHl: "Address in Roman (Hinglish)",
     addPlace: "Add a place",
     meds: "Medicine times",
     medName: "Medicine name (as the family says it)",
@@ -68,9 +101,10 @@ const splitList = (s) => String(s ?? "").split(/[,،]/).map((x) => x.trim()).fil
 const uniq = (a) => [...new Set(a.filter(Boolean))];
 
 /** Aliases the intent matcher can find: typed aliases plus name, relation and spoken name. */
-export function deriveAliases({ name, relation, spoken_name, aliases }) {
+export function deriveAliases({ name, relation, spoken_name, aliases, name_hl }) {
   const base = baseName(name);
-  return uniq([...(aliases ?? []), base, base.split(" ")[0], relation, spoken_name].map((x) => String(x ?? "").trim()));
+  const roman = baseName(name_hl ?? "");
+  return uniq([...(aliases ?? []), base, base.split(" ")[0], relation, spoken_name, roman.toLowerCase()].map((x) => String(x ?? "").trim()));
 }
 
 /** Make any stored family safe to use: arrays present, ids unique, demo flag kept. */
@@ -80,15 +114,17 @@ export function normalizeFamily(f, fallback) {
   fam.contacts = (src.contacts ?? []).filter((c) => c?.name).map((c, i) => ({
     id: String(c.id || `contact_${i + 1}`), name: c.name, relation: c.relation ?? "", spoken_name: c.spoken_name || baseName(c.name),
     phone_masked: c.phone_masked ?? `98XXXXXX${String(i + 1).padStart(2, "0")}`, aliases: deriveAliases(c),
+    name_hl: c.name_hl || "", spoken_name_hl: c.spoken_name_hl || baseName(c.name_hl ?? ""), relation_hl: c.relation_hl || "",
   }));
   fam.places = (src.places ?? []).filter((p) => p?.name).map((p, i) => ({
-    id: String(p.id || `place_${i + 1}`), name: p.name, address: p.address ?? "", aliases: uniq([...(p.aliases ?? []), p.name]),
+    id: String(p.id || `place_${i + 1}`), name: p.name, address: p.address ?? "", aliases: uniq([...(p.aliases ?? []), p.name, (p.name_hl ?? "").toLowerCase()]),
+    name_hl: p.name_hl || "", address_hl: p.address_hl || "",
   }));
   fam.medicines = (src.medicines ?? []).filter((m) => m?.name).map((m, i) => ({
     id: String(m.id || `med_${i + 1}`), name: m.name, times: (m.times ?? []).filter(isValidTime),
   }));
   fam.speech_rate = Math.min(1.2, Math.max(0.6, Number(fam.speech_rate) || 0.85));
-  fam.language = fam.language === "en" ? "en" : "hi";
+  fam.language = ["en", "hl"].includes(fam.language) ? fam.language : "hi";
   if (!fam.contacts.some((c) => c.id === fam.helper_contact_id)) fam.helper_contact_id = fam.contacts[0]?.id ?? null;
   fam.consent_alert_family = fam.consent_alert_family === true;
   return fam;
@@ -113,14 +149,18 @@ export function renderSetup(container, family, { lang, onSave, onRestore, status
   function readForm(form) {
     const fd = new FormData(form);
     const get = (k) => String(fd.get(k) ?? "").trim();
-    work.language = get("language") === "en" ? "en" : "hi";
+    work.language = ["en", "hl"].includes(get("language")) ? get("language") : "hi";
     work.speech_rate = Number(get("speech_rate")) || 0.85;
     work.helper_contact_id = get("helper") || null;
     work.consent_alert_family = fd.get("consent") === "on";
     work.contacts = work.contacts.map((c, i) => ({
       ...c, name: get(`c${i}.name`), relation: get(`c${i}.relation`), spoken_name: get(`c${i}.spoken`), aliases: splitList(get(`c${i}.aliases`)),
+      name_hl: get(`c${i}.name_hl`), spoken_name_hl: get(`c${i}.spoken_hl`),
     }));
-    work.places = work.places.map((p, i) => ({ ...p, name: get(`p${i}.name`), address: get(`p${i}.address`), aliases: splitList(get(`p${i}.aliases`)) }));
+    work.places = work.places.map((p, i) => ({
+      ...p, name: get(`p${i}.name`), address: get(`p${i}.address`), aliases: splitList(get(`p${i}.aliases`)),
+      name_hl: get(`p${i}.name_hl`), address_hl: get(`p${i}.address_hl`),
+    }));
     work.medicines = work.medicines.map((m, i) => ({ ...m, name: get(`m${i}.name`), timesText: get(`m${i}.times`), times: splitList(get(`m${i}.times`)) }));
   }
 
@@ -140,7 +180,8 @@ export function renderSetup(container, family, { lang, onSave, onRestore, status
 
       h("fieldset", { class: "f-set" }, h("legend", {}, t.general),
         field(t.language, h("select", { name: "language" },
-          h("option", { value: "hi", selected: work.language !== "en" ? true : null }, "हिंदी"),
+          h("option", { value: "hi", selected: work.language === "hi" ? true : null }, "हिंदी"),
+          h("option", { value: "hl", selected: work.language === "hl" ? true : null }, "Hinglish"),
           h("option", { value: "en", selected: work.language === "en" ? true : null }, "English"))),
         h("div", { class: "f-field" }, h("span", { class: "f-label", id: "f-rate-l" }, t.rate),
           h("div", { class: "f-range" }, h("span", {}, t.slow), rate, h("span", {}, t.fast), rateOut)),
@@ -152,6 +193,8 @@ export function renderSetup(container, family, { lang, onSave, onRestore, status
           field(t.name, text(`c${i}.name`, c.name, { required: true })),
           field(t.relation, text(`c${i}.relation`, c.relation)),
           field(t.spoken, text(`c${i}.spoken`, c.spoken_name)),
+          field(t.nameHl, text(`c${i}.name_hl`, c.name_hl, { lang: "en" })),
+          field(t.spokenHl, text(`c${i}.spoken_hl`, c.spoken_name_hl, { lang: "en" })),
           field(t.aliases, text(`c${i}.aliases`, (c.aliases ?? []).join(", "))),
           rowRemove(`${t.remove}: ${c.name}`, () => { readForm(form); work.contacts.splice(i, 1); draw(); }))),
         h("button", { type: "button", class: "f-add", onclick: () => { readForm(form); work.contacts.push({ id: freshId("contact", work.contacts), name: "", relation: "", spoken_name: "", aliases: [] }); draw(); } }, icon("plus"), t.addContact)),
@@ -160,6 +203,8 @@ export function renderSetup(container, family, { lang, onSave, onRestore, status
         work.places.map((p, i) => h("div", { class: "f-row" },
           field(t.name, text(`p${i}.name`, p.name, { required: true })),
           field(t.address, text(`p${i}.address`, p.address)),
+          field(t.nameHl, text(`p${i}.name_hl`, p.name_hl, { lang: "en" })),
+          field(t.addressHl, text(`p${i}.address_hl`, p.address_hl, { lang: "en" })),
           field(t.aliases, text(`p${i}.aliases`, (p.aliases ?? []).join(", "))),
           rowRemove(`${t.remove}: ${p.name}`, () => { readForm(form); work.places.splice(i, 1); draw(); }))),
         h("button", { type: "button", class: "f-add", onclick: () => { readForm(form); work.places.push({ id: freshId("place", work.places), name: "", address: "", aliases: [] }); draw(); } }, icon("plus"), t.addPlace)),

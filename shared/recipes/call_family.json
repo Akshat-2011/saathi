@@ -1,15 +1,15 @@
 {
-  "id": "call_family", "version": "1.0.0", "app": "phone",
-  "title": {"hi": "परिवार को फ़ोन करना", "en": "Call a family member"},
+  "id": "call_family", "version": "1.1.0", "app": "phone",
+  "title": {"hi": "परिवार को फ़ोन करना", "en": "Call a family member", "hl": "Parivar ko phone karna"},
   "slots": ["contact"],
-  "confirm": {"hi": "आप {contact_spoken} को फ़ोन करना चाहते हैं? हाँ बोलिए।", "en": "You want to call {contact_spoken}. Say yes."},
+  "confirm": {"hi": "आप {contact_spoken} को फ़ोन करना चाहते हैं? हाँ बोलिए।", "en": "You want to call {contact_spoken}. Say yes.", "hl": "Aap {contact_spoken} ko phone karna chahte hain? Haan boliye."},
   "steps": [
     {"id": "open_phone", "screen": "home", "target": "app.phone",
-     "say": {"hi": "फ़ोन वाले निशान को छुइए।", "en": "Tap the phone icon."},
+     "say": {"hi": "फ़ोन वाले निशान को छुइए।", "en": "Tap the phone icon.", "hl": "Phone wale nishan ko chhuiye."},
      "success": {"screen": "dialer"}},
     {"id": "tap_contact", "screen": "dialer", "target": "dialer.contact.{contact_id}",
-     "say": {"hi": "{contact_spoken} के नाम को छुइए।", "en": "Tap the name {contact_spoken}."},
+     "say": {"hi": "{contact_spoken} के नाम को छुइए।", "en": "Tap the name {contact_spoken}.", "hl": "{contact_spoken} ke naam ko chhuiye."},
      "success": {"screen": "calling"}}
   ],
-  "done": {"hi": "फ़ोन लग रहा है। बात होने के बाद लाल बटन छुइए।", "en": "The call is connecting. Tap the red button when you finish."}
+  "done": {"hi": "फ़ोन लग रहा है। बात होने के बाद लाल बटन छुइए।", "en": "The call is connecting. Tap the red button when you finish.", "hl": "Phone lag raha hai. Baat hone ke baad laal button chhuiye."}
 }
