@@ -1,6 +1,6 @@
 # Surface: Saathi phone simulator (web/index.html)
 
-Mode: Operate. Users: an elderly Hindi speaker (the phone) and hackathon judges (the side panel). Job: finish a phone task by voice with one highlighted control at a time. Constraints: PRODUCT.md (large type, AAA instructions, ≥56px targets, reduced motion, Devanagari default). Memorable moment: the postmark ring landing on the exact control Saathi means.
+Mode: Operate. Users: an elderly Hindi speaker (the phone) and hackathon judges (the side panel). Job: finish a phone task by voice with one highlighted control at a time. Constraints: PRODUCT.md (large type, AAA instructions, ≥56px targets, reduced motion, Devanagari default). Memorable moment: the postmark ring landing on the exact control Saathi means, inside the real app, while Saathi itself shrinks to a bubble.
 
 ## Direction contract
 
@@ -10,7 +10,7 @@ OWN-WORLD: Inland-letter blue stock (#D6E6F5) is the Saathi layer's ground. Near
 
 STORY: The grandparent hears and reads one short line, sees exactly one control stamped, taps it, and sees the step postmarked. A judge sees the transcript, what was understood, the providers in use, and that Saathi never taps.
 
-FIRST VIEWPORT: On desktop, a centred 390×844 phone. The mock app is the top ~60%. Below it sits the Saathi sheet: a perforated rule, a caption pane (30px/800 ink), a row of step postmarks, then रुको / फिर से / मदद (64px) and an 84px red mic. Right of the phone, a judge panel: transcript, intent, provider status, demo controls. On a phone, the phone UI fills the screen and the panel moves below it.
+FIRST VIEWPORT: On desktop, a centred 390×844 phone whose mock app fills the whole screen, as on a real Android phone. Saathi is an overlay, not a sheet. When idle, it is a 68px post-red floating mic bubble docked to the right screen edge, which can be dragged along that edge. When active, the bubble opens into a compact letter-pane caption card (one 28px/800 ink line of at most three lines, step postmarks, रुको / फिर से / मदद at ≥56px, and the mic). The card auto-docks to the top or bottom so it never covers the stamped target. When done, the card shows the हो गया postmark, then folds back into the bubble. The phone frame has physical side buttons: the volume rocker changes the volume, and holding both for 3 seconds (Android's accessibility shortcut) opens Saathi, with a hold-progress ring. The judge panel sits right of the phone. On a phone-width screen, the phone UI fills the viewport and the panel stacks below.
 
 FORM: Antardeshiya (inland letter), my grounded candidate 3 of 7. seed:0df8ddd34fb5097d. Raises: ikeda → pure ink on letter panes, no grey text; timetable → one type size, rank by weight; botanical → caption fixed in place and size every step; goods → fixed contact name plates. Signature interaction: the double-ring postmark stamps onto the target (scale 1.12→1, ink settles, 220ms ease-out; reduced motion shows a static ring). Each completed step gets a violet postmark in the step row.
 
