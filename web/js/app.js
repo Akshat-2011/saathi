@@ -70,14 +70,22 @@ const intentDef = (id) => S.intents.intents.find((i) => i.id === id);
 
 /* ---------- caption and speech ---------- */
 
+/** The done postmark lives inside the caption pane (floated top-right, text wraps round it),
+ * so it never reaches the mock app or its nav bar. One element, kept across caption changes. */
+let stampNode = null;
+const stampEl = () => (stampNode ??= document.getElementById("done-stamp"));
+const stamped = () => !stampEl().hidden;
+
 function setCaption(text, active = -1) {
   const parts = splitSentences(text);
   const cap = $("caption");
-  cap.replaceChildren(...parts.map((p, i) => h("span", { class: active === -1 || i === active ? "is-now" : "" }, `${p} `)));
+  const spans = parts.map((p, i) => h("span", { class: `cap-s${active === -1 || i === active ? " is-now" : ""}` }, `${p} `));
+  cap.replaceChildren(...(stamped() ? [stampEl()] : []), ...spans);
 }
+const sentenceSpans = () => [...$("caption").querySelectorAll(":scope > .cap-s")];
 
 function followSentence(i) {
-  const spans = [...$("caption").children];
+  const spans = sentenceSpans();
   spans.forEach((s, k) => s.classList.toggle("is-now", k === i));
   const el = spans[i];
   if (el) $("caption").scrollTo({ top: Math.max(0, el.offsetTop - 4), behavior: "smooth" });
@@ -92,9 +100,11 @@ async function say(text, { log = true } = {}) {
   setCaption(text, 0);
   const ok = await speech.speak(text, { lang: S.lang, rate: S.family.speech_rate, onSentence: followSentence });
   if (ok) {
-    [...$("caption").children].forEach((s) => s.classList.add("is-now"));
-    const last = $("caption").lastElementChild;
-    if (last) $("caption").scrollTo({ top: Math.max(0, last.offsetTop - 4) });
+    const spans = sentenceSpans();
+    spans.forEach((s) => s.classList.add("is-now"));
+    // With the done postmark showing, rest at the top so the stamp stays in view.
+    const last = spans[spans.length - 1];
+    $("caption").scrollTo({ top: stamped() || !last ? 0 : Math.max(0, last.offsetTop - 4) });
   }
   return ok;
 }
@@ -646,16 +656,20 @@ function postmark(word, legend) {
 }
 
 function showStamp() {
-  const s = $("done-stamp");
+  const s = stampEl();
   const time = new Date(now()).toLocaleTimeString(S.lang === "en" ? "en-IN" : "hi-IN", { hour: "numeric", minute: "2-digit" });
   s.replaceChildren(postmark(t("doneStamp"), `${t("saathi")} · ${time}`));
   s.setAttribute("aria-label", t("doneStamp"));
   s.hidden = false;
+  const cap = $("caption");
+  if (s.parentNode !== cap) cap.prepend(s);
   s.classList.remove("is-stamping");
   void s.offsetWidth;
   s.classList.add("is-stamping");
+  // Re-inserting the node on the next caption must not replay the stamp-in.
+  setTimeout(() => s.classList.remove("is-stamping"), 400);
 }
-function clearStamp() { $("done-stamp").hidden = true; }
+function clearStamp() { stampEl().hidden = true; stampEl().remove(); }
 
 /* ---------- demo panel ---------- */
 
@@ -928,6 +942,7 @@ const controller = {
   S,
   get phone() { return phone; },
   get overlay() { return overlay; },
+  stamped,
   onHeard,
   chooseTask,
   confirmed,

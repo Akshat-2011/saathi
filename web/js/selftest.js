@@ -16,10 +16,20 @@ async function until(pred, what, ms = 5000) {
 }
 
 function check(cond, what) { if (!cond) throw new Error(what); }
-const speechBusy = () => document.getElementById("caption").querySelector("span:not(.is-now)") !== null;
+const speechBusy = () => document.getElementById("caption").querySelector(":scope > .cap-s:not(.is-now)") !== null;
+
+/** saathi.* keys and values, sorted, so a profile with real data compares equal before and after. */
+function storageSnapshot() {
+  try {
+    return JSON.stringify(Object.keys(localStorage).filter((k) => k.startsWith("saathi.")).sort().map((k) => [k, localStorage.getItem(k)]));
+  } catch {
+    return "unavailable";
+  }
+}
 
 export async function run(ctl) {
   const { S } = ctl;
+  const before = storageSnapshot();
   const log = [];
   const step = (s) => { log.push(s); document.body.dataset.selftestStep = s; };
   const userTap = (id) => { check(ctl.phone.activate(id), `no tap handler for ${id}`); };
@@ -52,7 +62,7 @@ export async function run(ctl) {
     userTap("sys.quick_settings_handle");
     await guidedTo("qs.torch");
     userTap("qs.torch");
-    await until(() => !S.session && S.mode === "idle" && !document.getElementById("done-stamp").hidden, "torch done");
+    await until(() => !S.session && S.mode === "idle" && ctl.stamped(), "torch done");
     check(ctl.phone.state.torch === true, "torch is on");
     check(!ctl.overlay.visible, "no ring after done");
 
@@ -80,7 +90,7 @@ export async function run(ctl) {
     check(S.lastAction.final === true && S.lastAction.pointOnly === true, "otp step is final and point-only");
     // फिर से right on the final line: the task is already done, stamp shown, no session left.
     ctl.repeat();
-    check(!S.session && !document.getElementById("done-stamp").hidden, "final step done before its line is spoken");
+    check(!S.session && ctl.stamped(), "final step done before its line is spoken");
     await until(() => !speechBusy(), "final line repeated");
     const all = S.spoken.join(" | ");
     check(!all.includes(DEMO_OTP) && !all.includes(DEMO_OTP.split("").join(" ")), "OTP digits were spoken");
@@ -181,7 +191,7 @@ export async function run(ctl) {
     check(S.medlog.some((e) => e.status === "snoozed"), "snoozed in the log");
 
     check(document.getElementById("tap-saathi").textContent === "0", "Saathi taps stay 0");
-    check(!Object.keys(localStorage).some((k) => k.startsWith("saathi.")), "self-test wrote to localStorage");
+    check(storageSnapshot() === before, "self-test changed saathi.* in localStorage");
     ctl.resetDemo();
     document.body.dataset.selftest = "done";
   } catch (err) {
