@@ -356,7 +356,9 @@ async function onHeard(raw, via = "voice") {
 
   if (S.mode === "confirm") {
     if (isYes(text)) return confirmed();
-    if (isNo(text)) return declined();
+    // "internet nahi chal raha" while another question is open is a new request, not a "no".
+    const other = quick.intent && quick.intent !== S.pending?.intent;
+    if (isNo(text) && !other) return declined();
     if (!quick.intent || quick.intent === S.pending?.intent) { await say(tl("askYesNo")); return autoListen(); }
   }
   if (S.mode === "pick") {

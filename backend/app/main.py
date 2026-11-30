@@ -30,6 +30,15 @@ class HelpIn(BaseModel):
 def create_app() -> FastAPI:
     app = FastAPI(title="Saathi", version=config.VERSION)
 
+    @app.middleware("http")
+    async def revalidate_static(request, call_next):
+        # The web app is plain ES modules: make the browser revalidate them, so a rebuilt
+        # image never runs an old app.js against new shared JSON.
+        resp = await call_next(request)
+        if not request.url.path.startswith("/api/"):
+            resp.headers["Cache-Control"] = "no-cache"
+        return resp
+
     @app.get("/api/health")
     def health():
         return {"ok": True}

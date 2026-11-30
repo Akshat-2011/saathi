@@ -87,5 +87,15 @@
   {"text": "रोज़ सुबह नींद खुल जाती है फ़ोन से", "intent": "early_alarm"},
   {"text": "awaaz badhao", "intent": "volume_up"},
   {"text": "राहुल को फोटो भेजो", "intent": "whatsapp_photo"},
-  {"text": "mobile data chalu karo", "intent": "mobile_data_on"}
+  {"text": "mobile data chalu karo", "intent": "mobile_data_on"},
+  {"text": "There is no sound", "intent": "no_sound"},
+  {"text": "I can't hear anything", "intent": "no_sound"},
+  {"text": "Internet is not working", "intent": "no_internet"},
+  {"text": "WhatsApp isn't working", "intent": "no_internet"},
+  {"text": "My calls are not going through", "intent": "call_fail"},
+  {"text": "There is no signal", "intent": "call_fail"},
+  {"text": "The phone is not ringing", "intent": "no_ring"},
+  {"text": "The phone wakes me up every morning", "intent": "early_alarm"},
+  {"text": "turn up the volume", "intent": "volume_up"},
+  {"text": "turn on mobile data", "intent": "mobile_data_on"}
 ]

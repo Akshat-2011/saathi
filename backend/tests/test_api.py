@@ -204,3 +204,8 @@ def test_llm_sees_what_each_intent_means(monkeypatch):
     assert "no_sound = Complaint: no sound" in system  # a complaint intent's `about`
     assert "torch_on = Turn on torch" in system  # a fix intent's recipe title
     assert "complaint intent, not a fix" in system
+
+
+def test_static_files_revalidate(client):
+    r = client.get("/shared/intents.json")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
