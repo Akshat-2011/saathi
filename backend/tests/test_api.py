@@ -116,7 +116,8 @@ def test_llm_tool_schema_and_result(monkeypatch):
     assert props["place_id"]["enum"] == ["mandir", None]
     assert tool["strict"] is True and tool["input_schema"]["additionalProperties"] is False
     assert calls["model"] == "claude-haiku-5-5"
-    assert "tool_choice" not in calls or calls["tool_choice"]["type"] == "auto"
+    assert calls["tool_choice"] == {"type": "tool", "name": "pick_intent"}
+    assert "thinking" not in calls
 
 
 def test_llm_null_and_unknown(monkeypatch):
@@ -153,7 +154,7 @@ def test_sarvam_stt(monkeypatch):
     _patch_httpx(monkeypatch, handler)
     assert sarvam.transcribe(b"abc", "a.wav", "audio/wav", "hi") == "टॉर्च जलाओ"
     assert seen["url"] == sarvam.STT_URL and seen["key"] == "sk"
-    assert b"hi-IN" in seen["body"] and sarvam.STT_MODEL.encode() in seen["body"]
+    assert b"hi-IN" in seen["body"] and b"transcribe" in seen["body"] and sarvam.STT_MODEL.encode() in seen["body"]
 
 
 def test_sarvam_tts(monkeypatch):
@@ -176,3 +177,18 @@ def test_api_stt_tts_with_mocked_sarvam(client, monkeypatch):
     r = client.post("/api/stt", files={"audio": ("a.wav", b"1", "audio/wav")}, data={"lang": "hi"})
     assert r.json() == {"text": "हेलो"}
     assert client.post("/api/tts", json={"text": "a", "lang": "hi", "pace": 1}).json()["mime"] == "audio/wav"
+
+
+def test_api_stt_tts_502_on_sarvam_error(client, monkeypatch):
+    monkeypatch.setenv("SARVAM_API_KEY", "sk")
+    _patch_httpx(monkeypatch, lambda req: httpx.Response(500, json={"error": "x"}))
+    r = client.post("/api/stt", files={"audio": ("a.wav", b"1", "audio/wav")}, data={"lang": "hi"})
+    assert r.status_code == 502 and r.json() == {"error": "speech service failed"}
+    r = client.post("/api/tts", json={"text": "a", "lang": "hi", "pace": 1})
+    assert r.status_code == 502 and r.json() == {"error": "speech service failed"}
+
+
+def test_api_tts_502_on_malformed_response(client, monkeypatch):
+    monkeypatch.setenv("SARVAM_API_KEY", "sk")
+    _patch_httpx(monkeypatch, lambda req: httpx.Response(200, json={"audios": []}))
+    assert client.post("/api/tts", json={"text": "a", "lang": "hi"}).status_code == 502

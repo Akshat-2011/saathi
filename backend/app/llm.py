@@ -3,8 +3,9 @@
 Only used when the rules return no intent and ANTHROPIC_API_KEY is set. Claude picks an
 intent id (enum, or null) and optional contact/place ids (enums from demo-family). It never
 produces steps. Any failure returns None so the caller keeps the rules result.
-SDK usage per the claude-api skill: Messages API, tool with strict input schema,
-tool_choice auto (forced tool_choice 400s on some current models), thinking disabled for latency.
+SDK usage per the claude-api skill: Messages API, tool with strict input schema, forced
+tool_choice (accepted on Claude Haiku 5.5; it skips thinking, so no `thinking` param is sent).
+Models that reject forced tool_choice (e.g. Opus 5.5, Sonnet 5.5) would 400 and fall back to rules.
 """
 import logging
 
@@ -16,9 +17,16 @@ TIMEOUT_S = 4.0
 TOOL_NAME = "pick_intent"
 
 
+_cached = None  # (api_key, client): one lazily created client, rebuilt only if the key changes
+
+
 def _client():
-    import anthropic
-    return anthropic.Anthropic(api_key=config.anthropic_key(), timeout=TIMEOUT_S, max_retries=0)
+    global _cached
+    key = config.anthropic_key()
+    if _cached is None or _cached[0] != key:
+        import anthropic
+        _cached = (key, anthropic.Anthropic(api_key=key, timeout=TIMEOUT_S, max_retries=0))
+    return _cached[1]
 
 
 def _tool(family: dict, intents: dict) -> dict:
@@ -54,9 +62,8 @@ def classify(text: str, family: dict, intents: dict) -> dict | None:
             model=config.model(),
             max_tokens=256,
             system=system,
-            thinking={"type": "disabled"},
             tools=[_tool(family, intents)],
-            tool_choice={"type": "auto"},
+            tool_choice={"type": "tool", "name": TOOL_NAME},
             messages=[{"role": "user", "content": text}],
         )
         block = next((b for b in resp.content if getattr(b, "type", None) == "tool_use" and b.name == TOOL_NAME), None)

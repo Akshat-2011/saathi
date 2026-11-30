@@ -35,7 +35,7 @@ def transcribe(audio: bytes, filename: str, content_type: str, lang: str) -> str
                 STT_URL,
                 headers=_headers(),
                 files={"file": (filename or "audio.wav", audio, content_type or "audio/wav")},
-                data={"model": STT_MODEL, "language_code": lang_code(lang)},
+                data={"model": STT_MODEL, "language_code": lang_code(lang), "mode": "transcribe"},
             )
             r.raise_for_status()
             return r.json().get("transcript", "")

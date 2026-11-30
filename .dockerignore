@@ -8,3 +8,5 @@ backend/.venv
 .impeccable
 docs
 pitch
+web/test
+backend/tests
