@@ -30,4 +30,4 @@ Total target: 2:52, leaving 8 seconds of slack.
 - Do not show any real phone number or contact. The demo family file is synthetic.
 - Do not say Rapido on camera as if integrated. Say "a mock cab app".
 - Do not state latency, accuracy or user numbers. None have been measured.
-- Upload as Unlisted or Public YouTube, then put the link on slide 15 of the deck.
+- Upload as Unlisted or Public YouTube, then put the link on slide 16 of the deck.
