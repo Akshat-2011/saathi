@@ -57,6 +57,15 @@
   .stamp{ position:absolute; right:70px; top:90px; width:250px; height:250px; border:8px double var(--violet); border-radius:50%; color:var(--violet); display:flex; flex-direction:column; align-items:center; justify-content:center; transform:rotate(-9deg); text-align:center; font-weight:800; }
   .stamp .s1{ font-size:64px; line-height:1; } .stamp .s2{ font-size:20px; letter-spacing:.1em; }
   .note{ font-size:20px; font-style:normal; }
+  .slide.dense{ font-size:19px; line-height:1.42; }
+  .slide.dense h2{ font-size:36px; margin-bottom:12px; }
+  .slide.dense h3{ font-size:23px; }
+  .slide.dense li{ margin-bottom:4px; }
+  .slide.dense .big{ font-size:26px; }
+  .slide.dense .note{ font-size:18px; }
+  .slide.dense th, .slide.dense td{ font-size:17px; padding:4px 8px; }
+  .slide.dense .box{ min-height:0; }
+  .slide.dense .box b{ font-size:24px; }
   table.tight th, table.tight td{ font-size:17.5px; padding:5px 9px; }
   @media screen{ .slide{ box-shadow:0 2px 14px rgba(15,30,58,.35); } }
   @media print{ html,body{ background:var(--ground); } .slide{ margin:0; box-shadow:none; } }
@@ -95,7 +104,7 @@
           <li>Menus and icons are in English and tiny.</li>
           <li>A tutorial video is not on the screen at the moment of need.</li>
           <li>A relative on a call cannot see the phone.</li>
-          <li>Agents that do the task <i>for</i> the user teach nothing, and a wrong guess can book or send by itself.</li>
+          <li>Google Assistant and Gemini act on commands, but do not work out why the phone has "no sound", do not teach steps inside apps, and do not refuse money screens.</li>
         </ul>
       </div>
     </div>
@@ -121,8 +130,8 @@
       <h3><span class="tag v">Secondary</span>The family helper</h3>
       <ul>
         <li>An adult child or grandchild.</li>
-        <li>Sets the app up once on the grandparent's phone: contacts, saved places (मंदिर), language, speech speed, helper number, medicine times.</li>
-        <li>Gets a help request (मदद) only when the grandparent has agreed to it.</li>
+        <li>Sets the app up once on the grandparent's phone: contacts, saved places (मंदिर, mandir: temple), language, speech speed, helper number, medicine times.</li>
+        <li>Gets a help request (मदद, madad: help) only when the grandparent has agreed to it.</li>
       </ul>
     </div>
   </div>
@@ -131,24 +140,24 @@
 </section>
 
 <!-- 4 SOLUTION -->
-<section class="slide" id="s4">
+<section class="slide dense" id="s4">
   <div class="kicker">Solution</div>
   <h2>Say it in Hindi. Saathi does it, or shows you how.</h2>
   <div class="cols">
     <div class="col">
       <p class="big red">Do what is safe, teach the rest.</p>
       <ul>
-        <li>The user says what they need ("मंदिर जाना है") or what is wrong ("आवाज़ नहीं आ रही"). For a complaint, Saathi checks the phone's settings to find the cause.</li>
-        <li>Saathi says what it is about to do. रुको or "नहीं" while it speaks cancels.</li>
+        <li>The user says what they need (मंदिर जाना है (mandir jaana hai: "I need to go to the temple")) or what is wrong (आवाज़ नहीं आ रही (awaaz nahi aa rahi: "there is no sound")). For a complaint, Saathi checks the phone's settings to find the cause.</li>
+        <li>Saathi says what it is about to do. रुको (ruko: stop) or नहीं (nahi: no) while it speaks cancels.</li>
         <li>It highlights <b>one control at a time</b> with a postmark-style ring and speaks <b>one short line</b>.</li>
-        <li>Jobs Android lets any app do (torch, volume, ringer, a call) Saathi does itself. Inside other apps it never taps, types or submits; the user does, and learns. Enforced in code.</li>
+        <li>Jobs Android allows with ordinary permissions (torch, volume, silent off, placing a call) Saathi does itself. Inside other apps it never taps, types or submits; the user does, and learns. Enforced by tests in the prototype.</li>
       </ul>
     </div>
     <div class="col card">
       <h3>v1 tasks</h3>
-      <p style="margin-bottom:4px;"><span class="tag r">Saathi does it</span>call family, मदद call, torch, volume up, silent off</p>
-      <p style="margin-bottom:4px;"><span class="tag">Saathi teaches it</span>WhatsApp photo, book an auto (cab stand-in), tomorrow's alarm, mobile data, aeroplane mode</p>
-      <p style="margin-bottom:4px;"><span class="tag v">Also</span>complaints ("call nahi lag rahi"); medicine reminders: ले ली / बाद में</p>
+      <p style="margin-bottom:4px;"><span class="tag r">Saathi does it</span>call family, मदद (madad: calls the family helper), torch, volume up, silent off</p>
+      <p style="margin-bottom:4px;"><span class="tag">Saathi teaches it</span>WhatsApp photo, book an auto (cab stand-in), turn off the 5 AM alarm, mobile data, aeroplane mode</p>
+      <p style="margin-bottom:4px;"><span class="tag v">Also</span>complaints ("call nahi lag rahi"); medicine reminders: ले ली (le li: taken) / बाद में (baad mein: later)</p>
       <p class="note" style="margin-top:8px;"><b>Out of scope:</b> payments, UPI, bank apps, reading or entering OTPs or PINs, iOS.</p>
     </div>
   </div>
@@ -157,13 +166,13 @@
 </section>
 
 <!-- 5 LOOP -->
-<section class="slide" id="s5">
+<section class="slide dense" id="s5">
   <div class="kicker">How it works</div>
   <h2>The loop: listen, announce, do or guide, verify.</h2>
   <div class="step">
-    <div class="box"><b>1. Listen</b>Big mic button. "मंदिर जाना है". Speech to text, then intent.</div>
+    <div class="box"><b>1. Listen</b>Big mic button. मंदिर जाना है (mandir jaana hai: "I need to go to the temple"). Speech to text, then intent.</div>
     <div class="arrow">&rarr;</div>
-    <div class="box"><b>2. Announce</b>"मंदिर के लिए ऑटो बुक करना सिखाता हूँ।" No yes/no question; रुको or "नहीं" cancels.</div>
+    <div class="box"><b>2. Announce</b>"मंदिर के लिए ऑटो बुक करना सिखाता हूँ।" ("Let me show you how to book an auto to the temple.") No yes/no question; ruko (stop) or nahi (no) cancels.</div>
     <div class="arrow">&rarr;</div>
     <div class="box"><b>3. Do or guide</b>Safe system job: Saathi does it. Anything else: one ring, one short line, the user taps.</div>
     <div class="arrow">&rarr;</div>
@@ -172,7 +181,7 @@
   <div class="cols" style="margin-top:22px;">
     <div class="col card red">
       <h3>If the screen does not match</h3>
-      <p>Saathi says so, <b>stops guiding</b>, and offers मदद. It never invents taps for an unknown screen.</p>
+      <p>Saathi says so, <b>stops guiding</b>, and offers मदद (madad: call family). It never invents taps for an unknown screen.</p>
     </div>
     <div class="col card v">
       <h3>Recipes, not free-form agents</h3>
@@ -183,18 +192,18 @@
 </section>
 
 <!-- 5b COMPLAINTS -->
-<section class="slide" id="s5b">
+<section class="slide dense" id="s5b">
   <div class="kicker">Complaints, not commands</div>
   <h2>Grandparents say what is wrong. Saathi finds the cause on the phone.</h2>
   <div class="cols">
     <div class="col" style="flex:1.55;">
       <table>
         <tr><th style="width:250px">They say</th><th>Saathi checks</th><th style="width:205px">Then</th></tr>
-        <tr><td>"आवाज़ नहीं आ रही"<br>"There is no sound"</td><td>Silent mode, then volume</td><td>Fixes both itself, one after the other</td></tr>
-        <tr><td>"घंटी नहीं बजती"</td><td>Aeroplane mode, silent, volume</td><td>Fixes or teaches each cause found</td></tr>
+        <tr><td>"आवाज़ नहीं आ रही" (awaaz nahi aa rahi)<br>"There is no sound"</td><td>Silent mode, then volume</td><td>Fixes both itself, one after the other</td></tr>
+        <tr><td>"घंटी नहीं बजती" (ghanti nahi bajti: "it does not ring")</td><td>Aeroplane mode, silent, volume</td><td>Fixes or teaches each cause found</td></tr>
         <tr><td>"call nahi lag rahi"</td><td>Aeroplane mode</td><td>Teaches turning it off; if it is off, says the network may be weak</td></tr>
         <tr><td>"WhatsApp nahi chal raha"</td><td>Aeroplane mode, mobile data</td><td>Teaches the fix</td></tr>
-        <tr><td>"सुबह सुबह फ़ोन बजता है"</td><td>The 5 AM alarm</td><td>Teaches turning it off in Clock</td></tr>
+        <tr><td>"सुबह सुबह फ़ोन बजता है" (subah subah phone bajta hai: "it rings early every morning")</td><td>The 5 AM alarm</td><td>Teaches turning it off in Clock</td></tr>
       </table>
     </div>
     <div class="col card v">
@@ -203,18 +212,18 @@
       <p>Works with no API key. Claude, when keyed, may only map unusual wording to one of these five complaints. It cannot add a cause or a fix.</p>
     </div>
   </div>
-  <p class="note" style="margin-top:14px;">Example: "आवाज़ नहीं आ रही" → "फ़ोन साइलेंट पर है, इसलिए घंटी नहीं बजती। मैं ठीक कर देता हूँ।" → then "एक और बात। फ़ोन की आवाज़ बहुत कम है…"</p>
+  <p class="note" style="margin-top:14px;">Example: "no sound" → "फ़ोन साइलेंट पर है… मैं ठीक कर देता हूँ।" ("The phone is on silent, so it does not ring. I will fix it.") → then "एक और बात…" ("One more thing: the volume is very low.")</p>
   <div class="foot"><span class="src">Source: prototype (shared/diagnoses.json, shared/intents.json). Causes cover phone settings only; network and hardware faults are out of reach.</span><span class="pg">6</span></div>
 </section>
 
 <!-- 6 DEMO FLOW -->
 <section class="slide" id="s6">
   <div class="kicker">Demo flow</div>
-  <h2>"मंदिर जाना है": guided cab booking. Product plan: 9 steps. Prototype: 7.</h2>
-  <p class="note" style="margin:0 0 8px;">The full 9-step flow below is the product plan (SPEC). The prototype shows 7 guided steps: the user picks from recent places, and the pickup is confirm-only. Saathi announces the task instead of asking for "हाँ".</p>
+  <h2>"मंदिर जाना है" (mandir jaana hai): guided cab booking. Product plan: 9 steps. Prototype: 7.</h2>
+  <p class="note" style="margin:0 0 8px;">The full 9-step flow below is the product plan (SPEC). The prototype shows 7 guided steps: the user picks from recent places, and the pickup is confirm-only. Saathi announces the task instead of asking for हाँ (haan: yes).</p>
   <table>
     <tr><th style="width:56px">#</th><th>Saathi says or does</th><th style="width:300px">User does</th></tr>
-    <tr><td>1</td><td>Resolves "मंदिर" from saved places; asks if unclear; says what it will guide</td><td>Listens (रुको cancels)</td></tr>
+    <tr><td>1</td><td>Resolves "मंदिर" (mandir: temple) from saved places; asks if unclear; says what it will guide</td><td>Listens (ruko / रुको cancels)</td></tr>
     <tr><td>2</td><td>Highlights the cab app icon</td><td>Taps</td></tr>
     <tr><td>3</td><td>Guides to the destination field; shows the address in large text</td><td>Types it or picks a recent place</td></tr>
     <tr><td>4</td><td>Asks them to check the pickup point</td><td>Confirms or moves the pin</td></tr>
@@ -228,7 +237,7 @@
 </section>
 
 <!-- 7 VOICE PIPELINE -->
-<section class="slide" id="s7">
+<section class="slide dense" id="s7">
   <div class="kicker">Voice pipeline</div>
   <h2>Why voice-first, and how speech is handled.</h2>
   <div class="cols">
@@ -249,9 +258,9 @@
         <tr><th style="width:150px">Concern</th><th>Our handling</th></tr>
         <tr><td>Latency</td><td>Rules match runs in the browser first; the model is only a fallback. We will report measured numbers, not promise them. <b>Not yet measured.</b></td></tr>
         <tr><td>Accent, Hinglish</td><td>Keyword tables for Hindi, Roman Hinglish and English, for requests and complaints. Dialect testing with real users is open.</td></tr>
-        <tr><td>Noise</td><td>Says what it will do before acting; रुको or "नहीं" cancels. Inside apps the user does every tap, so a misheard word cannot book anything.</td></tr>
-        <tr><td>No yes/no step</td><td>Removed after testing: speech kept missing "हाँ". A misheard name could start a wrong call; the spoken announcement is the window to stop it.</td></tr>
-        <tr><td>Speech fails</td><td>Large buttons for every task, and रुको, फिर से, मदद always visible.</td></tr>
+        <tr><td>Noise</td><td>No noise handling beyond the recogniser's own. Mistakes are caught by the spoken announcement: ruko (stop) or nahi (no) cancels within the 2-3 s line (estimate, not measured). Inside apps the user does every tap, so a misheard word cannot book anything.</td></tr>
+        <tr><td>No yes/no step</td><td>Removed after our own prototype testing: Chrome speech kept missing the short word haan (yes). A misheard name could start a wrong call; the spoken announcement is the window to stop it.</td></tr>
+        <tr><td>Speech fails</td><td>Large buttons for every task, and stop, repeat and help (ruko, phir se, madad) always visible.</td></tr>
         <tr><td>Slow speech</td><td>Adjustable rate, default 0.85 in demo family settings.</td></tr>
       </table>
     </div>
@@ -260,7 +269,7 @@
 </section>
 
 <!-- 8 SAFETY -->
-<section class="slide" id="s8">
+<section class="slide dense" id="s8">
   <div class="kicker">Safety and privacy</div>
   <h2>Built so a mistake cannot cost money or privacy.</h2>
   <div class="cols">
@@ -271,15 +280,15 @@
         <li>Disabled on banking, UPI and password screens: it neither guides nor acts there. The demo shows a mock UPI app it refuses.</li>
         <li>Never declares a message, link or caller "safe".</li>
         <li>Never advises on medicines or doses; reminders are an aid and may not always fire.</li>
-        <li>Medicine reminders: family enters the name and time as prescribed; the user answers ले ली or बाद में.</li>
+        <li>Medicine reminders: family enters the name and time as prescribed; the user answers le li (taken) or baad mein (later).</li>
       </ul>
     </div>
     <div class="col card v">
       <h3>Privacy</h3>
       <ul>
-        <li>OTP and password fields are removed on the phone before anything is sent.</li>
-        <li>Send only the minimum screen text; mask phone numbers, emails and codes.</li>
-        <li>No audio or screen content kept by default.</li>
+        <li>OTP and password fields are stripped from the screen snapshot on the device; it is never sent.</li>
+        <li>Typed or heard text is masked (phone numbers, emails, codes) before it reaches the server.</li>
+        <li>Speech audio goes to the speech service (Chrome's, or Sarvam if enabled). Saathi itself stores no audio or screen content.</li>
         <li>Family sees help requests only, and only with the user's consent.</li>
         <li>Unanswered reminder alerts family only with consent.</li>
       </ul>
@@ -289,7 +298,7 @@
 </section>
 
 <!-- 9 MARKET -->
-<section class="slide" id="s9">
+<section class="slide dense" id="s9">
   <div class="kicker">Addressable market</div>
   <h2>India is ageing fast. Digital use is the open question.</h2>
   <div class="cols">
@@ -310,7 +319,7 @@
         </ul>
       </div>
       <div class="card red">
-        <p><span class="tag r">Estimate</span><b>149 million x 13% = about 19 million</b> (our arithmetic). A rough floor for people who have used the internet, not a count of smartphone owners.</p>
+        <p><span class="tag r">Estimate</span><b>149 million x 13% = about 19 million</b> (our arithmetic; the two figures are from different years). A rough floor for people who have used the internet, not a count of smartphone owners.</p>
       </div>
     </div>
   </div>
@@ -323,11 +332,11 @@
   <h2>What we rely on, what it costs, what can go wrong.</h2>
   <table class="tight">
     <tr><th style="width:150px">Provider</th><th style="width:170px">Use</th><th style="width:300px">Cost (read 30 Nov 2026)</th><th>Availability risk</th><th style="width:230px">Fallback</th></tr>
-    <tr><td>Chrome Web Speech (hi-IN)</td><td>Keyless speech to text</td><td>Free</td><td>Chrome only (Firefox support is partial and off by default). Audio goes to a server-based service, so it does not work offline, and we found no service commitment.</td><td>Sarvam STT; large buttons</td></tr>
-    <tr><td>Sarvam AI STT</td><td>Hindi speech to text</td><td>Rs 0.49 / minute; Rs 100 free credit</td><td>Startup API. Rate limits not published on the pricing page.</td><td>Web Speech; buttons</td></tr>
+    <tr><td>Chrome Web Speech (hi-IN)</td><td>Keyless speech to text</td><td>Free</td><td>Chrome only (Firefox support is partial and off by default). In Chrome, audio goes to a server-based service, so it does not work offline, and we found no service commitment.</td><td>Sarvam STT; large buttons</td></tr>
+    <tr><td>Sarvam AI STT (Saaras v4)</td><td>Hindi speech to text</td><td>Rs 0.49 / minute; Rs 100 free credit</td><td>Startup API. Rate limits not published on the pricing page.</td><td>Web Speech; buttons</td></tr>
     <tr><td>Sarvam AI TTS (Bulbul)</td><td>Spoken Hindi</td><td>V3 Rs 3.00; V4 Flash Rs 2.00 per 1,000 characters</td><td>Same startup and rate-limit risk. Model names change (V3, V4 Flash).</td><td>Browser speech synthesis; on-screen text</td></tr>
     <tr><td>Claude Haiku 5.5</td><td>Intent fallback, picks a known task or complaint id</td><td>$0.10 in / $0.50 out per MTok (prompts up to 100K tokens)</td><td>Internet and API availability; price changes.</td><td>Rules matcher</td></tr>
-    <tr><td>Cab app (Rapido, planned)</td><td>Guided target screen</td><td>Not applicable</td><td>Terms bar automated programs; see policy slide.</td><td>Mock screen demo</td></tr>
+    <tr><td>Cab app (Rapido, planned)</td><td>Guided target screen</td><td>Not applicable</td><td>Terms bar automated programs; see slide 13 (risks).</td><td>Mock screen demo</td></tr>
   </table>
   <p class="note" style="margin-top:10px;">Without any key, Saathi still works: Web Speech + rules. Keys only add accuracy and voice quality.</p>
   <div class="foot"><span class="src">Sources: sarvam.ai/api-pricing; docs.sarvam.ai (models); platform.claude.com pricing; MDN; caniuse (all 2026 reads). Details in sources.md.</span><span class="pg">11</span></div>
@@ -336,7 +345,7 @@
 <!-- 11 UNIT COST + POLICY -->
 <section class="slide" id="s11">
   <div class="kicker">Cost per task</div>
-  <h2>A guided task costs roughly Rs 1.5 to 2.1 in speech fees.</h2>
+  <h2>A guided task costs roughly Rs 1.4 to 2.1 in speech fees.</h2>
   <div class="cols">
     <div class="col">
       <table>
@@ -345,7 +354,7 @@
         <tr><td>Text to speech, V3</td><td>8 lines x 80 chars = 640 chars at Rs 3.00/1,000</td><td>Rs 1.92</td></tr>
         <tr><td>Text to speech, V4 Flash</td><td>same 640 chars at Rs 2.00/1,000</td><td>Rs 1.28</td></tr>
         <tr><td>Haiku 5.5 fallback</td><td>about 600 tokens in, 40 out, only when rules fail</td><td>about $0.00008</td></tr>
-        <tr><td><b>Total, speech</b></td><td>STT + TTS</td><td><b>Rs 1.44 to 2.08</b></td></tr>
+        <tr><td><b>Total</b></td><td>STT + TTS</td><td><b>Rs 1.44 to 2.08</b></td></tr>
       </table>
     </div>
     <div class="col card red">
@@ -369,7 +378,7 @@
     <tr><th style="width:190px">Risk</th><th>What the source says</th><th style="width:360px">Planned mitigation (not yet done)</th></tr>
     <tr><td>Google Play: Accessibility API</td><td>Non-accessibility apps need a prominent in-app disclosure with a user tap, plus a Play Console declaration and video. Autonomous actions are prohibited. General voice assistants and automation tools are not treated as accessibility tools.</td><td>Sideload for family first. Review the policy before any release. The Accessibility service only reads and highlights; Saathi's own jobs use ordinary permissions (torch, audio and Do Not Disturb access, call).</td></tr>
     <tr><td>Rapido terms</td><td>Users' terms (VI.5.6.4) bar launching "an automated program or script" and programs making multiple server requests per second. Saathi only guides inside the cab app, but this may still be questioned.</td><td>Ask Rapido in writing before using the live app. Demo on a mock screen.</td></tr>
-    <tr><td>Web Speech</td><td>Chrome-only in practice; audio may go to a server; no offline.</td><td>Sarvam STT option; large buttons.</td></tr>
+    <tr><td>Web Speech</td><td>Reliable only in Chrome; audio goes to a server; no offline.</td><td>Sarvam STT option; large buttons.</td></tr>
     <tr><td>Android limits, battery</td><td>Sideloaded apps may be restricted from Accessibility; battery settings can delay reminders.</td><td>Test setup and reminders on the actual phones early.</td></tr>
   </table>
   <p class="note" style="margin-top:10px;"><b>Also open:</b> phone models, Android versions, dialect, internet quality, who the helper is; app updates breaking recipes (versioned, fail safely); Gemini-style automation (we focus on teaching and local language).</p>
@@ -377,7 +386,7 @@
 </section>
 
 <!-- 13 GTM -->
-<section class="slide" id="s13">
+<section class="slide dense" id="s13">
   <div class="kicker">Go-to-market (plan)</div>
   <h2>Start inside families. Earn trust. Then scale through partners.</h2>
   <div class="step">
@@ -393,7 +402,7 @@
       <ul>
         <li>The buyer is the family helper, who sets it up once.</li>
         <li>We need real observation before adding features.</li>
-        <li>Distribution outside Play avoids the policy question until we have evidence.</li>
+        <li>Distribution outside Play avoids the policy question until we have evidence; the family helper does the install. Move to local channels only if 8 of 10 tasks finish unaided.</li>
       </ul>
     </div>
     <div class="col card red">
@@ -414,11 +423,11 @@
       <ol style="margin:0; padding-left:28px;">
         <li><b>Observe:</b> list what our grandparents actually get stuck on.</li>
         <li><b>Prototype:</b> mic, one recipe (call family), highlight overlay.</li>
-        <li><b>Basic tasks:</b> call, WhatsApp photo, settings, torch, मदद, medicine reminders.</li>
+        <li><b>Basic tasks:</b> call, WhatsApp photo, settings, torch, madad (help), medicine reminders.</li>
         <li><b>Cab:</b> mock cab screen first.</li>
         <li><b>Family trial:</b> two weeks.</li>
       </ol>
-      <p class="note" style="margin-top:8px;">Web simulator prototype exists now; Kotlin Android app comes after.</p>
+      <p class="note" style="margin-top:8px;">These milestones are for the Kotlin Android app. The web prototype already covers 9 tasks, 5 complaints and reminders.</p>
     </div>
     <div class="col card v">
       <h3>Success measures <span class="tag v">Proposed targets</span></h3>
@@ -427,6 +436,7 @@
         <li><b>Zero</b> wrong-target highlights on sensitive actions (book, send), and zero calls to the wrong person.</li>
         <li>After one week, at least <b>two tasks</b> done without guidance.</li>
         <li>Help calls to family <b>fall</b> versus the week before.</li>
+        <li>Request understood on the first try for elderly speakers: target set after a baseline.</li>
       </ul>
       <p class="note">These are goals we set, not results.</p>
     </div>
@@ -456,7 +466,7 @@
         <li>A few elderly users and their families to try the prototype and tell me where guidance confuses them.</li>
         <li>Review of the Android plan: an Accessibility service and overlay that only highlights, never taps.</li>
       </ul>
-      <p class="note" style="margin-top:10px;"><b>Does what is safe, teaches the rest, never touches your money.</b></p>
+      <p class="note" style="margin-top:10px;"><b>Built today:</b> a web prototype with 9 tasks, 5 complaints, Hindi, Hinglish and English, that runs with no API keys.</p>
     </div>
   </div>
   <div class="foot"><span class="src">Solo entry by Akshat Dubey.</span><span class="pg">16</span></div>
