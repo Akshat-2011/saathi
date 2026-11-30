@@ -61,6 +61,9 @@ const T = {
   },
 };
 
+/** A status line in the setup's language ("saved", "savedNoStore", "restored"). */
+export const setupMessage = (lang, key) => (T[lang] ?? T.hi)[key] ?? "";
+
 const splitList = (s) => String(s ?? "").split(/[,،]/).map((x) => x.trim()).filter(Boolean);
 const uniq = (a) => [...new Set(a.filter(Boolean))];
 
@@ -99,10 +102,10 @@ const freshId = (prefix, list) => {
 };
 
 /** Render the setup form into `container`. onSave(family) returns true if it was persisted. */
-export function renderSetup(container, family, { lang, onSave, onRestore }) {
+export function renderSetup(container, family, { lang, onSave, onRestore, status: initialStatus = "" }) {
   const t = T[lang] ?? T.hi;
   let work = structuredClone(family);
-  const status = h("p", { class: "f-status", role: "status", "aria-live": "polite" });
+  const status = h("p", { class: "f-status", role: "status", "aria-live": "polite" }, initialStatus);
 
   const field = (label, input, hint) => h("label", { class: "f-field" }, h("span", { class: "f-label" }, label), input, hint);
   const text = (name, value, attrs = {}) => h("input", { type: "text", name, value: value ?? "", autocomplete: "off", ...attrs });
@@ -171,7 +174,7 @@ export function renderSetup(container, family, { lang, onSave, onRestore }) {
 
       h("div", { class: "f-actions" },
         h("button", { type: "submit", class: "f-save" }, t.save),
-        h("button", { type: "button", class: "f-reset", onclick: () => { onRestore?.(); status.textContent = t.restored; } }, t.reset)),
+        h("button", { type: "button", class: "f-reset", onclick: () => onRestore?.() }, t.reset)),
       status);
 
     form.addEventListener("submit", (e) => {
@@ -190,7 +193,7 @@ export function renderSetup(container, family, { lang, onSave, onRestore }) {
       if (!ok) { status.textContent = blank ? t.needName : t.badTime; return; }
       const clean = { ...work, medicines: work.medicines.map(({ timesText, ...m }) => m) };
       const persisted = onSave?.(clean);
-      status.textContent = persisted === false ? t.savedNoStore : t.saved;
+      if (persisted !== undefined) status.textContent = persisted === false ? t.savedNoStore : t.saved;
     });
 
     container.replaceChildren(form);

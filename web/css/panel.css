@@ -34,8 +34,8 @@
 .p-empty { font-size: 16px; list-style: none; }
 
 .p-log { list-style: none; padding: 0; display: grid; gap: 6px; max-height: 236px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
-.p-line { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid rgb(15 30 58 / 0.1); }
-.p-who { font-size: 14px; font-weight: 800; }
+.p-line { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid rgb(15 30 58 / 0.1); }
+.p-who { font-size: 14px; font-weight: 800; white-space: nowrap; }
 .p-who.is-time { font-variant-numeric: tabular-nums; font-weight: 700; }
 .p-said { font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
 .p-line.is-you .p-said { font-weight: 800; }
@@ -73,7 +73,8 @@
 .p-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .p-btn { min-height: 56px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 10px; background: var(--pane); font-size: 17px; font-weight: 700; }
 .p-seg { display: flex; align-items: stretch; gap: 2px; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--ink); }
-.p-seg-l { display: flex; align-items: center; padding: 0 12px; font-size: 15px; font-weight: 800; background: var(--pane); }
+.p-lang { display: flex; align-items: center; gap: 10px; }
+.p-lang-l { font-size: 15px; font-weight: 800; }
 .p-seg button { min-height: 52px; padding: 0 16px; border: 0; background: var(--pane); font-size: 17px; font-weight: 700; }
 .p-seg button[aria-pressed="true"] { background: var(--ink); color: var(--pane); }
 #p-clock { margin: 10px 0 0; font-weight: 700; }
@@ -83,7 +84,12 @@
 .f-intro { font-size: 16px; font-weight: 700; padding: 10px 14px; background: var(--stock-soft); border-radius: 8px; }
 .f-set { border: 0; padding: 0; display: grid; gap: 12px; }
 .f-set legend { font-size: 19px; font-weight: 800; padding: 0; margin-bottom: 8px; }
-.f-row { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; padding: 14px; border: 1px solid var(--ink-line); border-radius: 10px; }
+.f-row { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; padding: 16px 0 14px; }
+.f-row::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  background-image: radial-gradient(circle at 4px 3px, var(--fold) 1.5px, transparent 2px);
+  background-size: 11px 6px; background-repeat: repeat-x;
+}
 .f-field { display: grid; gap: 4px; }
 .f-label { font-size: 14px; font-weight: 800; }
 .f-form input[type="text"], .f-form select {

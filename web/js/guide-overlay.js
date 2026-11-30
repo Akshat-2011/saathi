@@ -33,16 +33,13 @@ export function createOverlay(layer, scope, { tagText = () => "यहाँ" } =
     const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
     Object.assign(ring.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
     ring.style.setProperty("--rr", `${Math.min(radius + pad, (bottom - top) / 2)}px`);
-    // The "यहाँ" postmark sits over the ring's top-right corner; below it when there is no room
-    // above, and always fully inside the screen.
+    // The "यहाँ" postmark: the first spot (top-right, top-left, bottom-right, bottom-left, then
+    // inside the ring's trailing edge) that covers no other text or control on the screen.
     tag.textContent = tagText();
-    const T = 72;
-    const tagX = Math.min(box.width - T - 4, Math.max(4, right - T + 20)) - left;
-    const above = top - T + 26 >= 4;
-    const tagY = (above ? top - T + 26 : bottom - 26) - top;
-    tag.style.left = `${tagX - 4}px`;
-    tag.style.top = `${tagY - 4}px`;
-    ring.classList.toggle("tag-below", !above);
+    const spot = tagSpot(el, box, { left, top, right, bottom });
+    tag.style.left = `${spot.x - left - 4}px`;
+    tag.style.top = `${spot.y - top - 4}px`;
+    ring.classList.toggle("tag-below", spot.below);
     ring.hidden = false;
     if (stamp) {
       ring.classList.remove("is-stamping");
@@ -50,6 +47,54 @@ export function createOverlay(layer, scope, { tagText = () => "यहाँ" } =
       ring.classList.add("is-stamping");
     }
     return true;
+  }
+
+  const TAG = 72;
+
+  /** Boxes (layer coordinates) of every other control and every piece of text on screen. */
+  function obstacles(target, box) {
+    const out = [];
+    const add = (node) => {
+      if (node === target || node.contains(target) || target.contains(node)) return;
+      const r = node.getBoundingClientRect();
+      if (r.width && r.height) out.push({ x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
+    };
+    scope.querySelectorAll("[data-a11y]").forEach(add);
+    scope.querySelectorAll("*").forEach((node) => {
+      if (node.closest("svg") && node.tagName.toLowerCase() !== "svg") return;
+      const hasText = [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+      if (hasText) add(node);
+    });
+    return out;
+  }
+
+  function overlap(a, b) {
+    const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    return w > 0 && h > 0 ? w * h : 0;
+  }
+
+  function tagSpot(target, box, { left, top, right, bottom }) {
+    const clampX = (x) => Math.min(box.width - TAG - 4, Math.max(4, x));
+    const fits = (y) => y >= 4 && y <= box.height - TAG - 4;
+    const cands = [
+      { x: clampX(right - TAG + 22), y: top - TAG + 24, below: false },
+      { x: clampX(left - 22), y: top - TAG + 24, below: false },
+      { x: clampX(right - TAG + 22), y: bottom - 24, below: true },
+      { x: clampX(left - 22), y: bottom - 24, below: true },
+      { x: clampX(right - TAG - 8), y: Math.round((top + bottom - TAG) / 2), below: false },
+    ].filter((c) => fits(c.y));
+    if (!cands.length) return { x: clampX(right - TAG - 8), y: Math.max(4, top), below: false };
+    const obs = obstacles(target, box);
+    let best = null;
+    for (const c of cands) {
+      // A circle: test its middle square so near-misses at the corners do not count.
+      const r = { x: c.x + 10, y: c.y + 10, w: TAG - 20, h: TAG - 20 };
+      const cost = obs.reduce((sum, o) => sum + overlap(r, o), 0);
+      if (cost === 0) return c;
+      if (!best || cost < best.cost) best = { ...c, cost };
+    }
+    return best;
   }
 
   const refresh = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => place(false)); };

@@ -55,10 +55,13 @@ export function matchEntry(text, entries) {
 const TAKEN = ["ले ली", "ले लिया", "ले ली है", "le li", "le liya", "li", "ली", "taken", "took", "done", "हो गया", "ho gaya"];
 const LATER = ["बाद में", "baad mein", "baad me", "bad me", "बाद", "baad", "later", "abhi nahi", "अभी नहीं", "रुक", "थोड़ी देर"];
 
-/** Reply to a medicine reminder: "taken", "later" or null. */
+const NEGATION = ["नहीं", "नही", "ना", "मत", "nahi", "nahin", "nai", "na", "no", "not", "mat", "didnt", "didn't"];
+
+/** Reply to a medicine reminder: "taken", "later" or null. Any negation ("नहीं ली") is never taken. */
 export function reminderReply(text) {
   const t = tokensOf(text);
   const has = (list) => list.some((w) => t.includes(` ${normalize(w)} `));
+  if (has(NEGATION)) return "later";
   if (has(LATER)) return "later";
   if (has(TAKEN)) return "taken";
   return null;

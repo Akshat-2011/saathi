@@ -16,6 +16,7 @@ async function until(pred, what, ms = 5000) {
 }
 
 function check(cond, what) { if (!cond) throw new Error(what); }
+const speechBusy = () => document.getElementById("caption").querySelector("span:not(.is-now)") !== null;
 
 export async function run(ctl) {
   const { S } = ctl;
@@ -77,7 +78,10 @@ export async function run(ctl) {
     }
     await guidedTo("cab.otp");
     check(S.lastAction.final === true && S.lastAction.pointOnly === true, "otp step is final and point-only");
-    await until(() => !S.session && !document.getElementById("done-stamp").hidden, "cab done");
+    // फिर से right on the final line: the task is already done, stamp shown, no session left.
+    ctl.repeat();
+    check(!S.session && !document.getElementById("done-stamp").hidden, "final step done before its line is spoken");
+    await until(() => !speechBusy(), "final line repeated");
     const all = S.spoken.join(" | ");
     check(!all.includes(DEMO_OTP) && !all.includes(DEMO_OTP.split("").join(" ")), "OTP digits were spoken");
     check(/48 रुपये/.test(all), "fare was read from the screen");
@@ -120,7 +124,54 @@ export async function run(ctl) {
     check(!ctl.overlay.visible, "no ring on a blocked screen");
     check(S.userTaps === 1, `one user tap counted since reset, got ${S.userTaps}`);
 
-    // 8. Reminder takeover and बाद में.
+    // 8. A reminder fires while a guide is running: the ring hides, then the guide resumes.
+    step("reminder-during-guide");
+    ctl.resetDemo();
+    await ctl.onHeard("torch jala do", "typed");
+    await until(() => S.mode === "confirm", "torch confirm (2)");
+    ctl.onHeard("हाँ", "typed");
+    await guidedTo("sys.quick_settings_handle");
+    ctl.runReminderNow();
+    await until(() => S.mode === "reminder" && !ctl.overlay.visible, "reminder over the guide");
+    await ctl.answerReminder("taken");
+    await guidedTo("sys.quick_settings_handle");
+    check(S.mode === "guiding" && ctl.overlay.visible, "guide resumed after the reminder");
+    userTap("sys.quick_settings_handle");
+    await guidedTo("qs.torch");
+    userTap("qs.torch");
+    await until(() => !S.session && ctl.phone.state.torch === true, "torch done after reminder");
+
+    // 9. मदद during a reminder: the card closes, the call is guided, the reminder comes back after.
+    step("help-during-reminder");
+    ctl.resetDemo();
+    ctl.runReminderNow();
+    await until(() => S.mode === "reminder", "reminder shown (help)");
+    ctl.runHelp();
+    await until(() => document.getElementById("reminder").hidden && S.lastAction?.target === "app.phone" && ctl.overlay.visible, "help guide after reminder");
+    check(S.medlog.some((e) => e.status === "shown"), "reminder entry left open");
+    ctl.checkReminders();
+    check(document.getElementById("reminder").hidden, "reminder held during the help call");
+    userTap("app.phone");
+    await guidedTo(`dialer.contact.${S.family.helper_contact_id}`);
+    userTap(`dialer.contact.${S.family.helper_contact_id}`);
+    await until(() => !S.session, "help call done");
+    ctl.checkReminders();
+    await until(() => S.mode === "reminder" && !document.getElementById("reminder").hidden, "reminder back after the call");
+    await ctl.answerReminder("taken");
+
+    // 10. रुको during a reminder, then answer: no stale question comes back, nothing throws.
+    step("stop-during-reminder");
+    ctl.resetDemo();
+    await ctl.onHeard("torch jala do", "typed");
+    await until(() => S.mode === "confirm", "confirm before stale stop");
+    ctl.runReminderNow();
+    await until(() => S.mode === "reminder", "reminder over confirm");
+    ctl.stopAll();
+    check(S.mode === "reminder" && !document.getElementById("reminder").hidden, "रुको keeps the reminder");
+    await ctl.answerReminder("later");
+    check(S.mode === "idle" && document.getElementById("tray").hidden, "back to idle, no stale tray");
+
+    // 11. Reminder takeover and बाद में.
     step("reminder");
     ctl.resetDemo();
     ctl.runReminderNow();
@@ -130,6 +181,7 @@ export async function run(ctl) {
     check(S.medlog.some((e) => e.status === "snoozed"), "snoozed in the log");
 
     check(document.getElementById("tap-saathi").textContent === "0", "Saathi taps stay 0");
+    check(!Object.keys(localStorage).some((k) => k.startsWith("saathi.")), "self-test wrote to localStorage");
     ctl.resetDemo();
     document.body.dataset.selftest = "done";
   } catch (err) {

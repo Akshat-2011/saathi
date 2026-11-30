@@ -16,7 +16,8 @@ import { icon } from "./icons.js";
 import { STR, TASK_ICONS } from "./strings.js";
 import { baseName, initialOf, matchEntry, reminderReply, splitSentences, timeLabel } from "./text.js";
 import * as R from "./reminders.js";
-import { normalizeFamily, renderSetup } from "./setup.js";
+import { normalizeFamily, renderSetup, setupMessage } from "./setup.js";
+import { modeAfterReminder } from "./flow.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -49,10 +50,14 @@ const S = {
   understood: null,
   selftest: false,
   micBlocked: false,
+  holdReminders: false, // true while a मदद call is being set up and guided
   spoken: [], // every line Saathi said, for the self-test's OTP check
 };
 
 const t = (k, slots) => fill(STR[S.lang]?.[k] ?? STR.hi[k] ?? k, slots);
+/** The self-test never writes to this browser's storage. */
+const store = (key, value) => (S.selftest ? true : save(key, value));
+const unstore = (key) => { if (!S.selftest) remove(key); };
 const now = () => Date.now() + S.clockOffset;
 let phone;
 let overlay;
@@ -120,7 +125,7 @@ async function listenOnce() {
   const { text, error } = await speech.listen(S.lang, { onInterim: (s) => { if (!asking()) setCaption(s || t("listening")); } });
   setMic(false);
   if (seq !== S.listenSeq || error === "aborted") return null;
-  if (error === "not-allowed" || error === "service-not-allowed") {
+  if (["not-allowed", "service-not-allowed", "audio-capture", "start-failed"].includes(error)) {
     // Keep any question on screen (हाँ / नहीं, names, places); stop listening by itself from now on.
     S.micBlocked = true;
     if (S.mode === "idle") showTray("typed");
@@ -155,7 +160,7 @@ async function understand(text, via) {
   let res = { ...local, source: "rules" };
   // The server runs the same rules; only when they find nothing can it add Claude. So ask it
   // only then, and keep slots from this browser's family (the server only knows the demo family).
-  if (S.info && !local.intent) {
+  if (S.info?.claude && !local.intent) {
     const srv = await apiPost("api/intent", { text: redactText(text), lang: S.lang }, 6000);
     if (srv?.intent && srv.source === "claude") {
       const it = intentDef(srv.intent);
@@ -178,17 +183,19 @@ async function understand(text, via) {
 async function onHeard(raw, via = "voice") {
   const text = String(raw ?? "").trim();
   if (text) addHeard("you", text, via);
+  const quick = text ? detectIntent(text, S.family, S.intents) : { intent: null };
+  if (quick.intent === "stop") return stopAll();
+  if (quick.intent === "repeat") return repeat();
+  if (quick.intent === "help") return runHelp();
   if (S.mode === "reminder") return reminderVoice(text);
   if (!text) {
     if (S.mode === "confirm") return say(t("askYesNo"));
     if (S.mode === "pick") return askPick(true);
+    // A ring is live: never cover it with the task tray, just say the step again.
+    if ((S.mode === "guiding" || S.mode === "prestep") && S.lastLine) return say(S.lastLine, { log: false });
     await say(t("heardNothing"));
     return showTray("tasks");
   }
-  const quick = detectIntent(text, S.family, S.intents);
-  if (quick.intent === "stop") return stopAll();
-  if (quick.intent === "repeat") return repeat();
-  if (quick.intent === "help") return runHelp();
 
   if (S.mode === "confirm") {
     if (isYes(text)) return confirmed();
@@ -297,8 +304,9 @@ function beginGuide() {
   // already done, or this is a money screen, which the engine handles itself).
   const trial = nextAction(createSession(recipe, slots, S.lang), snap());
   if (trial.type === "mismatch" && phone.screen !== recipe.steps[0].screen) {
-    S.mode = "prestep";
     renderMarks({ total: recipe.steps.length, done: 0 });
+    if (S.reminder) { S.beforeReminder = "prestep"; return; } // resumes after ले ली / बाद में
+    S.mode = "prestep";
     overlay.show("nav.home");
     say(t("homeFirst"));
     return;
@@ -307,10 +315,12 @@ function beginGuide() {
 }
 
 function startSession() {
+  if (!S.start) return;
   const { recipe, slots } = S.start;
   S.start = null;
   S.session = createSession(recipe, slots, S.lang);
   S.lastStepId = null;
+  if (S.reminder) { S.beforeReminder = "guiding"; return; } // advance() runs when it closes
   S.mode = "guiding";
   advance();
 }
@@ -326,11 +336,20 @@ async function advance() {
     renderMarks({ total: sess.recipe.steps.length, done: sess.index });
     if (a.stepId === S.lastStepId) return;
     S.lastStepId = a.stepId;
-    const seq = ++S.guideSeq;
-    const ok = await say(a.say);
-    if (ok && a.final && S.session === sess && seq === S.guideSeq) {
-      await finish(sess, fill(pick(sess.recipe.done, sess.lang), sess.slots));
+    if (a.final) {
+      // The last step has no tap to wait for: the task is done now, whatever happens to the
+      // speech. The ring stays on the target while its line is read; the done line is best-effort.
+      sess.status = "done";
+      renderMarks({ total: sess.recipe.steps.length, done: sess.recipe.steps.length });
+      endSession();
+      showStamp();
+      const seq = ++S.guideSeq;
+      const ok = await say(a.say);
+      if (ok && seq === S.guideSeq) await say(fill(pick(sess.recipe.done, sess.lang), sess.slots));
+      return;
     }
+    S.guideSeq++;
+    await say(a.say);
     return;
   }
   S.guideSeq++;
@@ -353,6 +372,7 @@ async function finish(sess, line) {
 function endSession() {
   S.session = null;
   S.lastStepId = null;
+  S.holdReminders = false;
   if (S.mode !== "reminder") S.mode = "idle";
 }
 
@@ -368,6 +388,8 @@ function quietStop() {
   helpAttention(false);
   S.pending = null;
   S.start = null;
+  S.beforeReminder = null;
+  S.holdReminders = false;
   if (S.session) endSession();
   S.mode = S.reminder ? "reminder" : "idle";
 }
@@ -388,16 +410,23 @@ async function repeat() {
 }
 
 async function runHelp() {
+  // मदद beats a reminder: close the card (its entry stays "shown", so it comes back after the
+  // call), and hold reminders until the call has been guided.
+  if (S.reminder) { S.reminder = null; $("reminder").hidden = true; }
   quietStop();
+  S.holdReminders = true;
   addEvent(t("evHelp"));
   apiPost("api/help", { reason: "madad" }, 4000); // demo only; failure is fine
   const c = S.family.contacts.find((x) => x.id === S.family.helper_contact_id);
-  if (!c) { await say(t("noHelper")); return; }
+  if (!c) { S.holdReminders = false; await say(t("noHelper")); return; }
   S.understood = { text: t("help"), via: "button", intent: "help", slots: contactSlots(c), missing: [], source: "button" };
   renderUnderstood();
-  S.pending = { intent: "call_family", recipe: S.recipes.call_family, slots: contactSlots(c), missing: [] };
-  const ok = await say(t("helpStart", contactSlots(c)));
-  if (ok && S.pending) beginGuide();
+  const mine = { intent: "call_family", recipe: S.recipes.call_family, slots: contactSlots(c), missing: [] };
+  S.pending = mine;
+  S.holdReminders = true;
+  await say(t("helpStart", contactSlots(c)));
+  // Start even if the line was cut short; only रुको (which clears pending) cancels the call.
+  if (S.pending === mine) beginGuide();
 }
 
 function helpAttention(on) { $("btn-help").classList.toggle("is-attention", on); }
@@ -410,6 +439,7 @@ function onPhoneChange() {
   }
   if (S.session) { advance(); return; }
   if (S.mode === "idle") {
+    overlay.clear();
     const sensitive = snap().sensitive;
     if (sensitive) setCaption(t("blockedIdle"));
     else if ($("caption").textContent.trim() === t("blockedIdle").trim()) setCaption(idleLine());
@@ -425,7 +455,7 @@ function onUserTap() {
 
 const medSlots = (e) => ({ name: e?.name ?? "", time: timeLabel(e?.time ?? "", S.lang) });
 
-function persistLog() { save(KEYS.medlog, S.medlog); }
+function persistLog() { store(KEYS.medlog, S.medlog); }
 
 function checkReminders() {
   const n = now();
@@ -439,6 +469,8 @@ function checkReminders() {
   if (S.reminder) S.reminder = S.medlog.find((e) => e.key === S.reminder.key) ?? S.reminder;
   persistLog();
   if (S.reminder) return;
+  if (S.holdReminders && (S.session || S.start || S.pending || S.mode === "prestep")) return;
+  S.holdReminders = false;
   const due = R.dueReminders(S.family.medicines, S.medlog, n, S.since);
   if (due.length) showReminder(due[0]);
 }
@@ -448,7 +480,7 @@ async function showReminder(entry) {
   S.medlog = R.upsert(S.medlog, shown);
   persistLog();
   S.reminder = shown;
-  S.beforeReminder = S.mode;
+  S.beforeReminder = S.mode === "reminder" ? null : S.mode;
   speech.cancelSpeech();
   speech.abortListening();
   S.guideSeq++;
@@ -482,13 +514,17 @@ async function answerReminder(kind) {
   S.reminder = null;
   $("reminder").hidden = true;
   speech.abortListening();
-  const back = S.beforeReminder;
-  S.mode = back === "reminder" ? "idle" : back ?? "idle";
+  S.mode = modeAfterReminder(S.beforeReminder, { pending: S.pending, start: S.start, session: S.session });
+  S.beforeReminder = null;
+  if (S.mode === "idle") { S.pending = null; S.start = null; }
+  if (S.mode === "confirm") showTray("yesno");
+  if (S.mode === "pick") showTray(S.pending.missing[0] === "contact" ? "contacts" : "places");
   await say(kind === "taken" ? t("takenSay") : t("laterSay"));
-  if (S.session) { S.mode = "guiding"; S.lastStepId = null; advance(); }
-  else if (S.mode === "confirm" && S.pending) showTray("yesno");
-  else if (S.mode === "pick" && S.pending) showTray(S.pending.missing[0] === "contact" ? "contacts" : "places");
-  else if (S.mode === "prestep") overlay.show("nav.home");
+  if (S.mode === "guiding" && S.session) { S.lastStepId = null; advance(); }
+  else if (S.mode === "prestep") {
+    if (phone.screen === "home") startSession();
+    else { overlay.show("nav.home"); say(t("homeFirst")); }
+  }
   checkReminders();
 }
 
@@ -586,9 +622,34 @@ function renderMarks({ total, done }) {
   }));
 }
 
+/** The done postmark: a double ring with "साथी · time" set round the arc and the word in the middle. */
+function postmark(word, legend) {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const svg = el("svg", { viewBox: "0 0 120 120", "aria-hidden": "true", class: "pm-svg" });
+  const id = `pm-arc-${Math.random().toString(36).slice(2, 8)}`;
+  svg.append(
+    el("circle", { cx: 60, cy: 60, r: 56, class: "pm-line is-thick" }),
+    el("circle", { cx: 60, cy: 60, r: 50.5, class: "pm-line" }),
+    el("circle", { cx: 60, cy: 60, r: 31, class: "pm-line" }),
+    el("path", { id, d: "M 19 60 A 41 41 0 1 1 101 60", fill: "none" }),
+  );
+  const arc = el("text", { class: "pm-legend" });
+  arc.append(el("textPath", { href: `#${id}`, startOffset: "50%", "text-anchor": "middle" }, legend));
+  svg.append(arc, el("text", { x: 60, y: 67, class: "pm-word", "text-anchor": "middle" }, word));
+  return svg;
+}
+
 function showStamp() {
   const s = $("done-stamp");
-  s.textContent = t("doneStamp");
+  const time = new Date(now()).toLocaleTimeString(S.lang === "en" ? "en-IN" : "hi-IN", { hour: "numeric", minute: "2-digit" });
+  s.replaceChildren(postmark(t("doneStamp"), `${t("saathi")} · ${time}`));
+  s.setAttribute("aria-label", t("doneStamp"));
   s.hidden = false;
   s.classList.remove("is-stamping");
   void s.offsetWidth;
@@ -599,7 +660,8 @@ function clearStamp() { $("done-stamp").hidden = true; }
 /* ---------- demo panel ---------- */
 
 function addHeard(who, text, via = "voice") {
-  S.heard.push({ who, text, via, at: new Date() });
+  // The panel never shows a phone number, code or email the user said.
+  S.heard.push({ who, text: who === "you" ? redactText(text) : text, via, at: new Date() });
   if (S.heard.length > 40) S.heard.shift();
   renderHeard();
 }
@@ -629,7 +691,7 @@ function renderUnderstood() {
     row(t("slots"), slotText),
     row(t("source"), src),
     row(t("confidence"), typeof u.confidence === "number" ? u.confidence.toFixed(2) : "—", true),
-    a ? row(S.lang === "en" ? "Engine" : "इंजन", `${a.type}${a.target ? ` → ${a.target}` : ""}`, true) : null);
+    ...(a ? [row(S.lang === "en" ? "Engine" : "इंजन", `${a.type}${a.target ? ` → ${a.target}` : ""}`, true)] : []));
 }
 
 function renderProviders() {
@@ -671,22 +733,30 @@ function renderPanelTasks() {
   $("p-tasks").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (stacked()) showPhone(); }));
 }
 
-function renderSetupView() {
+function renderSetupView(status = "") {
   renderSetup($("view-setup"), S.family, {
     lang: S.lang,
+    status,
     onSave(f) {
       S.family = normalizeFamily(f, S.demoFamily);
-      const ok = save(KEYS.family, S.family);
-      save(KEYS.meds, S.family.medicines);
-      if (S.family.language !== S.lang) applyLang(S.family.language);
-      else { phone.render(); renderPanelTasks(); }
+      const ok = store(KEYS.family, S.family);
+      store(KEYS.meds, S.family.medicines);
+      if (S.family.language !== S.lang) {
+        // Re-render in the new language, keeping the "saved" line.
+        applyLang(S.family.language, { keepSetupStatus: true });
+        renderSetupView(setupMessage(S.lang, ok ? "saved" : "savedNoStore"));
+        return undefined;
+      }
+      phone.render();
+      renderPanelTasks();
       return ok;
     },
     onRestore() {
-      remove(KEYS.family);
-      remove(KEYS.meds);
+      unstore(KEYS.family);
+      unstore(KEYS.meds);
       S.family = normalizeFamily(null, S.demoFamily);
       applyLang(S.family.language, { keepSetupStatus: true });
+      renderSetupView(setupMessage(S.lang, "restored"));
     },
   });
 }
@@ -716,7 +786,7 @@ function applyStatic() {
 
 function applyLang(lang, { keepSetupStatus = false } = {}) {
   S.lang = lang === "en" ? "en" : "hi";
-  if (S.family.language !== S.lang) { S.family.language = S.lang; save(KEYS.family, S.family); }
+  if (S.family.language !== S.lang) { S.family.language = S.lang; store(KEYS.family, S.family); }
   applyStatic();
   phone.render();
   renderPanelTasks();
@@ -814,10 +884,13 @@ async function boot() {
   S.intents = intents;
   S.demoFamily = demoFamily;
   S.family = normalizeFamily(S.selftest ? null : load(KEYS.family, null), demoFamily);
+  // Reminders read "saathi.meds" (written by family setup); the family copy is the fallback.
+  const meds = S.selftest ? null : load(KEYS.meds, null);
+  if (Array.isArray(meds)) S.family.medicines = normalizeFamily({ ...S.family, medicines: meds }, demoFamily).medicines;
   S.lang = S.family.language;
   S.medlog = S.selftest ? [] : load(KEYS.medlog, []);
   S.since = Number(load(KEYS.since, 0)) || Date.now();
-  if (!S.selftest) save(KEYS.since, S.since);
+  store(KEYS.since, S.since);
   if (!Array.isArray(S.medlog)) S.medlog = [];
 
   phone = createPhone($("phone"), { getFamily: () => S.family, getLang: () => S.lang, onChange: onPhoneChange, onTap: onUserTap });
@@ -863,6 +936,9 @@ const controller = {
   runReminderNow,
   answerReminder,
   pickEntry,
+  repeat,
+  runHelp,
+  checkReminders,
 };
 
 boot().catch((err) => {

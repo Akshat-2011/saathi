@@ -37,16 +37,18 @@
 .caption .is-now { font-weight: 800; }
 
 .done-stamp {
-  position: absolute; right: 8px; top: -58px; z-index: 8;
-  width: 104px; height: 104px; border-radius: 50%;
-  display: grid; place-items: center;
-  border: 4px solid var(--violet);
-  outline: 2px solid var(--violet); outline-offset: 4px;
-  background: rgb(251 253 255 / 0.9);
-  color: var(--violet); font-size: 25px; font-weight: 800; line-height: 1;
+  position: absolute; right: 10px; top: -104px; z-index: 8;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgb(251 253 255 / 0.92);
+  color: var(--violet);
   transform: rotate(-12deg);
   pointer-events: none;
 }
+.pm-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pm-line { fill: none; stroke: var(--violet); stroke-width: 1.6; }
+.pm-line.is-thick { stroke-width: 3.5; }
+.pm-legend { fill: var(--violet); font-family: var(--font); font-size: 14px; font-weight: 800; letter-spacing: 0.02em; }
+.pm-word { fill: var(--violet); font-family: var(--font); font-size: 22px; font-weight: 800; }
 .done-stamp[hidden] { display: none; }
 
 .marks { display: flex; gap: 8px; align-items: center; min-height: 36px; margin: 10px 0 12px; padding: 0 2px; list-style: none; }
@@ -124,6 +126,11 @@
   box-shadow: 0 -14px 30px -18px rgb(0 0 0 / 0.6);
 }
 .tray[hidden] { display: none; }
+/* Under an open tray the app recedes behind a stock-tinted scrim, so nothing is cut mid-glyph. */
+.phone-area:has(> .tray:not([hidden]))::after {
+  content: ""; position: absolute; inset: 0; z-index: 5;
+  background: rgb(214 230 245 / 0.86);
+}
 .tray {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
   max-height: 100%; overflow-y: auto; overscroll-behavior: contain;

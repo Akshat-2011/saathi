@@ -125,11 +125,13 @@ function listenWeb(lang, { onInterim, onStart }) {
     let interim = "";
     let error = null;
     let settled = false;
+    let mine = null;
     const done = () => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      activeListen = null;
+      clearTimeout(fallback);
+      if (activeListen === mine) activeListen = null;
       resolve({ text: (finalText || interim).trim(), error });
     };
     rec.onstart = () => onStart?.();
@@ -144,21 +146,35 @@ function listenWeb(lang, { onInterim, onStart }) {
     };
     rec.onerror = (e) => { error = e.error || "error"; };
     rec.onend = done;
-    const timer = setTimeout(() => { try { rec.stop(); } catch { done(); } }, 9000);
-    activeListen = {
-      stop: () => { try { rec.stop(); } catch { done(); } },
+    let fallback = 0;
+    // If onend never comes after stop(), settle anyway.
+    const stopNow = () => { try { rec.stop(); } catch { done(); } fallback = setTimeout(done, 1500); };
+    const timer = setTimeout(stopNow, 9000);
+    mine = {
+      stop: stopNow,
       abort: () => { error = "aborted"; try { rec.abort(); } catch { /* already ended */ } done(); },
     };
+    activeListen = mine;
     try { rec.start(); } catch { error = "start-failed"; done(); }
   });
 }
 
 async function listenSarvam(lang, { onInterim, onStart }) {
+  // A handle exists from the start, so an abort during the permission prompt is not lost.
+  const pre = { aborted: false };
+  const early = { stop: () => { pre.aborted = true; }, abort: () => { pre.aborted = true; } };
+  activeListen = early;
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-  } catch {
-    return { text: "", error: "not-allowed" };
+  } catch (e) {
+    if (activeListen === early) activeListen = null;
+    return { text: "", error: e?.name === "NotFoundError" ? "audio-capture" : "not-allowed" };
+  }
+  if (pre.aborted || activeListen !== early) {
+    stream.getTracks().forEach((t) => t.stop());
+    if (activeListen === early) activeListen = null;
+    return { text: "", error: "aborted" };
   }
   return new Promise((resolve) => {
     const rec = new MediaRecorder(stream);
@@ -187,7 +203,7 @@ async function listenSarvam(lang, { onInterim, onStart }) {
       clearInterval(iv);
       stream.getTracks().forEach((t) => t.stop());
       ac.close().catch(() => {});
-      activeListen = null;
+      if (activeListen === mine) activeListen = null;
       if (aborted) return resolve({ text: "", error: "aborted" });
       if (!heard) return resolve({ text: "", error: "no-speech" });
       onInterim?.("…");
@@ -199,8 +215,18 @@ async function listenSarvam(lang, { onInterim, onStart }) {
       if (SR) caps.stt = "web"; // Sarvam failed: use the browser from now on
       return resolve({ text: "", error: "stt-failed" });
     };
-    activeListen = { stop, abort: () => { aborted = true; stop(); } };
-    rec.start();
+    const mine = { stop, abort: () => { aborted = true; stop(); } };
+    activeListen = mine;
+    try {
+      rec.start();
+    } catch {
+      clearInterval(iv);
+      stream.getTracks().forEach((t) => t.stop());
+      ac.close().catch(() => {});
+      if (activeListen === mine) activeListen = null;
+      resolve({ text: "", error: "start-failed" });
+      return;
+    }
     onStart?.();
   });
 }

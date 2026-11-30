@@ -82,11 +82,11 @@
 /* home */
 .m-home { min-height: 100%; display: flex; flex-direction: column; background: #eef1f4; }
 .m-handle {
-  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 12px 8px;
-  border: 0; background: #F4C542; color: #2a2100; font-size: 16px; font-weight: 700; position: relative; touch-action: none;
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 12px 6px;
+  border: 0; border-bottom: 1px solid #d9c37a; background: #f3e3a6; color: #2e2a1c; font-size: 15px; font-weight: 700; position: relative; touch-action: none;
 }
 .m-handle .ic { font-size: 20px; }
-.m-handle-grip { position: absolute; top: 5px; left: 50%; width: 44px; height: 4px; margin-left: -22px; border-radius: 4px; background: rgb(42 33 0 / 0.45); }
+.m-handle-grip { position: absolute; top: 5px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgb(46 42 28 / 0.4); }
 .m-clock { padding: 22px 22px 4px; }
 .m-clock-time { font-size: 54px; font-weight: 700; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .m-clock-date { font-size: 18px; color: var(--a-sub); margin-top: 6px; }
