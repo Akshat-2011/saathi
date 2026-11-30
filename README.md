@@ -14,7 +14,7 @@ This repo is a web simulator: a phone in the browser with mock apps, plus an opt
 git clone https://github.com/Akshat-2011/saathi && cd saathi && docker compose up --build
 ```
 
-Open http://localhost:8000. No `.env` is needed. Needs Docker Compose v2.24+ (for the optional `env_file`).
+Open http://localhost:8000. No `.env` is needed. Works with any Docker Compose v2.
 
 Without any keys you get the full phone simulator, the rules-based intent matcher (Hindi, Hinglish, English), all 8 guided tasks, medicine reminders, family setup, the judge panel, and spoken output through the browser's `speechSynthesis`. Listening uses Chrome's Web Speech recognition (see limitations). Features that need a key show "key not set"; `GET /api/info` returns `{"sarvam": false, "claude": false, ...}`.
 

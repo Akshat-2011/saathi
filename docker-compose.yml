@@ -3,9 +3,12 @@ services:
     build: .
     ports:
       - "${PORT:-8000}:8000"
-    env_file:
-      - path: .env
-        required: false
+    # Keys are optional. Compose reads them from a .env file if one exists; with no .env
+    # they are empty and the app runs keyless ("key not set"). Works on any Compose v2.
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
       interval: 10s
