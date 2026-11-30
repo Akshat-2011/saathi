@@ -7,6 +7,12 @@ test("redactText masks phone numbers", () => {
   assert.equal(redactText("+91 98765 43210"), "[फ़ोन]");
   assert.equal(redactText("+91-9876543210"), "[फ़ोन]");
 });
+test("redactText masks Devanagari digits and 0-prefixed mobile numbers", () => {
+  assert.equal(redactText("९८७६५४३२१०"), "[फ़ोन]");
+  assert.equal(redactText("09876543210"), "[फ़ोन]");
+  assert.equal(redactText("कोड ४८२१ है"), "कोड [कोड] है");
+  assert.equal(redactText("x 98765 43210 y"), "x [फ़ोन] y");
+});
 test("redactText masks 4-6 digit codes", () => {
   assert.equal(redactText("OTP 4821 is"), "OTP [कोड] is");
   assert.equal(redactText("code 123456"), "code [कोड]");

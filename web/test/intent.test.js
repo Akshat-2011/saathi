@@ -42,6 +42,23 @@ test("ties go to the earlier intent", () => {
   assert.equal(detectIntent("foo", family, doc).intent, "a");
 });
 
+test("tie prefers the intent whose required slots are satisfied", () => {
+  const doc = { threshold: 1, fillers: [], intents: [
+    { id: "needs_contact", recipe: "x", requires: ["contact"], keywords: { foo: 2 } },
+    { id: "free", recipe: "y", requires: [], keywords: { foo: 2 } }] };
+  assert.equal(detectIntent("foo", family, doc).intent, "free");
+  assert.equal(detectIntent("foo rahul", family, doc).intent, "needs_contact");
+});
+
+test("block phrases disqualify an intent", () => {
+  assert.equal(detectIntent("आवाज़ कम करो", family, intents).intent, null);
+  assert.equal(detectIntent("volume kam karo", family, intents).intent, null);
+});
+
+test("contact slots include a bracket-free spoken name", () => {
+  assert.equal(detectIntent("rahul ko phone lagao", family, intents).slots.contact_spoken, "राहुल बेटा");
+});
+
 test("normalize: case, punctuation, spaces, variants, fillers", () => {
   assert.equal(normalize("  Torch,   JALA do!! "), "torch jala do");
   assert.equal(normalize("हां"), "हाँ");

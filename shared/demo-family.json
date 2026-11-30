@@ -6,9 +6,9 @@
   "helper_contact_id": "rahul",
   "consent_alert_family": true,
   "contacts": [
-    {"id": "rahul", "name": "राहुल (बेटा)", "relation": "बेटा", "aliases": ["राहुल", "rahul", "बेटा", "beta", "बेटे", "bete"], "phone_masked": "98XXXXXX01"},
-    {"id": "priya", "name": "प्रिया (बेटी)", "relation": "बेटी", "aliases": ["प्रिया", "priya", "बेटी", "beti"], "phone_masked": "98XXXXXX02"},
-    {"id": "sunita", "name": "सुनीता (बहू)", "relation": "बहू", "aliases": ["सुनीता", "sunita", "बहू", "bahu", "बहु"], "phone_masked": "98XXXXXX03"}
+    {"id": "rahul", "name": "राहुल (बेटा)", "spoken_name": "राहुल बेटा", "relation": "बेटा", "aliases": ["राहुल", "rahul", "बेटा", "beta", "बेटे", "bete"], "phone_masked": "98XXXXXX01"},
+    {"id": "priya", "name": "प्रिया (बेटी)", "spoken_name": "प्रिया बेटी", "relation": "बेटी", "aliases": ["प्रिया", "priya", "बेटी", "beti"], "phone_masked": "98XXXXXX02"},
+    {"id": "sunita", "name": "सुनीता (बहू)", "spoken_name": "सुनीता बहू", "relation": "बहू", "aliases": ["सुनीता", "sunita", "बहू", "bahu", "बहु"], "phone_masked": "98XXXXXX03"}
   ],
   "places": [
     {"id": "mandir", "name": "मंदिर", "address": "शिव मंदिर, गांधी रोड, डेमो नगर", "aliases": ["मंदिर", "मन्दिर", "mandir", "temple"]},

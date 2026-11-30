@@ -530,7 +530,7 @@
   ]
  },
  {
-  "name": "stay on previous screen guides again",
+  "name": "back to previous screen re-guides previous step",
   "recipe": "torch_on",
   "slots": {},
   "snapshots": [
@@ -683,7 +683,8 @@
    },
    {
     "type": "guide",
-    "stepId": "tap_torch"
+    "stepId": "open_qs",
+    "target": "sys.quick_settings_handle"
    }
   ]
  },
@@ -808,7 +809,7 @@
    {
     "type": "mismatch",
     "say_includes": [
-     "मदद बटन"
+     "मदद वाला बटन"
     ]
    },
    {
@@ -821,7 +822,8 @@
   "recipe": "call_family",
   "slots": {
    "contact_id": "rahul",
-   "contact_name": "राहुल (बेटा)"
+   "contact_name": "राहुल (बेटा)",
+   "contact_spoken": "राहुल बेटा"
   },
   "snapshots": [
    {
@@ -934,7 +936,8 @@
   "recipe": "call_family",
   "slots": {
    "contact_id": "priya",
-   "contact_name": "प्रिया (बेटी)"
+   "contact_name": "प्रिया (बेटी)",
+   "contact_spoken": "प्रिया बेटी"
   },
   "snapshots": [
    {
@@ -1059,7 +1062,8 @@
   "recipe": "whatsapp_photo",
   "slots": {
    "contact_id": "rahul",
-   "contact_name": "राहुल (बेटा)"
+   "contact_name": "राहुल (बेटा)",
+   "contact_spoken": "राहुल बेटा"
   },
   "snapshots": [
    {
@@ -1262,7 +1266,8 @@
   "recipe": "whatsapp_photo",
   "slots": {
    "contact_id": "rahul",
-   "contact_name": "राहुल (बेटा)"
+   "contact_name": "राहुल (बेटा)",
+   "contact_spoken": "राहुल बेटा"
   },
   "snapshots": [
    {
@@ -1522,7 +1527,7 @@
     "final": true,
     "say_includes": [
      "रमेश",
-     "सिर्फ़ उसी ड्राइवर को"
+     "सिर्फ़ ड्राइवर को ही"
     ],
     "say_excludes": [
      "4821"
@@ -1715,6 +1720,103 @@
     "type": "guide",
     "say_includes": [
      "yellow bar"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "missing label falls back to say_fallback",
+  "recipe": "cab_book",
+  "slots": {
+   "place_id": "mandir",
+   "place_name": "मंदिर",
+   "place_address": "शिव मंदिर, गांधी रोड, डेमो नगर"
+  },
+  "index": 5,
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "cab_fare",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.book",
+      "role": "button",
+      "label": "cab.book"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "guide",
+    "stepId": "book",
+    "target": "cab.book",
+    "say_includes": [
+     "स्क्रीन पर दिखा"
+    ],
+    "say_excludes": [
+     "किराया है"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "blocked and mismatch copy",
+  "recipe": "torch_on",
+  "slots": {},
+  "snapshots": [
+   {
+    "app": "x",
+    "screen": "upi_home",
+    "sensitive": true,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": []
+   },
+   {
+    "app": "x",
+    "screen": "zzz",
+    "sensitive": false,
+    "state": {
+     "torch": false,
+     "volume": 2,
+     "silent": true,
+     "mobile_data": false,
+     "aeroplane": true
+    },
+    "elements": [
+     {
+      "id": "cab.book",
+      "role": "button",
+      "label": "cab.book"
+     }
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "type": "blocked",
+    "say_includes": [
+     "मैं मदद नहीं कर सकता"
+    ]
+   },
+   {
+    "type": "mismatch",
+    "say_includes": [
+     "मदद वाला बटन छुइए"
     ]
    }
   ]

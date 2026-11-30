@@ -1,5 +1,13 @@
 // Keyword intent detection. Pure, no DOM. Mirrored in Python (backend) and pinned by
 // shared/test-cases/intents.json, so keep the algorithm simple and deterministic.
+//
+// Scoring and tie rules (also written in shared/intents.json "_rules"; the Python port must follow):
+//  1. score = sum of weights of distinct normalized keyword phrases found in the text, plus the
+//     intent's slot_bonus for each slot (contact/place) found, only if a keyword already scored.
+//  2. an intent with any `block` phrase present is disqualified (e.g. "आवाज़ कम करो" is not volume_up).
+//  3. candidates need score >= threshold. Highest score wins.
+//  4. TIE-BREAK: on equal score prefer the intent whose required slots are all found (or that
+//     requires none). If still tied, the earlier intent in the file wins.
 
 /** Lowercase, strip nukta and punctuation, collapse spaces, hां->हाँ, drop filler words. */
 export function normalize(text, fillers = []) {
@@ -20,6 +28,8 @@ function fold(s) {
 }
 const norm = (s, fillers) => fold(normalize(s, fillers));
 
+// Keyword normalization keeps "*" (word-suffix wildcard) which normalize() would strip.
+const normKw = (k) => k.split("*").map((x) => norm(x)).join("*");
 const esc = (s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
 /** Phrase regex on token boundaries; a trailing/inner "*" matches any word suffix. */
 function phraseRe(phrase) {
@@ -38,7 +48,9 @@ function findAlias(text, entries, idKey) {
   return best ? best.e : null;
 }
 
-function contactSlots(c) { return c ? { contact_id: c.id, contact_name: c.name } : {}; }
+function contactSlots(c) {
+  return c ? { contact_id: c.id, contact_name: c.name, contact_spoken: c.spoken_name ?? c.name } : {};
+}
 function placeSlots(p) { return p ? { place_id: p.id, place_name: p.name, place_address: p.address } : {}; }
 
 export function detectIntent(text, family, intents) {
@@ -54,13 +66,16 @@ export function detectIntent(text, family, intents) {
     // Spelling variants that normalize to the same phrase (फोन / फ़ोन) count once (max weight).
     const kws = new Map();
     for (const [kw, w] of Object.entries(it.keywords)) {
-      const k = norm(kw);
+      const k = normKw(kw);
       kws.set(k, Math.max(kws.get(k) ?? 0, w));
     }
+    if ((it.block ?? []).some((b) => hasPhrase(t, normKw(b)))) continue;
     let score = 0;
     for (const [k, w] of kws) if (hasPhrase(t, k)) score += w;
     if (score > 0) for (const [slot, bonus] of Object.entries(it.slot_bonus ?? {})) if (found[slot]) score += bonus;
-    if (score >= intents.threshold && (!best || score > best.score)) best = { it, score };
+    if (score < intents.threshold) continue;
+    const satisfied = (it.requires ?? []).every((r) => found[r]);
+    if (!best || score > best.score || (score === best.score && satisfied && !best.satisfied)) best = { it, score, satisfied };
   }
   if (!best) return none;
 
