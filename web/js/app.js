@@ -42,6 +42,7 @@ const S = {
   userTaps: 0,
   clockOffset: 0,
   medlog: [],
+  blockedSpoken: false, // the money-screen block was already spoken for this visit
   since: 0, // first time this browser opened Saathi; earlier scheduled times never fire
   reminder: null,
   beforeReminder: null,
@@ -451,8 +452,13 @@ function onPhoneChange() {
   if (S.mode === "idle") {
     overlay.clear();
     const sensitive = snap().sensitive;
-    if (sensitive) setCaption(t("blockedIdle"));
-    else if ($("caption").textContent.trim() === t("blockedIdle").trim()) setCaption(idleLine());
+    if (sensitive) {
+      // Speak the block once per entry into the screen, not on every snapshot.
+      if (!S.blockedSpoken) { S.blockedSpoken = true; say(t("blockedIdle")); }
+    } else {
+      S.blockedSpoken = false;
+      if ($("caption").textContent.trim() === t("blockedIdle").trim()) setCaption(idleLine());
+    }
   }
 }
 

@@ -71,7 +71,7 @@
   <p class="big" style="max-width:820px;">A voice-first phone helper for grandparents. It speaks Hindi, shows one control at a time, and the user does every tap.</p>
   <p style="font-size:30px; margin-top:26px;" class="red hi">Guide, don't tap.</p>
   <p style="font-size:22px; margin-top:30px; max-width:900px;">Working name. "Saathi" is a placeholder. Prototype: a web phone simulator that runs with <b>docker compose up</b>, with no API keys needed. Long-term product: a Kotlin Android app with an Accessibility service and overlay.</p>
-  <div class="foot"><span class="src">Team: [Team name] &nbsp;|&nbsp; Members: [Names] &nbsp;|&nbsp; Contact: [Email]</span><span class="pg">1</span></div>
+  <div class="foot"><span class="src">Team: [Team name] &nbsp;|&nbsp; Members: [Names] &nbsp;|&nbsp; Contact: [Email] &nbsp;|&nbsp; Code: github.com/Akshat-2011/saathi &nbsp;|&nbsp; Live: akshat-2011.github.io/saathi</span><span class="pg">1</span></div>
 </section>
 
 <!-- 2 PROBLEM -->
@@ -190,7 +190,8 @@
 <!-- 6 DEMO FLOW -->
 <section class="slide" id="s6">
   <div class="kicker">Demo flow</div>
-  <h2>"मंदिर जाना है": guided cab booking, nine steps.</h2>
+  <h2>"मंदिर जाना है": guided cab booking. Product plan: 9 steps. Prototype: 7.</h2>
+  <p class="note" style="margin:0 0 8px;">The full 9-step flow below is the product plan (SPEC). The prototype shows 7 guided steps: the user picks from recent places, and the pickup is confirm-only.</p>
   <table>
     <tr><th style="width:56px">#</th><th>Saathi says or does</th><th style="width:300px">User does</th></tr>
     <tr><td>1</td><td>Resolves "मंदिर" from saved places; asks if unclear</td><td>Confirms</td></tr>
@@ -229,7 +230,7 @@
         <tr><td>Latency</td><td>Rules match runs in the browser first; the model is only a fallback. We will report measured numbers, not promise them. <b>Not yet measured.</b></td></tr>
         <tr><td>Accent, Hinglish</td><td>Keyword and alias tables for Hindi, Devanagari and Roman spellings. Dialect testing with real users is open.</td></tr>
         <tr><td>Noise</td><td>Always confirm intent before acting. A misheard word costs one "नहीं", not a booking.</td></tr>
-        <tr><td>Confirm before act</td><td>Repeat back, wait for "हाँ". Low confidence: ask again.</td></tr>
+        <tr><td>Confirm before act</td><td>Repeat back, wait for "हाँ". Always repeats back and waits for हाँ.</td></tr>
         <tr><td>Speech fails</td><td>Large buttons for every task, and रुको, फिर से, मदद always visible.</td></tr>
         <tr><td>Slow speech</td><td>Adjustable rate, default 0.85 in demo family settings.</td></tr>
       </table>
@@ -257,7 +258,7 @@
       <h3>Privacy</h3>
       <ul>
         <li>OTP and password fields are removed on the phone before anything is sent.</li>
-        <li>Send only the minimum screen text; mask phone numbers, names and addresses where possible.</li>
+        <li>Send only the minimum screen text; mask phone numbers, emails and codes.</li>
         <li>No audio or screen content kept by default.</li>
         <li>Family sees help requests only, and only with the user's consent.</li>
         <li>Unanswered reminder alerts family only with consent.</li>
@@ -423,22 +424,22 @@
       <p><b>Team name:</b> [Team name]</p>
       <p><b>Members and roles:</b> [Name, role] [Name, role] [Name, role]</p>
       <p><b>Contact:</b> [Email or phone]</p>
-      <p><b>Live demo link:</b> [URL]</p>
-      <p><b>Code repository:</b> [URL]</p>
+      <p><b>Live demo link:</b> https://akshat-2011.github.io/saathi/</p>
+      <p><b>Code repository:</b> https://github.com/Akshat-2011/saathi</p>
       <p><b>Demo video (YouTube):</b> [URL]</p>
     </div>
     <div class="col card red">
       <h3>What we are asking for</h3>
       <ul>
         <li>Voice-product feedback: Hindi and Hinglish latency, accent and noise handling.</li>
-        <li>Introductions to speech providers for Indic-language accuracy testing. [Edit as needed]</li>
-        <li>Access to elder-care organisations for observation. [Edit as needed]</li>
-        <li>[Team: add any other ask]</li>
+        <li>Help testing Hindi speech accuracy on real elderly voices, in noise and across accents.</li>
+        <li>A few elderly users and their families to try the prototype and tell us where guidance confuses them.</li>
+        <li>Review of the Android plan: an Accessibility service and overlay that only highlights, never taps.</li>
       </ul>
       <p class="note" style="margin-top:10px;"><b>Guide, don't tap.</b> The grandparent does every tap, and learns.</p>
     </div>
   </div>
-  <div class="foot"><span class="src">Placeholders in square brackets are for the team to fill in before upload.</span><span class="pg">15</span></div>
+  <div class="foot"><span class="src">Team name, members, contact and video URL in square brackets are for the team to fill in before upload.</span><span class="pg">15</span></div>
 </section>
 
 </body>

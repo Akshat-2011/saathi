@@ -4,7 +4,7 @@ Saathi is a voice-first phone helper for elderly Hindi speakers. You say what yo
 
 This repo is a web simulator: a phone in the browser with mock apps, plus an optional FastAPI backend. It is not the Android app.
 
-- Live demo: https://akshat-2011.github.io/saathi/ (keyless mode: in-browser rules and Chrome speech)
+- Live demo: https://akshat-2011.github.io/saathi/ (keyless mode: in-browser rules and Chrome speech). The link goes live once GitHub Pages deploys.
 - Pitch: [pitch/Saathi-pitch.pdf](pitch/Saathi-pitch.pdf)
 - Demo script: [pitch/demo-script.md](pitch/demo-script.md)
 
@@ -14,7 +14,7 @@ This repo is a web simulator: a phone in the browser with mock apps, plus an opt
 git clone https://github.com/Akshat-2011/saathi && cd saathi && docker compose up --build
 ```
 
-Open http://localhost:8000. No `.env` is needed.
+Open http://localhost:8000. No `.env` is needed. Needs Docker Compose v2.24+ (for the optional `env_file`).
 
 Without any keys you get the full phone simulator, the rules-based intent matcher (Hindi, Hinglish, English), all 8 guided tasks, medicine reminders, family setup, the judge panel, and spoken output through the browser's `speechSynthesis`. Listening uses Chrome's Web Speech recognition (see limitations). Features that need a key show "key not set"; `GET /api/info` returns `{"sarvam": false, "claude": false, ...}`.
 
@@ -95,6 +95,7 @@ Recipes are versioned JSON: each step names an app, a screen id and a target id.
 - No audio or screen content is stored server-side; transcripts are not logged at info level.
 - Medicine reminders run in the browser and survive reload. They are an aid, not a guarantee, and never give dose advice.
 - Family alerts only with the user's consent, and only for help requests or an unanswered reminder.
+- Pressing or saying मदद is the user's own request, so it alerts the family helper (demo log only). Unanswered-reminder alerts need the consent toggle.
 - Saathi never says a message, link or caller is "safe".
 
 ## Limitations

@@ -12,6 +12,7 @@ def test_phones():
 def test_devanagari_digits_and_zero_prefix():
     assert redact_text("९८७६५४३२१०") == "[फ़ोन]"
     assert redact_text("09876543210") == "[फ़ोन]"
+    assert redact_text("०९८७६५४३२१०") == "[फ़ोन]"
     assert redact_text("कोड ४८२१ है") == "कोड [कोड] है"
     assert redact_text("x 98765 43210 y") == "x [फ़ोन] y"
 

@@ -10,6 +10,7 @@ test("redactText masks phone numbers", () => {
 test("redactText masks Devanagari digits and 0-prefixed mobile numbers", () => {
   assert.equal(redactText("९८७६५४३२१०"), "[फ़ोन]");
   assert.equal(redactText("09876543210"), "[फ़ोन]");
+  assert.equal(redactText("०९८७६५४३२१०"), "[फ़ोन]");
   assert.equal(redactText("कोड ४८२१ है"), "कोड [कोड] है");
   assert.equal(redactText("x 98765 43210 y"), "x [फ़ोन] y");
 });
