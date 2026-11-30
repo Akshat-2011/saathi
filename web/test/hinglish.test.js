@@ -79,6 +79,6 @@ test("every recipe string has a Roman hl version with no Devanagari", () => {
       assert.ok(!DEV.test(obj.hl), `${r.id}: Devanagari in hl "${obj.hl}"`);
       assert.equal((obj.hl.match(/\{[^}]+\}/g) ?? []).sort().join(), (obj.hi.match(/\{[^}]+\}/g) ?? []).sort().join(), `${r.id}: placeholders differ`);
     }
-    assert.match(r.version, /^1\.1\.\d+$/, `${r.id} version bumped`);
+    assert.match(r.version, /^1\.[1-9]\d*\.\d+$/, `${r.id} version bumped`);
   }
 });

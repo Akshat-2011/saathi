@@ -4,7 +4,7 @@
 import { chooseDock, bubbleTop } from "./dock.js";
 
 const SIZE = 68;
-const EDGE = 8;
+const EDGE = 6;
 const STATUS = 30; // status bar
 const NAV = 46; // Android nav bar
 const MORPH_MS = 240;

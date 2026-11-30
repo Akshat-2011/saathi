@@ -13,37 +13,44 @@
 .saathi-layer { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
 .saathi-layer > * { pointer-events: auto; }
 
+/* The bubble carries the postmark's double rim in pane colour, so it reads as Saathi's seal. */
 .bubble {
   position: absolute; left: 0; top: 0;
-  width: 68px; height: 68px; border: 0; border-radius: 50%;
+  width: 68px; height: 68px; border: 2.5px solid var(--pane); border-radius: 50%;
   display: grid; place-items: center;
-  background: var(--post); color: #fff; font-size: 30px;
-  box-shadow: 0 12px 24px -10px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.25);
+  background: var(--post); color: #fff; font-size: 28px;
+  box-shadow: inset 0 0 0 3.5px var(--post), inset 0 0 0 5px var(--pane), 0 12px 24px -10px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.25);
   touch-action: none; cursor: grab;
 }
 .bubble .ic { stroke-width: 2.2; }
-.bubble:hover { background: var(--post-deep); }
+.bubble:hover { background: var(--post-deep); box-shadow: inset 0 0 0 3.5px var(--post-deep), inset 0 0 0 5px var(--pane), 0 12px 24px -10px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.25); }
 .bubble:focus-visible { outline-offset: 4px; border-radius: 50%; }
-.bubble.is-dragging { cursor: grabbing; box-shadow: 0 18px 30px -10px rgb(0 0 0 / 0.6), 0 3px 8px rgb(0 0 0 / 0.3); }
+.bubble.is-dragging { cursor: grabbing; box-shadow: inset 0 0 0 3.5px var(--post), inset 0 0 0 5px var(--pane), 0 18px 30px -10px rgb(0 0 0 / 0.6), 0 3px 8px rgb(0 0 0 / 0.3); }
 .bubble.is-hidden { opacity: 0; pointer-events: none; transform: scale(0.6); }
 
 .card {
-  position: absolute; left: 8px; right: 8px; top: 0;
+  position: absolute; left: 6px; right: 6px; top: 0;
   display: flex; flex-direction: column; gap: 10px;
-  padding: 14px 10px 10px;
+  padding: 14px 8px 10px;
   background: var(--stock);
   border-radius: 16px;
   box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.55), 0 3px 10px rgb(0 0 0 / 0.22);
-  overflow: hidden;
 }
 .card[hidden] { display: none; }
 /* Docked at the bottom, the question sheet sits above the caption; docked at the top, below it. */
 .card[data-dock="bottom"] .tray { order: -1; }
 .card[data-dock="top"] .tray { order: 3; }
+/* Docked at the top, the perforation runs along the bottom edge, facing the app. */
+.card[data-dock="top"]::before { top: auto; bottom: 0; }
+/* A picker: the question first, then the choices, which take the height the pane gives up. */
+.card.is-picker .caption-wrap { order: -2; }
+.card.is-picker .tray { order: -1; }
+.card.is-picker .caption { height: auto; min-height: calc(1.25em + 22px); max-height: calc(3 * 1.25em + 22px); }
+.card.is-picker .marks { display: none; }
 .caption-wrap { position: relative; }
 .caption {
   height: calc(3 * 1.25em + 22px);
-  padding: 10px 14px 12px;
+  padding: 10px 12px 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--pane);
@@ -55,7 +62,6 @@
   line-height: 1.25;
   text-wrap: pretty;
 }
-.caption.is-long { font-size: 26px; }
 .caption span { transition: font-weight 120ms ease-out; }
 .caption .is-now { font-weight: 800; }
 
@@ -179,7 +185,11 @@
 }
 .plate-name { font-weight: 800; }
 .plate-rel { font-weight: 500; }
-.plate.is-place { grid-template-columns: 54px minmax(0, 1fr); }
+.plate.is-place { grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 2px; padding: 10px 14px 10px 10px; }
+.plate.is-place .plate-initial { width: 44px; height: 44px; }
+.plate.is-place .plate-text { display: contents; }
+.plate.is-place .plate-name { grid-column: 2; align-self: center; }
+.plate.is-place .plate-rel { grid-column: 1 / -1; }
 .plate.is-place .plate-initial .ic { font-size: 28px; }
 .plate-text { display: flex; flex-direction: column; gap: 2px; }
 .plate.is-place .plate-rel { font-size: 24px; }

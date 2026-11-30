@@ -1,8 +1,8 @@
 {
-  "id": "cab_book", "version": "1.1.0", "app": "cab",
+  "id": "cab_book", "version": "1.2.0", "app": "cab",
   "title": {"hi": "ऑटो बुक करना", "en": "Book an auto", "hl": "Auto book karna"},
   "slots": ["place"],
-  "confirm": {"hi": "आप {place_name} जाने के लिए ऑटो बुक करना चाहते हैं? हाँ बोलिए।", "en": "You want to book an auto to {place_name}. Say yes.", "hl": "Aap {place_name} jaane ke liye auto book karna chahte hain? Haan boliye."},
+  "confirm": {"hi": "आप {place_name} जाने के लिए ऑटो बुक करना चाहते हैं? हाँ बोलिए।", "en": "You want to book an auto to {place_name}. Say yes.", "hl": "{place_name} ke liye auto book karna hai? Haan boliye."},
   "steps": [
     {"id": "open_cab", "screen": "home", "target": "app.cab",
      "say": {"hi": "सवारी वाले निशान को छुइए।", "en": "Tap the Savari icon.", "hl": "Savari wale nishan ko chhuiye."},
@@ -11,7 +11,7 @@
      "say": {"hi": "\"कहाँ जाना है\" वाली पट्टी को छुइए।", "en": "Tap the \"Where to\" bar.", "hl": "\"Kahan jaana hai\" wali patti ko chhuiye."},
      "success": {"screen": "cab_search"}},
     {"id": "pick_place", "screen": "cab_search", "target": "cab.recent.{place_id}",
-     "say": {"hi": "{place_name} चुनिए। पता: {place_address}।", "en": "Pick {place_name}. Address: {place_address}.", "hl": "{place_name} chuniye. Pata: {place_address}."},
+     "say": {"hi": "{place_name} चुनिए। पता: {place_address}।", "en": "Pick {place_name}. Address: {place_address}.", "hl": "{place_name} chuniye: {place_address}."},
      "success": {"screen": "cab_pickup"}},
     {"id": "confirm_pickup", "screen": "cab_pickup", "target": "cab.pickup_confirm",
      "say": {"hi": "देख लीजिए कि आप सही जगह पर हैं। ठीक हो तो इस बटन को छुइए।", "en": "Check that the pickup point is right. If it is, tap this button.", "hl": "Dekh lijiye ki aap sahi jagah par hain. Theek ho to is button ko chhuiye."},
@@ -24,9 +24,9 @@
      "success": {"screen": "cab_booked"},
      "say_fallback": {"hi": "किराया स्क्रीन पर दिखा है। ठीक लगे तो बुक वाले बटन को छुइए।", "en": "The fare is shown on the screen. If it looks fine, tap the Book button.", "hl": "Kiraya screen par dikha hai. Theek lage to book wale button ko chhuiye."}},
     {"id": "otp_reminder", "screen": "cab_booked", "target": "cab.otp", "point_only": true, "final": true,
-     "say": {"hi": "आपका ऑटो आ रहा है। {label:cab.driver}। गाड़ी आने पर यह कोड सिर्फ़ ड्राइवर को ही बताइए। मैं इसे नहीं पढ़ूँगा।", "en": "Your auto is coming. {label:cab.driver}. When the vehicle arrives, tell this code only to the driver. I will not read it out.", "hl": "Aapka auto aa raha hai. {label:cab.driver}. Gaadi aane par yeh code sirf driver ko hi bataiye. Main ise nahin padhunga."},
+     "say": {"hi": "ऑटो आ रहा है: {label:cab.driver}। कोड सिर्फ़ ड्राइवर को बताइए, मैं नहीं पढ़ूँगा।", "en": "Auto coming: {label:cab.driver}. The code is for the driver only.", "hl": "Auto aa raha hai: {label:cab.driver}. Code sirf driver ko bataiye."},
      "success": {"never": true},
-     "say_fallback": {"hi": "आपका ऑटो आ रहा है। गाड़ी आने पर यह कोड सिर्फ़ ड्राइवर को ही बताइए। मैं इसे नहीं पढ़ूँगा।", "en": "Your auto is coming. When the vehicle arrives, tell this code only to the driver. I will not read it out.", "hl": "Aapka auto aa raha hai. Gaadi aane par yeh code sirf driver ko hi bataiye. Main ise nahin padhunga."}}
+     "say_fallback": {"hi": "ऑटो आ रहा है। कोड सिर्फ़ ड्राइवर को बताइए, मैं नहीं पढ़ूँगा।", "en": "Auto coming. The code is for the driver only; I won't read it.", "hl": "Auto aa raha hai. Code sirf driver ko bataiye, main nahin padhunga."}}
   ],
   "done": {"hi": "आपका ऑटो बुक हो गया।", "en": "Your auto is booked.", "hl": "Aapka auto book ho gaya."}
 }

@@ -1,5 +1,5 @@
 {
-  "id": "mobile_data_on", "version": "1.1.0", "app": "quick_settings",
+  "id": "mobile_data_on", "version": "1.2.0", "app": "quick_settings",
   "title": {"hi": "मोबाइल डेटा चालू करना", "en": "Turn on mobile data", "hl": "Mobile data chalu karna"},
   "slots": [],
   "confirm": {"hi": "आप इंटरनेट चालू करना चाहते हैं? हाँ बोलिए।", "en": "You want to turn on the internet. Say yes.", "hl": "Aap internet chalu karna chahte hain? Haan boliye."},
@@ -12,5 +12,5 @@
      "say": {"hi": "मोबाइल डेटा वाले बटन को छुइए।", "en": "Tap the mobile data button.", "hl": "Mobile data wale button ko chhuiye."},
      "success": {"state": {"mobile_data": true}}}
   ],
-  "done": {"hi": "मोबाइल डेटा चालू हो गया। इंटरनेट चलने में थोड़ा समय लग सकता है।", "en": "Mobile data is on. The internet may take a moment to work.", "hl": "Mobile data chalu ho gaya. Internet chalne mein thoda samay lag sakta hai."}
+  "done": {"hi": "मोबाइल डेटा चालू हो गया। इंटरनेट चलने में थोड़ा समय लग सकता है।", "en": "Mobile data is on. The internet may take a moment to work.", "hl": "Mobile data chalu ho gaya. Internet thodi der mein chalega."}
 }

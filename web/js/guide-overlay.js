@@ -24,12 +24,15 @@ export function createOverlay(layer, scope, { tagText = () => "यहाँ" } =
     if (!visible) { ring.hidden = true; return false; }
     // 7px around the target, but never closer than 14px to the screen edge, so all three rings
     // of a full-width row stay visible (they then sit just inside it).
+    // Vertically, the outer ring (8px outside the ring box) also keeps off neighbouring text,
+    // such as a list heading right above a row: then the ring tucks just inside the target.
     const pad = 7;
     const edge = 14;
+    const { padTop, padBottom } = verticalPads(el, box, r, pad);
     const left = Math.max(edge, r.left - box.left - pad);
-    const top = Math.max(edge, r.top - box.top - pad);
+    const top = Math.max(edge, r.top - box.top - padTop);
     const right = Math.min(box.width - edge, r.right - box.left + pad);
-    const bottom = Math.min(box.height - edge, r.bottom - box.top + pad);
+    const bottom = Math.min(box.height - edge, r.bottom - box.top + padBottom);
     const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
     Object.assign(ring.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
     ring.style.setProperty("--rr", `${Math.min(radius + pad, (bottom - top) / 2)}px`);
@@ -52,20 +55,62 @@ export function createOverlay(layer, scope, { tagText = () => "यहाँ" } =
   const TAG = 72;
 
   /** Boxes (layer coordinates) of every other control and every piece of text on screen. */
+  const hasOwnText = (node) => [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+
+  /** Text-bearing elements on screen (box coordinates), including the target's own words. */
+  function textBoxes(box) {
+    const out = [];
+    scope.querySelectorAll("*").forEach((node) => {
+      if (node.closest("svg") && node.tagName.toLowerCase() !== "svg") return;
+      if (!hasOwnText(node)) return;
+      const r = node.getBoundingClientRect();
+      if (r.width && r.height) out.push({ node, x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
+    });
+    return out;
+  }
+
+  /** Boxes the tag must not cover: other controls, and every piece of text, the target's included. */
   function obstacles(target, box) {
     const out = [];
-    const add = (node) => {
+    scope.querySelectorAll("[data-a11y]").forEach((node) => {
       if (node === target || node.contains(target) || target.contains(node)) return;
       const r = node.getBoundingClientRect();
       if (r.width && r.height) out.push({ x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
-    };
-    scope.querySelectorAll("[data-a11y]").forEach(add);
-    scope.querySelectorAll("*").forEach((node) => {
-      if (node.closest("svg") && node.tagName.toLowerCase() !== "svg") return;
-      const hasText = [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
-      if (hasText) add(node);
     });
+    for (const t of textBoxes(box)) if (!t.node.contains(target)) out.push(t);
     return out;
+  }
+
+  /** Shrink the top / bottom padding so the outer ring clears text just above or below the target. */
+  function verticalPads(target, box, r, pad) {
+    const OUTER = 8;
+    const t = { top: r.top - box.top, bottom: r.bottom - box.top, left: r.left - box.left, right: r.right - box.left };
+    let padTop = pad;
+    let padBottom = pad;
+    for (const o of textBoxes(box)) {
+      if (target.contains(o.node) || o.node.contains(target)) continue;
+      if (o.x >= t.right || o.x + o.w <= t.left) continue;
+      const ob = o.y + o.h;
+      if (ob <= t.top && ob > t.top - pad - OUTER - 2) padTop = Math.min(padTop, Math.max(-10, t.top - ob - OUTER - 2));
+      if (o.y >= t.bottom && o.y < t.bottom + pad + OUTER + 2) padBottom = Math.min(padBottom, Math.max(-10, o.y - t.bottom - OUTER - 2));
+    }
+    return { padTop, padBottom };
+  }
+
+  /** The target's leading icon (pin, avatar initial, tile icon), if it has one at its start. */
+  function leadingIcon(target, box) {
+    const tr = target.getBoundingClientRect();
+    for (const node of target.querySelectorAll("span, svg")) {
+      const r = node.getBoundingClientRect();
+      const square = r.width >= 28 && Math.abs(r.width - r.height) < 6;
+      if (square && r.left - tr.left < 40 && !hasOwnText(node)) {
+        return { cx: r.left - box.left + r.width / 2, cy: r.top - box.top + r.height / 2 };
+      }
+      if (square && r.left - tr.left < 40 && hasOwnText(node) && node.textContent.trim().length <= 2) {
+        return { cx: r.left - box.left + r.width / 2, cy: r.top - box.top + r.height / 2 }; // an initial
+      }
+    }
+    return null;
   }
 
   function overlap(a, b) {
@@ -77,11 +122,14 @@ export function createOverlay(layer, scope, { tagText = () => "यहाँ" } =
   function tagSpot(target, box, { left, top, right, bottom }) {
     const clampX = (x) => Math.min(box.width - TAG - 4, Math.max(4, x));
     const fits = (y) => y >= 4 && y <= box.height - TAG - 4;
+    const icon = leadingIcon(target, box);
     const cands = [
       { x: clampX(right - TAG + 22), y: top - TAG + 24, below: false },
       { x: clampX(left - 22), y: top - TAG + 24, below: false },
       { x: clampX(right - TAG + 22), y: bottom - 24, below: true },
       { x: clampX(left - 22), y: bottom - 24, below: true },
+      // a full-width row: sit on its own leading icon (the pin or the initial), never on its words
+      ...(icon ? [{ x: clampX(icon.cx - TAG / 2), y: Math.round(icon.cy - TAG / 2), below: false, onIcon: true }] : []),
       { x: clampX(right - TAG - 8), y: Math.round((top + bottom - TAG) / 2), below: false },
     ].filter((c) => fits(c.y));
     if (!cands.length) return { x: clampX(right - TAG - 8), y: Math.max(4, top), below: false };

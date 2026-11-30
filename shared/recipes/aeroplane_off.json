@@ -1,5 +1,5 @@
 {
-  "id": "aeroplane_off", "version": "1.1.0", "app": "quick_settings",
+  "id": "aeroplane_off", "version": "1.2.0", "app": "quick_settings",
   "title": {"hi": "एयरोप्लेन मोड बंद करना", "en": "Turn off aeroplane mode", "hl": "Aeroplane mode band karna"},
   "slots": [],
   "confirm": {"hi": "आप एयरोप्लेन मोड बंद करना चाहते हैं? हाँ बोलिए।", "en": "You want to turn off aeroplane mode. Say yes.", "hl": "Aap aeroplane mode band karna chahte hain? Haan boliye."},
@@ -12,5 +12,5 @@
      "say": {"hi": "हवाई जहाज़ वाले बटन को छुइए।", "en": "Tap the aeroplane button.", "hl": "Hawai jahaz wale button ko chhuiye."},
      "success": {"state": {"aeroplane": false}}}
   ],
-  "done": {"hi": "एयरोप्लेन मोड बंद हो गया। नेटवर्क आने में थोड़ा समय लग सकता है।", "en": "Aeroplane mode is off. The network may take a moment to return.", "hl": "Aeroplane mode band ho gaya. Network aane mein thoda samay lag sakta hai."}
+  "done": {"hi": "एयरोप्लेन मोड बंद हो गया। नेटवर्क आने में थोड़ा समय लग सकता है।", "en": "Aeroplane mode is off. The network may take a moment to return.", "hl": "Aeroplane mode band ho gaya. Network thodi der mein aayega."}
 }

@@ -112,9 +112,6 @@ function setCaption(text, active = -1) {
   const cap = $("caption");
   const spans = parts.map((p, i) => h("span", { class: `cap-s${active === -1 || i === active ? " is-now" : ""}` }, `${p} `));
   cap.replaceChildren(...(stamped() ? [stampEl()] : []), ...spans);
-  // One size (28px); a long Roman line may drop to 26px to fit three lines, never smaller.
-  cap.classList.remove("is-long");
-  if (cap.scrollHeight > cap.clientHeight + 1) cap.classList.add("is-long");
 }
 const sentenceSpans = () => [...$("caption").querySelectorAll(":scope > .cap-s")];
 
@@ -761,7 +758,9 @@ function showTray(kind) {
   tray.dataset.kind = kind;
   tray.replaceChildren(body);
   tray.hidden = false;
-  $("phone-area").classList.toggle("has-scrim", kind !== "yesno");
+  const picker = kind !== "yesno";
+  $("phone-area").classList.toggle("has-scrim", picker);
+  $("card").classList.toggle("is-picker", picker);
   openCard();
   ui?.dock();
 }
@@ -770,6 +769,7 @@ function hideTray() {
   $("tray").hidden = true;
   $("tray").replaceChildren();
   $("phone-area").classList.remove("has-scrim");
+  $("card").classList.remove("is-picker");
   ui?.dock();
 }
 
